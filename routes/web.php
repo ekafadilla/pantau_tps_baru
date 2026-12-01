@@ -7,14 +7,9 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\LokasiSupirController;
-<<<<<<< Updated upstream
-use App\Http\Controllers\AdminController;
-=======
 use App\Http\Controllers\SupirTugasController;
 use App\Http\Controllers\UptdLaporanController;
-use App\Http\Controllers\UptdPengaturanController;
 use Illuminate\Support\Facades\Route;
->>>>>>> Stashed changes
 
 Route::get('/admin/dashboard', [AdminController::class, 'index']);
 
@@ -31,14 +26,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/peta-supir', [LokasiSupirController::class, 'daftar'])
         ->name('peta.supir');
 
-<<<<<<< Updated upstream
-=======
     // INI BUAT GPS
     Route::post('/supir/lokasi', [LokasiSupirController::class, 'simpan'])
         ->name('supir.lokasi.simpan');
 });
 
->>>>>>> Stashed changes
 // Login dan register
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])
@@ -53,14 +45,11 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])
         ->middleware('throttle:daftar')->name('register.store');
 });
-<<<<<<< Updated upstream
-=======
 // Data lokasi supir untuk peta Admin dan UPTD
 Route::middleware('auth')->group(function () {
     Route::get('/peta-supir', [LokasiSupirController::class, 'daftar'])
         ->name('peta.supir');
 });
->>>>>>> Stashed changes
 
 // Dashboard dan fitur setelah login
 Route::middleware('auth')->group(function () {
@@ -95,22 +84,6 @@ Route::middleware('auth')->group(function () {
         ->name('masyarakat.laporan.index');
 });
 
-<<<<<<< Updated upstream
-
-// Status kehadiran khusus akun supir
-Route::middleware('auth')->group(function () {
-    Route::get('/supir/kehadiran', [
-        \App\Http\Controllers\SupirKehadiranController::class,
-        'edit'
-    ])->name('supir.kehadiran.edit');
-
-    Route::post('/supir/kehadiran', [
-        \App\Http\Controllers\SupirKehadiranController::class,
-        'update'
-    ])->name('supir.kehadiran.update');
-});
-=======
->>>>>>> Stashed changes
 // Pemulihan kata sandi
 Route::middleware('guest')->group(function () {
     Route::get('/forgot-password', [
@@ -135,7 +108,7 @@ Route::middleware('guest')->group(function () {
 });
 
 // UPTD
-Route::get('/uptd/pengaturan', [\App\Http\Controllers\PengaturanController::class, 'edit'])->name('uptd.pengaturan.edit');
+Route::get('/uptd/pengaturan', [App\Http\Controllers\PengaturanController::class, 'edit'])->name('uptd.pengaturan.edit');
 
 Route::middleware('auth')->get('/uptd/tps', [App\Http\Controllers\UptdTpsController::class, 'index'])
     ->name('uptd.tps.index');
@@ -271,36 +244,31 @@ Route::middleware('auth')->prefix('uptd')->name('uptd.')->group(function () {
 
 // Pengaturan akun UPTD
 Route::middleware('auth')->prefix('uptd')->name('uptd.')->group(function () {
-
-
 });
-
-
-
 
 // Peta: lokasi supir (dibagikan supir, dibaca admin & UPTD)
 Route::middleware('auth')->group(function () {
-    Route::post('/supir/lokasi', [\App\Http\Controllers\LokasiSupirController::class, 'simpan'])
+    Route::post('/supir/lokasi', [LokasiSupirController::class, 'simpan'])
         ->middleware('throttle:30,1')
         ->name('supir.lokasi.simpan');
 
-    Route::delete('/supir/lokasi', [\App\Http\Controllers\LokasiSupirController::class, 'hapus'])
+    Route::delete('/supir/lokasi', [LokasiSupirController::class, 'hapus'])
         ->name('supir.lokasi.hapus');
 
-    Route::get('/peta/supir', [\App\Http\Controllers\LokasiSupirController::class, 'daftar'])
+    Route::get('/peta/supir', [LokasiSupirController::class, 'daftar'])
         ->name('peta.supir');
 });
 
 // Verifikasi email
 Route::middleware('auth')->group(function () {
-    Route::get('/email/verify', [\App\Http\Controllers\VerifikasiEmailController::class, 'notice'])
+    Route::get('/email/verify', [App\Http\Controllers\VerifikasiEmailController::class, 'notice'])
         ->name('verification.notice');
 
-    Route::get('/email/verify/{id}/{hash}', [\App\Http\Controllers\VerifikasiEmailController::class, 'verify'])
+    Route::get('/email/verify/{id}/{hash}', [App\Http\Controllers\VerifikasiEmailController::class, 'verify'])
         ->middleware('signed')
         ->name('verification.verify');
 
-    Route::post('/email/verification-notification', [\App\Http\Controllers\VerifikasiEmailController::class, 'kirimUlang'])
+    Route::post('/email/verification-notification', [App\Http\Controllers\VerifikasiEmailController::class, 'kirimUlang'])
         ->middleware('throttle:6,1')
         ->name('verification.send');
 });
@@ -326,22 +294,19 @@ Route::middleware('auth')
         ])->name('password');
     });
 
-<<<<<<< Updated upstream
-
 // Manajemen deteksi spam UPTD
 Route::middleware('auth')->group(function () {
     Route::get('/uptd/spam', [
-        \App\Http\Controllers\UptdSpamController::class,
-        'index'
+        App\Http\Controllers\UptdSpamController::class,
+        'index',
     ])->name('uptd.spam.index');
 
     Route::post('/uptd/spam/{id}/review', [
-        \App\Http\Controllers\UptdSpamController::class,
-        'review'
+        App\Http\Controllers\UptdSpamController::class,
+        'review',
     ])->whereNumber('id')->name('uptd.spam.review');
 });
-=======
->>>>>>> Stashed changes
+
 // Manajemen deteksi spam (khusus admin)
 Route::middleware('auth')->group(function () {
     Route::get('/admin/spam', [
@@ -358,59 +323,54 @@ Route::middleware('auth')->group(function () {
         AdminSpamController::class,
         'reset',
     ])->name('admin.spam.reset');
-<<<<<<< Updated upstream
-
 });
-
 
 // ======================================================
 // DATA ARMADA ADMIN DAN UPTD
 // ======================================================
 
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/armada', [\App\Http\Controllers\ArmadaController::class, 'index'])
+    Route::get('/armada', [App\Http\Controllers\ArmadaController::class, 'index'])
         ->name('armada.index');
 
-    Route::get('/armada/tambah', [\App\Http\Controllers\ArmadaController::class, 'create'])
+    Route::get('/armada/tambah', [App\Http\Controllers\ArmadaController::class, 'create'])
         ->name('armada.create');
 
-    Route::post('/armada', [\App\Http\Controllers\ArmadaController::class, 'store'])
+    Route::post('/armada', [App\Http\Controllers\ArmadaController::class, 'store'])
         ->name('armada.store');
 
-    Route::get('/armada/{id}/edit', [\App\Http\Controllers\ArmadaController::class, 'edit'])
+    Route::get('/armada/{id}/edit', [App\Http\Controllers\ArmadaController::class, 'edit'])
         ->whereNumber('id')
         ->name('armada.edit');
 
-    Route::put('/armada/{id}', [\App\Http\Controllers\ArmadaController::class, 'update'])
+    Route::put('/armada/{id}', [App\Http\Controllers\ArmadaController::class, 'update'])
         ->whereNumber('id')
         ->name('armada.update');
 
-    Route::delete('/armada/{id}', [\App\Http\Controllers\ArmadaController::class, 'destroy'])
+    Route::delete('/armada/{id}', [App\Http\Controllers\ArmadaController::class, 'destroy'])
         ->whereNumber('id')
         ->name('armada.destroy');
 });
 
 Route::middleware('auth')->prefix('uptd')->name('uptd.')->group(function () {
-    Route::get('/armada', [\App\Http\Controllers\ArmadaController::class, 'index'])
+    Route::get('/armada', [App\Http\Controllers\ArmadaController::class, 'index'])
         ->name('armada.index');
 
-    Route::get('/armada/tambah', [\App\Http\Controllers\ArmadaController::class, 'create'])
+    Route::get('/armada/tambah', [App\Http\Controllers\ArmadaController::class, 'create'])
         ->name('armada.create');
 
-    Route::post('/armada', [\App\Http\Controllers\ArmadaController::class, 'store'])
+    Route::post('/armada', [App\Http\Controllers\ArmadaController::class, 'store'])
         ->name('armada.store');
 
-    Route::get('/armada/{id}/edit', [\App\Http\Controllers\ArmadaController::class, 'edit'])
+    Route::get('/armada/{id}/edit', [App\Http\Controllers\ArmadaController::class, 'edit'])
         ->whereNumber('id')
         ->name('armada.edit');
 
-    Route::put('/armada/{id}', [\App\Http\Controllers\ArmadaController::class, 'update'])
+    Route::put('/armada/{id}', [App\Http\Controllers\ArmadaController::class, 'update'])
         ->whereNumber('id')
         ->name('armada.update');
 
-    Route::delete('/armada/{id}', [\App\Http\Controllers\ArmadaController::class, 'destroy'])
+    Route::delete('/armada/{id}', [App\Http\Controllers\ArmadaController::class, 'destroy'])
         ->whereNumber('id')
         ->name('armada.destroy');
-=======
->>>>>>> Stashed changes
 });
