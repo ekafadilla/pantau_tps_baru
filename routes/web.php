@@ -289,111 +289,164 @@ Route::middleware('auth')->group(function () {
         ->name('verification.send');
 });
 
-// Pengaturan akun terpadu
-Route::middleware('auth')->prefix('pengaturan')->name('pengaturan.')->group(function () {
-    Route::get('/', [App\Http\Controllers\PengaturanController::class, 'edit'])
-        ->name('edit');
+// ======================================================
+// PENGATURAN AKUN
+// ======================================================
 
-    // Pengaturan akun terpadu (semua role)
-    Route::middleware('auth')
-        ->prefix('pengaturan')
-        ->name('pengaturan.')
-        ->group(function () {
-            Route::get('/', [
-                App\Http\Controllers\PengaturanController::class,
-                'edit',
-            ])->name('edit');
+Route::middleware('auth')
+    ->prefix('pengaturan')
+    ->name('pengaturan.')
+    ->group(function () {
+        Route::get('/', [
+            App\Http\Controllers\PengaturanController::class,
+            'edit'
+        ])->name('edit');
 
-            Route::put('/profil', [
-                App\Http\Controllers\PengaturanController::class,
-                'updateProfil',
-            ])->name('profil');
+        Route::put('/profil', [
+            App\Http\Controllers\PengaturanController::class,
+            'updateProfil'
+        ])->name('profil');
 
-            Route::put('/kata-sandi', [
-                App\Http\Controllers\PengaturanController::class,
-                'updatePassword',
-            ])->name('password');
-        });
-
-    // Manajemen deteksi spam UPTD
-    Route::middleware('auth')->group(function () {
-        Route::get('/uptd/spam', [
-            App\Http\Controllers\UptdSpamController::class,
-            'index',
-        ])->name('uptd.spam.index');
-
-        Route::post('/uptd/spam/{id}/review', [
-            App\Http\Controllers\UptdSpamController::class,
-            'review',
-        ])->whereNumber('id')->name('uptd.spam.review');
+        Route::put('/kata-sandi', [
+            App\Http\Controllers\PengaturanController::class,
+            'updatePassword'
+        ])->name('password');
     });
 
-    // Manajemen deteksi spam (khusus admin)
+// ======================================================
+// MANAJEMEN SPAM UPTD
+// ======================================================
 
-    Route::middleware('auth')->group(function () {
-        Route::get('/admin/spam', [
-            AdminSpamController::class,
-            'index',
-        ])->name('admin.spam.index');
+Route::middleware('auth')->group(function () {
+    Route::get('/uptd/spam', [
+        App\Http\Controllers\UptdSpamController::class,
+        'index'
+    ])->name('uptd.spam.index');
 
-        Route::post('/admin/spam/{deteksiSpam}/review', [
-            AdminSpamController::class,
-            'review',
-        ])->name('admin.spam.review');
-
-        Route::post('/admin/spam/{user}/reset', [
-            AdminSpamController::class,
-            'reset',
-        ])->name('admin.spam.reset');
-    });
-
-    // ======================================================
-    // DATA ARMADA ADMIN DAN UPTD
-    // ======================================================
-
-    Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
-        Route::get('/armada', [App\Http\Controllers\ArmadaController::class, 'index'])
-            ->name('armada.index');
-
-        Route::get('/armada/tambah', [App\Http\Controllers\ArmadaController::class, 'create'])
-            ->name('armada.create');
-
-        Route::post('/armada', [App\Http\Controllers\ArmadaController::class, 'store'])
-            ->name('armada.store');
-
-        Route::get('/armada/{id}/edit', [App\Http\Controllers\ArmadaController::class, 'edit'])
-            ->whereNumber('id')
-            ->name('armada.edit');
-
-        Route::put('/armada/{id}', [App\Http\Controllers\ArmadaController::class, 'update'])
-            ->whereNumber('id')
-            ->name('armada.update');
-
-        Route::delete('/armada/{id}', [App\Http\Controllers\ArmadaController::class, 'destroy'])
-            ->whereNumber('id')
-            ->name('armada.destroy');
-    });
-
-    Route::middleware('auth')->prefix('uptd')->name('uptd.')->group(function () {
-        Route::get('/armada', [App\Http\Controllers\ArmadaController::class, 'index'])
-            ->name('armada.index');
-
-        Route::get('/armada/tambah', [App\Http\Controllers\ArmadaController::class, 'create'])
-            ->name('armada.create');
-
-        Route::post('/armada', [App\Http\Controllers\ArmadaController::class, 'store'])
-            ->name('armada.store');
-
-        Route::get('/armada/{id}/edit', [App\Http\Controllers\ArmadaController::class, 'edit'])
-            ->whereNumber('id')
-            ->name('armada.edit');
-
-        Route::put('/armada/{id}', [App\Http\Controllers\ArmadaController::class, 'update'])
-            ->whereNumber('id')
-            ->name('armada.update');
-
-        Route::delete('/armada/{id}', [App\Http\Controllers\ArmadaController::class, 'destroy'])
-            ->whereNumber('id')
-            ->name('armada.destroy');
-    });
+    Route::post('/uptd/spam/{id}/review', [
+        App\Http\Controllers\UptdSpamController::class,
+        'review'
+    ])->whereNumber('id')->name('uptd.spam.review');
 });
+
+// ======================================================
+// MANAJEMEN SPAM ADMIN
+// ======================================================
+
+Route::middleware('auth')->group(function () {
+    Route::get('/admin/spam', [
+        App\Http\Controllers\AdminSpamController::class,
+        'index'
+    ])->name('admin.spam.index');
+
+    Route::post('/admin/spam/{deteksiSpam}/review', [
+        App\Http\Controllers\AdminSpamController::class,
+        'review'
+    ])->name('admin.spam.review');
+
+    Route::post('/admin/spam/{user}/reset', [
+        App\Http\Controllers\AdminSpamController::class,
+        'reset'
+    ])->name('admin.spam.reset');
+});
+
+// ======================================================
+// DATA ARMADA ADMIN
+// ======================================================
+
+Route::middleware('auth')
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('/armada', [
+            App\Http\Controllers\ArmadaController::class,
+            'index'
+        ])->name('armada.index');
+
+        Route::get('/armada/tambah', [
+            App\Http\Controllers\ArmadaController::class,
+            'create'
+        ])->name('armada.create');
+
+        Route::post('/armada', [
+            App\Http\Controllers\ArmadaController::class,
+            'store'
+        ])->name('armada.store');
+
+        Route::get('/armada/{id}/edit', [
+            App\Http\Controllers\ArmadaController::class,
+            'edit'
+        ])->whereNumber('id')->name('armada.edit');
+
+        Route::put('/armada/{id}', [
+            App\Http\Controllers\ArmadaController::class,
+            'update'
+        ])->whereNumber('id')->name('armada.update');
+
+        Route::delete('/armada/{id}', [
+            App\Http\Controllers\ArmadaController::class,
+            'destroy'
+        ])->whereNumber('id')->name('armada.destroy');
+    });
+
+// ======================================================
+// DATA ARMADA UPTD
+// ======================================================
+
+Route::middleware('auth')
+    ->prefix('uptd')
+    ->name('uptd.')
+    ->group(function () {
+        Route::get('/armada', [
+            App\Http\Controllers\ArmadaController::class,
+            'index'
+        ])->name('armada.index');
+
+        Route::get('/armada/tambah', [
+            App\Http\Controllers\ArmadaController::class,
+            'create'
+        ])->name('armada.create');
+
+        Route::post('/armada', [
+            App\Http\Controllers\ArmadaController::class,
+            'store'
+        ])->name('armada.store');
+
+        Route::get('/armada/{id}/edit', [
+            App\Http\Controllers\ArmadaController::class,
+            'edit'
+        ])->whereNumber('id')->name('armada.edit');
+
+        Route::put('/armada/{id}', [
+            App\Http\Controllers\ArmadaController::class,
+            'update'
+        ])->whereNumber('id')->name('armada.update');
+
+        Route::delete('/armada/{id}', [
+            App\Http\Controllers\ArmadaController::class,
+            'destroy'
+        ])->whereNumber('id')->name('armada.destroy');
+    });
+// ======================================================
+// DATA SPAM UPTD
+// ======================================================
+
+Route::middleware('auth')
+    ->prefix('uptd')
+    ->name('uptd.')
+    ->group(function () {
+        Route::get('/spam', [
+            App\Http\Controllers\AdminSpamController::class,
+            'index'
+        ])->name('spam.index');
+
+        Route::post('/spam/{deteksiSpam}/review', [
+            App\Http\Controllers\AdminSpamController::class,
+            'review'
+        ])->name('spam.review');
+
+        Route::post('/spam/{user}/reset', [
+            App\Http\Controllers\AdminSpamController::class,
+            'reset'
+        ])->name('spam.reset');
+    });
