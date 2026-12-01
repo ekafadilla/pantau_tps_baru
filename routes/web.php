@@ -7,9 +7,13 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\LokasiSupirController;
+<<<<<<< Updated upstream
+use App\Http\Controllers\AdminController;
+=======
 use App\Http\Controllers\SupirTugasController;
 use App\Http\Controllers\UptdLaporanController;
 use Illuminate\Support\Facades\Route;
+>>>>>>> Stashed changes
 
 Route::get('/admin/dashboard', [AdminController::class, 'index']);
 
@@ -26,6 +30,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/peta-supir', [LokasiSupirController::class, 'daftar'])
         ->name('peta.supir');
 
+<<<<<<< Updated upstream
+=======
     // INI BUAT GPS
     Route::post('/supir/lokasi', [LokasiSupirController::class, 'simpan'])
         ->name('supir.lokasi.simpan');
@@ -45,11 +51,14 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])
         ->middleware('throttle:daftar')->name('register.store');
 });
+<<<<<<< Updated upstream
+=======
 // Data lokasi supir untuk peta Admin dan UPTD
 Route::middleware('auth')->group(function () {
     Route::get('/peta-supir', [LokasiSupirController::class, 'daftar'])
         ->name('peta.supir');
 });
+>>>>>>> Stashed changes
 
 // Dashboard dan fitur setelah login
 Route::middleware('auth')->group(function () {
@@ -84,6 +93,22 @@ Route::middleware('auth')->group(function () {
         ->name('masyarakat.laporan.index');
 });
 
+<<<<<<< Updated upstream
+
+// Status kehadiran khusus akun supir
+Route::middleware('auth')->group(function () {
+    Route::get('/supir/kehadiran', [
+        \App\Http\Controllers\SupirKehadiranController::class,
+        'edit'
+    ])->name('supir.kehadiran.edit');
+
+    Route::post('/supir/kehadiran', [
+        \App\Http\Controllers\SupirKehadiranController::class,
+        'update'
+    ])->name('supir.kehadiran.update');
+});
+=======
+>>>>>>> Stashed changes
 // Pemulihan kata sandi
 Route::middleware('guest')->group(function () {
     Route::get('/forgot-password', [
@@ -244,9 +269,17 @@ Route::middleware('auth')->prefix('uptd')->name('uptd.')->group(function () {
 
 // Pengaturan akun UPTD
 Route::middleware('auth')->prefix('uptd')->name('uptd.')->group(function () {
+
+
 });
 
-// Peta: lokasi supir (dibagikan supir, dibaca admin & UPTD)
+
+
+
+});
+
+
+// Peta: lokasi supir
 Route::middleware('auth')->group(function () {
     Route::post('/supir/lokasi', [LokasiSupirController::class, 'simpan'])
         ->middleware('throttle:30,1')
@@ -273,6 +306,12 @@ Route::middleware('auth')->group(function () {
         ->name('verification.send');
 });
 
+
+// Pengaturan akun terpadu
+Route::middleware('auth')->prefix('pengaturan')->name('pengaturan.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\PengaturanController::class, 'edit'])
+        ->name('edit');
+
 // Pengaturan akun terpadu (semua role)
 Route::middleware('auth')
     ->prefix('pengaturan')
@@ -282,6 +321,7 @@ Route::middleware('auth')
             App\Http\Controllers\PengaturanController::class,
             'edit',
         ])->name('edit');
+
 
         Route::put('/profil', [
             App\Http\Controllers\PengaturanController::class,
@@ -293,6 +333,8 @@ Route::middleware('auth')
             'updatePassword',
         ])->name('password');
     });
+
+<<<<<<< Updated upstream
 
 // Manajemen deteksi spam UPTD
 Route::middleware('auth')->group(function () {
@@ -306,8 +348,10 @@ Route::middleware('auth')->group(function () {
         'review',
     ])->whereNumber('id')->name('uptd.spam.review');
 });
-
+=======
+>>>>>>> Stashed changes
 // Manajemen deteksi spam (khusus admin)
+
 Route::middleware('auth')->group(function () {
     Route::get('/admin/spam', [
         AdminSpamController::class,
@@ -323,6 +367,8 @@ Route::middleware('auth')->group(function () {
         AdminSpamController::class,
         'reset',
     ])->name('admin.spam.reset');
+<<<<<<< Updated upstream
+
 });
 
 // ======================================================
@@ -373,4 +419,7 @@ Route::middleware('auth')->prefix('uptd')->name('uptd.')->group(function () {
     Route::delete('/armada/{id}', [App\Http\Controllers\ArmadaController::class, 'destroy'])
         ->whereNumber('id')
         ->name('armada.destroy');
+=======
+>>>>>>> Stashed changes
 });
+

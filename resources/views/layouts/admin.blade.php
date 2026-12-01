@@ -32,33 +32,26 @@
             flex-direction: column;
             position: sticky;
             height: 100vh;
-            top:0;
+            top: 0;
             max-height: 100vh;
         }
 
-        .sidebar-menu{
+        .sidebar-menu {
             flex: 1;
             overflow-y: auto;
             padding-right: 4px;
             margin-right: -4px;
             margin-top: 10px;
             margin-bottom: 10px;
-
         }
 
         .sidebar-menu::-webkit-scrollbar {
             width: 4px;
         }
 
-        .sidebar-menu::-webkit-scrollbar-thumb{
+        .sidebar-menu::-webkit-scrollbar-thumb {
             background: rgba(255, 255, 255, 0.2);
             border-radius: 4px;
-        }
-
-        .sidebar-bottom {
-            padding-top: 16px;
-            margin-top: 12px;
-            border-top: 1px solid rgba(255, 255, 255, 0.12);
         }
 
         .brand {
@@ -227,10 +220,14 @@
         .panel-heading { padding: 18px 20px; border-bottom: 1px solid #e8eee9; font-size: 16px; font-weight: bold; }
         .table th { background: #f8faf8; color: #647168; font-size: 12px; }
         .table td, .table th { padding: 13px 16px; vertical-align: middle; }
-        .status { display: inline-block; padding: 5px 9px; border-radius: 20px; background: #fff2d8; color: #946200; font-size: 11px; }
+        .status { display: inline-block; padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+        .status.menunggu { background: #fff2d8; color: #946200; }
+        .status.diverifikasi { background: #e0f2fe; color: #0369a1; }
+        .status.diproses, .status.ditangani, .status.ditugaskan, .status.sedang_dikerjakan { background: #e5efff; color: #245ab1; }
         .status.selesai { background: #e2f5e8; color: #176b43; }
         .status.ditolak { background: #fde8e7; color: #ad302b; }
-        .status.diproses { background: #e5efff; color: #245ab1; }
+        .stat-card.clickable { transition: transform 0.15s ease, box-shadow 0.15s ease; cursor: pointer; text-decoration: none; color: inherit; display: block; }
+        .stat-card.clickable:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(23,107,67,0.1); border-color: #c7e2d2; }
 
         /* RESPONSIF HAMBURGER MENU (MOBILE) */
         @media(max-width: 768px) {
@@ -243,7 +240,7 @@
                 transition: left 0.3s ease;
                 overflow-y: auto;
             }
-            .sidebar.show {
+            .sidebar.show, .sidebar.open {
                 left: 0;
             }
             .sidebar-overlay {
@@ -253,7 +250,7 @@
                 background: rgba(0, 0, 0, 0.45);
                 z-index: 1040;
             }
-            .sidebar-overlay.show {
+            .sidebar-overlay.show, .sidebar-overlay.open {
                 display: block;
             }
             .topbar { padding: 0 15px; }
@@ -262,10 +259,12 @@
     </style>
     <link rel="stylesheet" href="{{ asset('css/ui-konsisten.css') }}">
 </head>
-</head>
 <body>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 <div class="layout">
+    <!-- SIDEBAR ADMIN -->
+    <aside class="sidebar" id="sidebar">
+        <!-- BRAND --
     <aside class="sidebar" id="sidebar">
         <a href="{{ route('admin.dashboard') }}" class="brand">
             <div class="brand-icon">
@@ -277,7 +276,7 @@
             </div>
         </a>
 
-        <!-- bagian tengah -->
+        <!-- MENU UTAMA -->
         <div class="sidebar-menu">
             <div class="menu-title">Menu Utama</div>
 
@@ -316,6 +315,25 @@
                 <span>Data Laporan</span>
             </a>
 
+
+            <a href="{{ route('admin.landing.edit') }}"
+               class="menu {{ request()->routeIs('admin.landing.*') ? 'active' : '' }}">
+                <i class="bi bi-layout-text-window-reverse"></i>
+                <span>Edit Landing Page</span>
+            </a>
+
+            <!-- PENGATURAN -->
+            <div class="menu-title" style="margin-top: 18px;">Pengaturan</div>
+
+            <a href="{{ route('pengaturan.edit') }}"
+               class="menu {{ request()->routeIs('pengaturan.*') ? 'active' : '' }}">
+                <i class="bi bi-gear-fill"></i>
+                <span>Pengaturan Akun</span>
+            </a>
+        </div>
+
+        <!-- TOMBOL KELUAR -->
+
         <a href="{{ route('admin.spam.index') }}"
            class="menu {{ request()->routeIs('admin.spam.*') ? 'active' : '' }}">
             <i class="bi bi-shield-exclamation"></i><span>Deteksi Spam</span>
@@ -325,6 +343,9 @@
         </a>
 
         <div class="sidebar-bottom">
+            <a href="{{ route('landing') }}" target="_blank" class="menu mb-2" style="background: rgba(255,255,255,0.08);">
+                <i class="bi bi-box-arrow-up-right"></i><span>Lihat Website</span>
+            </a>
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
                 <button class="logout" type="submit">
@@ -335,12 +356,15 @@
         </div>
     </aside>
 
-    <!-- OVERLAY MOBILE -->
-    <div class="sidebar-overlay" id="sidebarOverlay"></div>
-
     <!-- MAIN CONTENT -->
     <div class="main">
         <header class="topbar">
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Buka menu">
+                    <i class="bi bi-list fs-4"></i>
+                </button>
+                <h1 class="topbar-title">@yield('page-title', 'Dashboard Admin')</h1>
+            </div>
             <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Buka menu"><i class="bi bi-list"></i></button>
             <h1 class="topbar-title">@yield('page-title', 'Dashboard Admin')</h1>
             <div class="user-info">
@@ -361,6 +385,9 @@
         </footer>
     </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 <script>
 (function () {
     const sidebar = document.getElementById('sidebar');
@@ -370,14 +397,16 @@
     if (!sidebar || !overlay || !toggle) return;
 
     function closeSidebar() {
-        sidebar.classList.remove('open');
-        overlay.classList.remove('open');
+        sidebar.classList.remove('open', 'show');
+        overlay.classList.remove('open', 'show');
         document.body.classList.remove('sidebar-open');
     }
 
     function toggleSidebar() {
         sidebar.classList.toggle('open');
+        sidebar.classList.toggle('show');
         overlay.classList.toggle('open');
+        overlay.classList.toggle('show');
         document.body.classList.toggle('sidebar-open');
     }
 
@@ -401,4 +430,3 @@
 </script>
 </body>
 </html>
-
