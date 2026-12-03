@@ -650,7 +650,7 @@
     <div class="menu-title">Menu Utama</div>
     
     <a class="menu {{ request()->routeIs('dashboard.role') && request()->route('role') === 'masyarakat' ? 'active' : '' }}" 
-       href="{{ route('dashboard.role', ['role' => 'masyarakat']) }}">
+       href="{{ route('dashboard') }}">
         <i class="bi bi-grid-1x2-fill"></i>
         <span>Dashboard</span>
     </a>
