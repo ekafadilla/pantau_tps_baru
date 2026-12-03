@@ -453,11 +453,11 @@ class UptdLaporanController extends Controller
     // 2. Proses Pembatalan / Penolakan Laporan (Spam / Urgensi)
     public function batalkan(Request $request, $id)
     {
+        $laporan = $this->laporanWilayah()->findOrFail($id);
+
         $request->validate([
             'alasan_batal' => 'required|string|max:255',
         ]);
-
-        $laporan = Laporan::findOrFail($id);
         $laporan->update([
             'status_laporan' => 'ditolak', // sesuaikan dengan enum/nilai status di DB Anda
             'catatan_uptd' => $request->alasan_batal,

@@ -63,6 +63,12 @@ class AuthController extends Controller
 
         $user = Auth::user();
 
+        // Masyarakat wajib memverifikasi email sebelum masuk dashboard.
+        if ($user->role === 'masyarakat' && ! $user->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice')
+                ->with('status', 'Silakan verifikasi email terlebih dahulu untuk mengakses akun.');
+        }
+
         $tujuan = match ($user->role) {
             'supir' => route('supir.dashboard'),
             'uptd' => route('dashboard.role', ['role' => 'uptd']),

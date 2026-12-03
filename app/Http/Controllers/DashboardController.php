@@ -34,6 +34,12 @@ class DashboardController extends Controller
         abort_unless(array_key_exists($role, $roles), 404);
         abort_unless($user->role === $role, 403);
 
+        // Masyarakat wajib memverifikasi email sebelum mengakses dashboard.
+        if ($role === 'masyarakat' && ! $user->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice')
+                ->with('status', 'Silakan verifikasi email terlebih dahulu untuk mengakses dashboard.');
+        }
+
         // Arahkan Supir ke dashboard khusus Supir.
         if ($role === 'supir') {
             return redirect()->route('supir.dashboard');
