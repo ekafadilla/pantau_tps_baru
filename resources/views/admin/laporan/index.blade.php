@@ -85,7 +85,7 @@
                         @foreach ($daftarStatus as $itemStatus)
                             <option value="{{ $itemStatus }}"
                                 {{ $status === $itemStatus ? 'selected' : '' }}>
-                                {{ ucfirst($itemStatus) }}
+                                {{ ucfirst(str_replace('_', ' ', $itemStatus)) }}
                             </option>
                         @endforeach
                     </select>
@@ -153,8 +153,8 @@
                                 $kelasStatus = match ($item->status_laporan) {
                                     'selesai' => 'selesai',
                                     'ditolak' => 'ditolak',
-                                    'diproses', 'ditangani', 'ditugaskan', 'sedang_dikerjakan' => 'diproses',
-                                    'diverifikasi' => 'diverifikasi',
+                                    'diproses', 'ditangani', 'ditugaskan', 'sedang_dikerjakan', 'menunggu_pemeriksaan' => 'diproses',
+                                    'diverifikasi', 'perlu_perbaikan' => 'diverifikasi',
                                     default => 'menunggu',
                                 };
                             @endphp
