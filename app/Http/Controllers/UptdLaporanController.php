@@ -12,16 +12,15 @@ use Illuminate\Support\Facades\DB;
 class UptdLaporanController extends Controller
 {
     private function laporanWilayah()
-    {
-        $user = auth()->user();
+{
+    $user = auth()->user();
 
-        abort_unless($user && $user->role === 'uptd', 403);
-        abort_if(!$user->id_wilayah, 403, 'Akun UPTD belum memiliki wilayah.');
+   
+    abort_unless($user && $user->role === 'uptd', 403);
 
-        return Laporan::whereHas('tps', function ($query) use ($user) {
-            $query->where('id_wilayah', $user->id_wilayah);
-        });
-    }
+    
+    return Laporan::query();
+}
 
     private function pastikanDiWilayah(Laporan $laporan): void
     {
