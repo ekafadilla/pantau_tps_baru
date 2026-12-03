@@ -365,8 +365,6 @@
                 </button>
                 <h1 class="topbar-title">@yield('page-title', 'Dashboard Admin')</h1>
             </div>
-            <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Buka menu"><i class="bi bi-list"></i></button>
-            <h1 class="topbar-title">@yield('page-title', 'Dashboard Admin')</h1>
             <div class="user-info">
                 <div>
                     <strong>{{ auth()->user()->name }}</strong><br>
