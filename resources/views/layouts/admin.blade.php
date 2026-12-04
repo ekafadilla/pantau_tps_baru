@@ -322,26 +322,23 @@
                 <span>Edit Landing Page</span>
             </a>
 
-            <!-- PENGATURAN -->
-            <div class="menu-title" style="margin-top: 18px;">Pengaturan</div>
-
-            <a href="{{ route('pengaturan.edit') }}"
-               class="menu {{ request()->routeIs('pengaturan.*') ? 'active' : '' }}">
-                <i class="bi bi-gear-fill"></i>
-                <span>Pengaturan Akun</span>
+            <a href="{{ route('admin.spam.index') }}"
+               class="menu {{ request()->routeIs('admin.spam.*') ? 'active' : '' }}">
+                <i class="bi bi-shield-exclamation"></i>
+                <span>Deteksi Spam</span>
             </a>
         </div>
 
+        <!-- PENGATURAN -->
+        <div class="menu-title" style="margin-top: 8px;">Pengaturan</div>
+
+        <a href="{{ route('pengaturan.edit') }}"
+           class="menu {{ request()->routeIs('pengaturan.*') ? 'active' : '' }}">
+            <i class="bi bi-gear-fill"></i>
+            <span>Pengaturan Akun</span>
+        </a>
+
         <!-- TOMBOL KELUAR -->
-
-        <a href="{{ route('admin.spam.index') }}"
-           class="menu {{ request()->routeIs('admin.spam.*') ? 'active' : '' }}">
-            <i class="bi bi-shield-exclamation"></i><span>Deteksi Spam</span>
-        </a>
-        <a href="{{ route('pengaturan.edit') }}" class="menu {{ request()->routeIs('pengaturan.*') ? 'active' : '' }}">
-            <i class="bi bi-gear"></i> Pengaturan
-        </a>
-
         <div class="sidebar-bottom">
             <a href="{{ route('landing') }}" target="_blank" class="menu mb-2" style="background: rgba(255,255,255,0.08);">
                 <i class="bi bi-box-arrow-up-right"></i><span>Lihat Website</span>
