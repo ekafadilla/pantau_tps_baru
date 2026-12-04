@@ -739,6 +739,7 @@
 
                     <p class="text-muted small mb-3">Laporan telah diverifikasi. Tugaskan supir untuk menanganinya.</p>
 
+                    @if(filled($laporan->tingkat_urgensi))
                     <form method="POST" action="{{ route('uptd.laporan.tugaskan', $laporan->id) }}">
                         @csrf
 
@@ -850,6 +851,11 @@
                             <i class="bi bi-person-check me-1"></i> Tugaskan Supir
                         </button>
                     </form>
+                    @else
+                        <div class="alert alert-warning">
+                            Penugasan belum tersedia. Selesaikan penilaian urgensi UPTD terlebih dahulu.
+                        </div>
+                    @endif
 
                     <hr class="my-3">
 
@@ -942,5 +948,4 @@
     </div>{{-- /.row --}}
 </div>
 @endsection
-
 

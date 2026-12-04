@@ -128,10 +128,7 @@ class UptdLaporanController extends Controller
                     ]);
                 },
             ])
-            ->with(['tpsTugas' => function ($query) use ($laporan) {
-                $query->where('tps.id', $laporan->id_tps)
-                    ->where('supir_tps.status', true);
-            }])
+
             ->orderBy('name')
             ->get()
             ->each(function ($supir) {
@@ -148,9 +145,6 @@ class UptdLaporanController extends Controller
                         $supir->status_kehadiran ?: 'tidak diketahui'
                     ));
                     $supir->alasan_tidak_tersedia = 'Supir tidak sedang tersedia.';
-                } elseif ($supir->tpsTugas->isEmpty()) {
-                    $supir->status_penugasan = 'Belum terdaftar di TPS ini';
-                    $supir->alasan_tidak_tersedia = 'Supir belum memiliki penugasan aktif pada TPS laporan ini.';
                 } else {
                     $supir->status_penugasan = 'Tersedia';
                     $supir->boleh_ditugaskan = true;
@@ -305,16 +299,13 @@ class UptdLaporanController extends Controller
                     'perlu_perbaikan',
                 ]);
             })
-            ->whereHas('tpsTugas', function ($query) use ($laporan) {
-                $query->where('tps.id', $laporan->id_tps)
-                    ->where('supir_tps.status', true);
-            })
+
             ->first();
 
         abort_unless(
             $supir,
             422,
-            'Supir tidak terdaftar pada TPS ini atau penugasannya tidak aktif.'
+            'Supir tidak tersedia atau bukan dari wilayah UPTD Anda.'
         );
 
         // Armada harus dari wilayah yang sama
@@ -356,10 +347,7 @@ class UptdLaporanController extends Controller
                 && $supir->role === 'supir'
                 && (int) $supir->id_wilayah === (int) $user->id_wilayah
                 && $supir->status_kehadiran === 'tersedia'
-                && $supir->tpsTugas()
-                    ->where('tps.id', $laporan->id_tps)
-                    ->where('supir_tps.status', true)
-                    ->exists()
+
                 && !$supir->tugasSupir()
                     ->whereIn('status_laporan', [
                         'diproses',
