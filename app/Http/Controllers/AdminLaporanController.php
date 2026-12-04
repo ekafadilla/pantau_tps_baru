@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DeteksiSpam;
 use App\Models\Laporan;
 use App\Models\Wilayah;
 use Illuminate\Http\Request;
@@ -30,6 +31,8 @@ class AdminLaporanController extends Controller
             'diverifikasi',
             'diproses',
             'ditangani',
+            'menunggu_pemeriksaan',
+            'perlu_perbaikan',
             'selesai',
             'ditolak',
         ];
@@ -79,6 +82,8 @@ class AdminLaporanController extends Controller
             'diverifikasi',
             'diproses',
             'ditangani',
+            'menunggu_pemeriksaan',
+            'perlu_perbaikan',
         ])->count();
         $totalSelesai = Laporan::where('status_laporan', 'selesai')->count();
 
@@ -101,15 +106,22 @@ class AdminLaporanController extends Controller
         $this->pastikanAdmin();
 
         $laporan->load([
-            'pengguna',
+            'pengguna' => fn ($q) => $q->withCount('laporans'),
             'tps.wilayah',
+            'tps.supirs',
             'fotoLaporans',
             'riwayatStatuses.pengguna',
             'supir',
             'armada',
             'buktiPenanganans.supir',
+            'penilaianUrgensis.penilai',
         ]);
 
-        return view('admin.laporan.show', compact('laporan'));
+        $deteksiSpams = DeteksiSpam::with(['tps', 'pengguna'])
+            ->where('id_laporan', $laporan->id)
+            ->orderByDesc('created_at')
+            ->get();
+
+        return view('admin.laporan.show', compact('laporan', 'deteksiSpams'));
     }
 }
