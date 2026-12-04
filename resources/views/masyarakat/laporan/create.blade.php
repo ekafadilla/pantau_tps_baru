@@ -59,11 +59,37 @@
                 </p>
 
                 <div class="form-group">
+                    <label for="jenis_laporan">
+                        Jenis Laporan <span class="required-mark">*</span>
+                    </label>
+
+                    <select name="jenis_laporan" id="jenis_laporan" required>
+                        <option value="tps"
+                            @selected(old('jenis_laporan', 'tps') === 'tps')>
+                            Laporan TPS
+                        </option>
+
+                        <option value="luar_tps"
+                            @selected(old('jenis_laporan') === 'luar_tps')>
+                            Laporan di Luar TPS
+                        </option>
+                    </select>
+
+                    <small class="field-hint" id="jenis-laporan-hint">
+                        Pilih "Laporan TPS" jika masalah terjadi di TPS yang terdaftar.
+                    </small>
+
+                    @error('jenis_laporan')
+                        <small class="field-error">{{ $message }}</small>
+                    @enderror
+                </div>
+
+                <div class="form-group" id="tps-field">
                     <label for="id_tps">
                         Pilih TPS <span class="required-mark">*</span>
                     </label>
 
-                    <select name="id_tps" id="id_tps" required>
+                    <select name="id_tps" id="id_tps">
                         <option value="">-- Pilih TPS --</option>
 
                         @foreach ($tps as $item)
@@ -120,6 +146,10 @@
                         Alamat atau Lokasi Kejadian
                         <span class="required-mark">*</span>
                     </label>
+
+                    <small class="field-hint" id="lokasi-hint">
+                        Untuk laporan di luar TPS, tentukan titik kejadian pada peta agar lokasi dapat ditindaklanjuti.
+                    </small>
 
                     <textarea
                         name="lokasi"
@@ -320,6 +350,47 @@
                     Kirim Laporan
                 </button>
             </div>
+
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    const jenisLaporan = document.getElementById('jenis_laporan');
+                    const tpsField = document.getElementById('tps-field');
+                    const idTps = document.getElementById('id_tps');
+                    const jenisHint = document.getElementById('jenis-laporan-hint');
+                    const lokasiHint = document.getElementById('lokasi-hint');
+
+                    function updateJenisLaporan() {
+                        const isLuarTps = jenisLaporan.value === 'luar_tps';
+
+                        if (isLuarTps) {
+                            tpsField.style.display = 'none';
+                            idTps.required = false;
+                            idTps.disabled = true;
+                            idTps.value = '';
+
+                            jenisHint.textContent =
+                                'Pilih ini jika masalah sampah terjadi di lokasi yang bukan TPS terdaftar.';
+
+                            lokasiHint.textContent =
+                                'Tentukan titik kejadian pada peta agar lokasi dapat ditindaklanjuti oleh petugas.';
+                        } else {
+                            tpsField.style.display = '';
+                            idTps.disabled = false;
+                            idTps.required = true;
+
+                            jenisHint.textContent =
+                                'Pilih "Laporan TPS" jika masalah terjadi di TPS yang terdaftar.';
+
+                            lokasiHint.textContent =
+                                'Pastikan alamat dan titik pada peta sesuai dengan lokasi kejadian.';
+                        }
+                    }
+
+                    jenisLaporan.addEventListener('change', updateJenisLaporan);
+
+                    updateJenisLaporan();
+                });
+            </script>
         </form>
     </div>
 

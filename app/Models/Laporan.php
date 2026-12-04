@@ -12,7 +12,9 @@ class Laporan extends Model
 
     protected $fillable = [
         'id_pengguna',
+        'jenis_laporan',
         'id_tps',
+        'id_wilayah',
         'id_supir',
         'id_armada',
         'kategori_kondisi',
@@ -49,6 +51,11 @@ class Laporan extends Model
         return $this->belongsTo(Tps::class, 'id_tps');
     }
 
+    public function wilayah(): BelongsTo
+    {
+        return $this->belongsTo(Wilayah::class, 'id_wilayah');
+    }
+
     public function supir(): BelongsTo
     {
         return $this->belongsTo(User::class, 'id_supir');
@@ -77,4 +84,5 @@ class Laporan extends Model
         return $this->hasMany(PenilaianUrgensi::class, 'id_laporan');
     }
 }
+
 

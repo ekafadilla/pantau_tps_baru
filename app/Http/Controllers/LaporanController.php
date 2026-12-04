@@ -71,7 +71,12 @@ class LaporanController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'id_tps' => ['required', 'exists:tps,id'],
+            'jenis_laporan' => ['nullable', 'in:tps,luar_tps'],
+            'id_tps' => [
+                'nullable',
+                'required_if:jenis_laporan,tps',
+                'exists:tps,id',
+            ],
             'kategori_kondisi' => ['required', 'string', 'max:100'],
             'lokasi' => ['nullable', 'string', 'max:255'],
             'latitude' => [
@@ -110,7 +115,13 @@ class LaporanController extends Controller
         $hasilUrgensi = app(\App\Services\UrgensiCalculator::class)
             ->hitung($nilai);
 
-        $tps = Tps::findOrFail($validated['id_tps']);
+        $jenisLaporan = $validated['jenis_laporan'] ?? 'tps';
+        $isLuarTps = $jenisLaporan === 'luar_tps';
+
+        $tps = $isLuarTps
+            ? null
+            : Tps::findOrFail($validated['id_tps']);
+
         $fotoTersimpan = [];
 
         try {
@@ -119,6 +130,8 @@ class LaporanController extends Controller
                 $request,
                 $nilai,
                 $hasilUrgensi,
+                $jenisLaporan,
+                $isLuarTps,
                 $tps,
                 &$fotoTersimpan
             ) {
@@ -126,7 +139,9 @@ class LaporanController extends Controller
 
                 $laporan = Laporan::create([
                     'id_pengguna' => Auth::id(),
-                    'id_tps' => $tps->id,
+                    'jenis_laporan' => $jenisLaporan,
+                    'id_tps' => $isLuarTps ? null : $tps->id,
+                    'id_wilayah' => $isLuarTps ? null : $tps->id_wilayah,
                     'kategori_kondisi' => $validated['kategori_kondisi'],
                     'lokasi' => $validated['lokasi'] ?? null,
                     'latitude' => $validated['latitude'],
@@ -167,20 +182,26 @@ class LaporanController extends Controller
                 ]);
 
                 // Perbarui informasi TPS tanpa mengubah status menjadi spam.
-                $tps->last_reported_at = $waktuLaporan;
+                // Bagian ini hanya berlaku untuk laporan TPS.
+                if (!$isLuarTps) {
+                    $tps->last_reported_at = $waktuLaporan;
 
-                if (
-                    $tps->status === 'bersih' &&
-                    strtolower($validated['kategori_kondisi']) !== 'bersih'
-                ) {
-                    $tps->status = 'terlapor';
+                    if (
+                        $tps->status === 'bersih' &&
+                        strtolower($validated['kategori_kondisi']) !== 'bersih'
+                    ) {
+                        $tps->status = 'terlapor';
+                    }
+
+                    $tps->save();
                 }
 
-                $tps->save();
-
-                // DETEKSI 1: laporan berulang dari pengguna yang sama
-                // pada TPS yang sama dalam 7 hari terakhir.
-                $batasTujuhHari = $waktuLaporan->copy()->subDays(7);
+                // Deteksi spam berikut khusus untuk laporan TPS.
+                // Laporan luar TPS tidak dikaitkan dengan TPS tertentu.
+                if (!$isLuarTps) {
+                    // DETEKSI 1: laporan berulang dari pengguna yang sama
+                    // pada TPS yang sama dalam 7 hari terakhir.
+                    $batasTujuhHari = $waktuLaporan->copy()->subDays(7);
 
                 $laporanBerulang = Laporan::where('id_tps', $tps->id)
                     ->where('id_pengguna', Auth::id())
@@ -222,40 +243,41 @@ class LaporanController extends Controller
                     ->distinct()
                     ->count('id_pengguna');
 
-                if ($jumlahPenggunaBerbeda >= 5) {
-                    $jumlahLaporan24Jam = (clone $laporan24Jam)->count();
+                    if ($jumlahPenggunaBerbeda >= 5) {
+                        $jumlahLaporan24Jam = (clone $laporan24Jam)->count();
 
-                    $periodeMulai = (clone $laporan24Jam)
-                        ->min('waktu_pelaporan');
+                        $periodeMulai = (clone $laporan24Jam)
+                            ->min('waktu_pelaporan');
 
-                    $deteksiAktif = DeteksiSpam::where('id_tps', $tps->id)
-                        ->where('jenis_deteksi', 'lonjakan_laporan_tps')
-                        ->where('status_peninjauan', 'perlu_ditinjau')
-                        ->where('periode_selesai', '>=', $batasDuaPuluhEmpatJam)
-                        ->latest('id')
-                        ->first();
+                        $deteksiAktif = DeteksiSpam::where('id_tps', $tps->id)
+                            ->where('jenis_deteksi', 'lonjakan_laporan_tps')
+                            ->where('status_peninjauan', 'perlu_ditinjau')
+                            ->where('periode_selesai', '>=', $batasDuaPuluhEmpatJam)
+                            ->latest('id')
+                            ->first();
 
-                    if ($deteksiAktif) {
-                        // Perbarui catatan deteksi yang masih ditinjau.
-                        $deteksiAktif->update([
-                            'id_laporan' => $laporan->id,
-                            'jumlah_laporan' => $jumlahLaporan24Jam,
-                            'jumlah_pengguna' => $jumlahPenggunaBerbeda,
-                            'periode_mulai' => $periodeMulai,
-                            'periode_selesai' => $waktuLaporan,
-                        ]);
-                    } else {
-                        DeteksiSpam::create([
-                            'id_laporan' => $laporan->id,
-                            'id_tps' => $tps->id,
-                            'id_pengguna' => null,
-                            'jenis_deteksi' => 'lonjakan_laporan_tps',
-                            'jumlah_laporan' => $jumlahLaporan24Jam,
-                            'jumlah_pengguna' => $jumlahPenggunaBerbeda,
-                            'periode_mulai' => $periodeMulai,
-                            'periode_selesai' => $waktuLaporan,
-                            'status_peninjauan' => 'perlu_ditinjau',
-                        ]);
+                        if ($deteksiAktif) {
+                            // Perbarui catatan deteksi yang masih ditinjau.
+                            $deteksiAktif->update([
+                                'id_laporan' => $laporan->id,
+                                'jumlah_laporan' => $jumlahLaporan24Jam,
+                                'jumlah_pengguna' => $jumlahPenggunaBerbeda,
+                                'periode_mulai' => $periodeMulai,
+                                'periode_selesai' => $waktuLaporan,
+                            ]);
+                        } else {
+                            DeteksiSpam::create([
+                                'id_laporan' => $laporan->id,
+                                'id_tps' => $tps->id,
+                                'id_pengguna' => null,
+                                'jenis_deteksi' => 'lonjakan_laporan_tps',
+                                'jumlah_laporan' => $jumlahLaporan24Jam,
+                                'jumlah_pengguna' => $jumlahPenggunaBerbeda,
+                                'periode_mulai' => $periodeMulai,
+                                'periode_selesai' => $waktuLaporan,
+                                'status_peninjauan' => 'perlu_ditinjau',
+                            ]);
+                        }
                     }
                 }
             });
