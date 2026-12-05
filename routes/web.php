@@ -397,3 +397,28 @@ Route::middleware('auth')->prefix('uptd')->name('uptd.')->group(function () {
         ->whereNumber('id')
         ->name('armada.destroy');
 });
+
+
+
+
+
+// WEB PUSH NOTIFICATION
+
+
+Route::middleware('auth')->prefix('push')->name('push.')->group(function () {
+    Route::get('/public-key', [
+        \App\Http\Controllers\PushSubscriptionController::class,
+        'publicKey',
+    ])->name('public-key');
+
+    Route::post('/subscribe', [
+        \App\Http\Controllers\PushSubscriptionController::class,
+        'store',
+    ])->middleware('throttle:30,1')->name('subscribe');
+
+    Route::post('/unsubscribe', [
+        \App\Http\Controllers\PushSubscriptionController::class,
+        'destroy',
+    ])->middleware('throttle:30,1')->name('unsubscribe');
+});
+
