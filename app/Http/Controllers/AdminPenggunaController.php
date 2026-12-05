@@ -15,6 +15,37 @@ class AdminPenggunaController extends Controller
         abort_unless(auth()->user()?->role === 'admin', 403);
     }
 
+    /**
+     * Kirim pemberitahuan kepada Admin selain pengguna yang melakukan aksi.
+     */
+    private function notifikasiAdminLainnya(
+        string $judul,
+        string $pesan
+    ): void {
+        try {
+            $adminIds = User::where('role', 'admin')
+                ->where('id', '!=', auth()->id())
+                ->pluck('id')
+                ->all();
+
+            if (empty($adminIds)) {
+                return;
+            }
+
+            app(\App\Services\PushNotificationService::class)
+                ->sendToUsers(
+                    $adminIds,
+                    $judul,
+                    $pesan,
+                    '/admin/pengguna'
+                );
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error(
+                'Gagal mengirim notifikasi pengelolaan pengguna.',
+                ['message' => $e->getMessage()]
+            );
+        }
+    }
     public function index(Request $request)
     {
         $this->pastikanAdmin();
@@ -101,7 +132,16 @@ public function create()
         // Akun yang dibuat admin dianggap sudah terverifikasi.
         $data['email_verified_at'] = now();
 
-        User::create($data);
+        $penggunaBaru = User::create($data);
+
+        $this->notifikasiAdminLainnya(
+            'Pengguna Baru Ditambahkan',
+            'Admin menambahkan akun baru: '
+                . $penggunaBaru->name
+                . ' dengan role '
+                . $penggunaBaru->role
+                . '.'
+        );
 
         return redirect()->route('admin.pengguna.index')
             ->with('success', 'Pengguna berhasil ditambahkan.');
@@ -157,6 +197,30 @@ public function create()
 
         $user->update($data);
 
+        // Beri tahu pengguna yang akunnya diperbarui.
+        try {
+            app(\App\Services\PushNotificationService::class)
+                ->sendToUser(
+                    (int) $user->id,
+                    'Informasi Akun Diperbarui',
+                    'Data akun Anda telah diperbarui oleh Admin. Silakan periksa informasi akun Anda.',
+                    '/dashboard'
+                );
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error(
+                'Gagal mengirim notifikasi perubahan akun kepada pengguna.',
+                [
+                    'user_id' => $user->id,
+                    'message' => $e->getMessage(),
+                ]
+            );
+        }
+
+        $this->notifikasiAdminLainnya(
+            'Data Pengguna Diperbarui',
+            'Data akun ' . $user->name . ' telah diperbarui oleh Admin.'
+        );
+
         return redirect()->route('admin.pengguna.index')
             ->with('success', 'Data pengguna berhasil diperbarui.');
     }
@@ -179,7 +243,17 @@ public function create()
             return back()->with('error', 'Pengguna memiliki riwayat data sehingga tidak dapat dihapus.');
         }
 
+        $namaPenggunaDihapus = $user->name;
+        $rolePenggunaDihapus = $user->role;
+
         $user->delete();
+
+        $this->notifikasiAdminLainnya(
+            'Akun Pengguna Dihapus',
+            'Akun ' . $namaPenggunaDihapus
+                . ' dengan role ' . $rolePenggunaDihapus
+                . ' telah dihapus oleh Admin.'
+        );
 
         return redirect()->route('admin.pengguna.index')
             ->with('success', 'Pengguna berhasil dihapus.');

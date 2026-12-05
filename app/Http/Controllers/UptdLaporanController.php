@@ -117,7 +117,7 @@ class UptdLaporanController extends Controller
 
         // Tampilkan semua supir dari wilayah UPTD beserta kondisi kehadirannya
         $supirList = User::where('role', 'supir')
-            ->where('id_wilayah', $user->id_wilayah)
+
             ->withCount([
                 'tugasSupir as tugas_aktif_count' => function ($query) {
                     $query->whereIn('status_laporan', [
@@ -269,6 +269,47 @@ class UptdLaporanController extends Controller
             ]);
         });
 
+        // Notifikasi kepada masyarakat setelah laporan diverifikasi.
+        try {
+            app(\App\Services\PushNotificationService::class)
+                ->sendToUser(
+                    (int) $laporan->id_pengguna,
+                    'Laporan Berhasil Diverifikasi',
+                    'Laporan Anda telah diverifikasi oleh petugas UPTD dan akan memasuki tahap penanganan.',
+                    '/masyarakat/laporan/' . $laporan->id
+                );
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error(
+                'Gagal mengirim notifikasi verifikasi laporan.',
+                [
+                    'laporan_id' => $laporan->id,
+                    'user_id' => $laporan->id_pengguna,
+                    'message' => $e->getMessage(),
+                ]
+            );
+        }
+
+
+
+        // Push notification setelah laporan berhasil diverifikasi.
+        try {
+            app(\App\Services\PushNotificationService::class)
+                ->sendToUser(
+                    (int) $laporan->id_pengguna,
+                    'Laporan Berhasil Diverifikasi',
+                    'Laporan Anda telah diverifikasi oleh petugas UPTD dan akan memasuki tahap penanganan.',
+                    '/masyarakat/laporan/' . $laporan->id
+                );
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error(
+                'Gagal mengirim notifikasi verifikasi laporan.',
+                [
+                    'laporan_id' => $laporan->id,
+                    'user_id' => $laporan->id_pengguna,
+                    'message' => $e->getMessage(),
+                ]
+            );
+        }
         return back()->with('success', 'Laporan berhasil diverifikasi. Silakan lanjutkan penilaian urgensi.');
     }
 
@@ -289,7 +330,7 @@ class UptdLaporanController extends Controller
         // Supir harus dari wilayah yang sama dan punya penugasan aktif pada TPS laporan
         $supir = User::where('id', $validated['id_supir'])
             ->where('role', 'supir')
-            ->where('id_wilayah', $user->id_wilayah)
+
             ->where('status_kehadiran', 'tersedia')
             ->whereDoesntHave('tugasSupir', function ($query) {
                 $query->whereIn('status_laporan', [
@@ -311,7 +352,7 @@ class UptdLaporanController extends Controller
         // Armada harus dari wilayah yang sama
         if (!empty($validated['id_armada'])) {
             $armada = Armada::where('id', $validated['id_armada'])
-                ->where('id_wilayah', $user->id_wilayah)
+    
                 ->where('status_armada', 'tersedia')
                 ->first();
 
@@ -345,7 +386,7 @@ class UptdLaporanController extends Controller
             abort_unless(
                 $supir
                 && $supir->role === 'supir'
-                && (int) $supir->id_wilayah === (int) $user->id_wilayah
+                
                 && $supir->status_kehadiran === 'tersedia'
 
                 && !$supir->tugasSupir()
@@ -401,6 +442,36 @@ class UptdLaporanController extends Controller
             ]);
         });
 
+        // Kirim Push Notification setelah transaksi penugasan berhasil.
+        try {
+            $laporan->loadMissing('tps');
+
+            $lokasiTugas = $laporan->tps?->nama_tps
+                ?? $laporan->lokasi
+                ?? 'lokasi yang ditentukan';
+
+            app(\App\Services\PushNotificationService::class)
+                ->sendToUser(
+                    (int) $validated['id_supir'],
+                    'Tugas Penanganan Baru',
+                    'Anda mendapat tugas penanganan laporan '
+                        . ($laporan->kategori_kondisi ?? 'baru')
+                        . ' di ' . $lokasiTugas
+                        . '. Silakan buka daftar tugas.',
+                    '/supir/tugas/' . $laporan->id,
+                    'pantau-tps-tugas-' . $laporan->id
+                );
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error(
+                'Gagal mengirim notifikasi penugasan kepada supir.',
+                [
+                    'laporan_id' => $laporan->id,
+                    'supir_id' => $validated['id_supir'],
+                    'message' => $e->getMessage(),
+                ]
+            );
+        }
+
         return back()->with('success', 'Laporan berhasil ditugaskan kepada '.$supir->name.'.');
     }
 
@@ -434,6 +505,27 @@ class UptdLaporanController extends Controller
             ]);
         });
 
+
+        // Push notification penolakan beserta alasan kepada masyarakat.
+        try {
+            app(\App\Services\PushNotificationService::class)
+                ->sendToUser(
+                    (int) $laporan->id_pengguna,
+                    'Laporan Ditolak',
+                    'Laporan Anda ditolak oleh UPTD. Alasan: '
+                        . $validated['catatan_tolak'],
+                    '/masyarakat/laporan/' . $laporan->id
+                );
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error(
+                'Gagal mengirim notifikasi penolakan laporan.',
+                [
+                    'laporan_id' => $laporan->id,
+                    'user_id' => $laporan->id_pengguna,
+                    'message' => $e->getMessage(),
+                ]
+            );
+        }
         return back()->with('success', 'Laporan telah ditolak.');
     }
 
@@ -514,6 +606,39 @@ class UptdLaporanController extends Controller
             ]);
         });
 
+
+        // Notifikasi penyelesaian tugas kepada Supir.
+        try {
+            app(\App\Services\PushNotificationService::class)
+                ->sendToUser(
+                    (int) $laporan->id_supir,
+                    'Bukti Penanganan Disetujui',
+                    'Bukti penanganan laporan #' . $laporan->id
+                        . ' telah disetujui. Terima kasih atas pekerjaan Anda.',
+                    '/supir/tugas/' . $laporan->id
+                );
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Gagal mengirim notifikasi persetujuan kepada Supir.', [
+                'laporan_id' => $laporan->id,
+                'message' => $e->getMessage(),
+            ]);
+        }
+
+        // Notifikasi laporan selesai kepada Masyarakat.
+        try {
+            app(\App\Services\PushNotificationService::class)
+                ->sendToUser(
+                    (int) $laporan->id_pengguna,
+                    'Laporan Selesai',
+                    'Laporan Anda telah selesai ditangani dan bukti pekerjaannya telah disetujui UPTD.',
+                    '/masyarakat/laporan/' . $laporan->id
+                );
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Gagal mengirim notifikasi penyelesaian kepada Masyarakat.', [
+                'laporan_id' => $laporan->id,
+                'message' => $e->getMessage(),
+            ]);
+        }
         return back()->with('success', 'Bukti penanganan disetujui. Laporan telah selesai.');
     }
 
@@ -552,6 +677,24 @@ class UptdLaporanController extends Controller
             ]);
         });
 
+
+        // Notifikasi permintaan perbaikan kepada Supir.
+        try {
+            app(\App\Services\PushNotificationService::class)
+                ->sendToUser(
+                    (int) $laporan->id_supir,
+                    'Bukti Perlu Diperbaiki',
+                    'Bukti penanganan laporan #' . $laporan->id
+                        . ' perlu diperbaiki. Catatan UPTD: '
+                        . $validated['catatan_perbaikan'],
+                    '/supir/tugas/' . $laporan->id
+                );
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Gagal mengirim notifikasi perbaikan bukti kepada Supir.', [
+                'laporan_id' => $laporan->id,
+                'message' => $e->getMessage(),
+            ]);
+        }
         return back()->with('success', 'Permintaan perbaikan bukti berhasil dikirim kepada supir.');
     }
 }

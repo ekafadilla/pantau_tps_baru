@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -482,7 +482,11 @@
                 <div class="topbar-title">@yield('page-title', 'Dashboard UPTD')</div>
             </div>
 
-            <a href="{{ Route::has('uptd.pengaturan.edit') ? route('uptd.pengaturan.edit') : '#' }}"
+            <button type="button" id="enable-push"
+                class="btn btn-outline-success btn-sm">
+                <i class="bi bi-bell"></i>
+                Aktifkan Notifikasi
+            </button>            <a href="{{ Route::has('uptd.pengaturan.edit') ? route('uptd.pengaturan.edit') : '#' }}"
                class="user-info text-decoration-none"
                aria-label="Profil UPTD">
                 <div class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
@@ -534,5 +538,6 @@
 </script>
 
 @stack('scripts')
+    <script src="{{ asset('js/push-notification.js') }}" defer></script>
 </body>
 </html>

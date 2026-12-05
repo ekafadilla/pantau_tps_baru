@@ -67,7 +67,38 @@ class UptdSpamController extends Controller
             ],
         ]);
 
+        // Simpan status lama untuk mencegah notifikasi berulang.
+        $statusLama = $deteksiSpam->status_peninjauan;
+        $deteksiSpam->loadMissing('tps');
+
         $deteksiSpam->update($validated);
+
+        // Notifikasi hasil peninjauan UPTD kepada Admin.
+        if ($statusLama !== $deteksiSpam->status_peninjauan) {
+            try {
+                app(\App\Services\PushNotificationService::class)
+                    ->sendToRole(
+                        'admin',
+                        'Hasil Peninjauan Spam oleh UPTD',
+                        'UPTD telah memperbarui hasil peninjauan deteksi spam #'
+                            . $deteksiSpam->id
+                            . ' pada '
+                            . ($deteksiSpam->tps?->nama_tps ?? 'TPS terkait')
+                            . ' menjadi '
+                            . str_replace('_', ' ', $deteksiSpam->status_peninjauan)
+                            . '.',
+                        '/admin/spam'
+                    );
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::error(
+                    'Gagal mengirim notifikasi peninjauan spam kepada Admin.',
+                    [
+                        'deteksi_id' => $deteksiSpam->id,
+                        'message' => $e->getMessage(),
+                    ]
+                );
+            }
+        }
 
         return Redirect::route('uptd.spam.index')->with(
             'success',

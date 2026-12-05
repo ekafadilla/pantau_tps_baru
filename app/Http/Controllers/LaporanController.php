@@ -319,6 +319,45 @@ class LaporanController extends Controller
             );
         }
 
+
+        // Notifikasi kepada UPTD sesuai wilayah TPS
+        if (!$isLuarTps && $tps && $tps->id_wilayah) {
+            try {
+                app(\App\Services\PushNotificationService::class)
+                    ->sendToUptd(
+                        (int) $tps->id_wilayah,
+                        'Laporan Baru Masuk',
+                        'Ada laporan baru: '
+                            . $validated['kategori_kondisi']
+                            . ' - '
+                            . ($tps->nama_tps ?? 'TPS terkait')
+                            . '. Silakan periksa laporan.',
+                        '/uptd/laporan'
+                    );
+            } catch (\Throwable $e) {
+                Log::error('Gagal mengirim notifikasi laporan baru ke UPTD.', [
+                    'message' => $e->getMessage(),
+                ]);
+            }
+        }
+
+        // Konfirmasi laporan berhasil dikirim kepada Masyarakat.
+        try {
+            app(\App\Services\PushNotificationService::class)
+                ->sendToUser(
+                    (int) Auth::id(),
+                    'Laporan Berhasil Dikirim',
+                    'Laporan Anda berhasil dikirim dan sedang menunggu pemeriksaan.',
+                    '/masyarakat/laporan'
+                );
+        } catch (\Throwable $e) {
+            Log::error('Gagal mengirim konfirmasi laporan kepada Masyarakat.', [
+                'user_id' => Auth::id(),
+                'message' => $e->getMessage(),
+            ]);
+        }
+
+
         return redirect()
             ->route('masyarakat.laporan.index')
             ->with('success', 'Laporan berhasil dikirim.');
