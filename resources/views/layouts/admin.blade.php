@@ -317,7 +317,12 @@
                 <span>Data Laporan</span>
             </a>
 
-
+            <a href="{{ route('admin.rekap.index') }}"
+                class="menu {{ request()->routeIs('admin.rekap.*') ? 'active' : '' }}">
+                <i class="bi bi-bar-chart-fill"></i>
+                <span>Rekapitulasi Kabupaten</span>
+            </a>
+            
             <a href="{{ route('admin.landing.edit') }}"
                class="menu {{ request()->routeIs('admin.landing.*') ? 'active' : '' }}">
                 <i class="bi bi-layout-text-window-reverse"></i>
@@ -366,14 +371,13 @@
             </div>
             <div class="user-info">
     <button
-        type="button"
-        id="enable-push"
-        class="btn btn-outline-success btn-sm"
-    >
-        <i class="bi bi-bell"></i>
-        Aktifkan Notifikasi
-    </button>
-
+    type="button"
+    id="enable-push"
+    class="btn btn-outline-success btn-sm position-absolute start-50 translate-middle-x">
+    <i class="bi bi-bell"></i>
+    Aktifkan Notifikasi
+</button>
+ 
     <div>
         <strong>{{ auth()->user()->name }}</strong><br>
         <small>Admin</small>

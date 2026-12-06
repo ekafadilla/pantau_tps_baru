@@ -248,6 +248,14 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     ])->whereNumber('laporan')->name('laporan.show');
 });
 
+ // Rekapitulasi Kabupaten Admin
+Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/rekap', [
+        App\Http\Controllers\AdminRekapController::class,
+        'index',
+    ])->name('rekap.index');
+});
+
 // Aksi UPTD (verifikasi, tugaskan, tolak)
 Route::middleware('auth')->prefix('uptd')->name('uptd.')->group(function () {
     Route::post('/laporan/{laporan}/verifikasi', [UptdLaporanController::class, 'verifikasi'])->whereNumber('laporan')->name('laporan.verifikasi');
