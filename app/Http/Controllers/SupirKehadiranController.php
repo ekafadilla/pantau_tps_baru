@@ -92,6 +92,35 @@ class SupirKehadiranController extends Controller
                 ]);
         }
 
+        // Notifikasi perubahan kehadiran Supir kepada UPTD wilayahnya.
+        try {
+            $supirNotifikasi = auth()->user()->fresh();
+
+            if ($supirNotifikasi && $supirNotifikasi->id_wilayah) {
+                app(\App\Services\PushNotificationService::class)
+                    ->sendToUptd(
+                        (int) $supirNotifikasi->id_wilayah,
+                        'Perubahan Kehadiran Supir',
+                        'Supir ' . $supirNotifikasi->name
+                            . ' memperbarui status kehadiran menjadi '
+                            . str_replace('_', ' ', $supirNotifikasi->status_kehadiran)
+                            . (
+                                $supirNotifikasi->keterangan_kehadiran
+                                    ? '. Keterangan: ' . $supirNotifikasi->keterangan_kehadiran
+                                    : '.'
+                            ),
+                        '/dashboard/uptd'
+                    );
+            }
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error(
+                'Gagal mengirim notifikasi perubahan kehadiran Supir.',
+                [
+                    'supir_id' => auth()->id(),
+                    'message' => $e->getMessage(),
+                ]
+            );
+        }
         return redirect()
             ->route('supir.kehadiran.edit')
             ->with('success', 'Status kehadiran berhasil diperbarui.');

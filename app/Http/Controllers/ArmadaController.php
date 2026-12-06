@@ -50,6 +50,62 @@ class ArmadaController extends Controller
         return $query->get();
     }
 
+    /**
+     * Notifikasi perubahan armada kepada Admin dan UPTD terkait.
+     */
+    private function notifikasiPerubahanArmada(
+        Armada $armada,
+        string $aksi,
+        array $wilayahTambahan = []
+    ): void {
+        try {
+            $wilayahIds = array_values(array_unique(array_filter(
+                array_merge(
+                    [(int) $armada->id_wilayah],
+                    array_map('intval', $wilayahTambahan)
+                ),
+                fn ($id) => $id > 0
+            )));
+
+            $penerima = \App\Models\User::query()
+                ->where('id', '!=', auth()->id())
+                ->where(function ($query) use ($wilayahIds) {
+                    $query->where('role', 'admin')
+                        ->orWhere(function ($uptd) use ($wilayahIds) {
+                            $uptd->where('role', 'uptd')
+                                ->whereIn('id_wilayah', $wilayahIds);
+                        });
+                })
+                ->pluck('id')
+                ->all();
+
+            if (empty($penerima)) {
+                return;
+            }
+
+            app(\App\Services\PushNotificationService::class)
+                ->sendToUsers(
+                    $penerima,
+                    'Perubahan Data Armada',
+                    'Armada '
+                        . $armada->kode_armada
+                        . ' telah '
+                        . $aksi
+                        . '. Silakan periksa informasi armada.',
+                    '/dashboard'
+                );
+
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error(
+                'Gagal mengirim notifikasi perubahan armada.',
+                [
+                    'armada_id' => $armada->id,
+                    'aksi' => $aksi,
+                    'message' => $e->getMessage(),
+                ]
+            );
+        }
+    }
     public function index(Request $request)
     {
         $this->penggunaBerwenang();
@@ -122,7 +178,8 @@ class ArmadaController extends Controller
             );
         }
 
-        Armada::create($data);
+        $armada = Armada::create($data);
+        $this->notifikasiPerubahanArmada($armada, 'ditambahkan');
 
         return redirect()
             ->route($user->role . '.armada.index')
@@ -179,7 +236,9 @@ class ArmadaController extends Controller
             $data['status_armada'] = 'digunakan';
         }
 
+        $wilayahLama = (int) $armada->id_wilayah;
         $armada->update($data);
+        $this->notifikasiPerubahanArmada($armada, 'diperbarui', [$wilayahLama]);
 
         return redirect()
             ->route($user->role . '.armada.index')
@@ -200,6 +259,7 @@ class ArmadaController extends Controller
         }
 
         $armada->delete();
+        $this->notifikasiPerubahanArmada($armada, 'dihapus');
 
         return redirect()
             ->route(auth()->user()->role . '.armada.index')

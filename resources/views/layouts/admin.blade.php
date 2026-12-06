@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
     <title>@yield('title', 'Dashboard Admin') | SI PANTAU TPS</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
@@ -383,12 +385,24 @@
                 <h1 class="topbar-title">@yield('page-title', 'Dashboard Admin')</h1>
             </div>
             <div class="user-info">
-                <div>
-                    <strong>{{ auth()->user()->name }}</strong><br>
-                    <small>Admin</small>
-                </div>
-                <div class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
-            </div>
+    <button
+        type="button"
+        id="enable-push"
+        class="btn btn-outline-success btn-sm"
+    >
+        <i class="bi bi-bell"></i>
+        Aktifkan Notifikasi
+    </button>
+
+    <div>
+        <strong>{{ auth()->user()->name }}</strong><br>
+        <small>Admin</small>
+    </div>
+
+    <div class="avatar">
+        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+    </div>
+</div>
         </header>
 
         <main class="content">
@@ -402,6 +416,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ asset('js/push-notification.js') }}" defer></script>
 
 <script>
 (function () {

@@ -8,6 +8,7 @@ use App\Models\Tps;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -187,6 +188,7 @@ class LaporanController extends Controller
                 // Simpan seluruh foto laporan.
                 foreach ($request->file('foto', []) as $foto) {
                     $path = $foto->store('foto-laporan', 'public');
+
                     $fotoTersimpan[] = $path;
 
                     $laporan->fotoLaporans()->create([
@@ -205,7 +207,6 @@ class LaporanController extends Controller
                 ]);
 
                 // Perbarui informasi TPS tanpa mengubah status menjadi spam.
-                // Bagian ini hanya berlaku untuk laporan TPS.
                 if (!$isLuarTps) {
                     $tps->last_reported_at = $waktuLaporan;
 
@@ -219,52 +220,50 @@ class LaporanController extends Controller
                     $tps->save();
                 }
 
-                // Deteksi spam berikut khusus untuk laporan TPS.
-                // Laporan luar TPS tidak dikaitkan dengan TPS tertentu.
+                // Deteksi spam khusus laporan TPS.
                 if (!$isLuarTps) {
-                    // DETEKSI 1: laporan berulang dari pengguna yang sama
-                    // pada TPS yang sama dalam 7 hari terakhir.
+
+                    // DETEKSI 1: laporan berulang dalam 7 hari.
                     $batasTujuhHari = $waktuLaporan->copy()->subDays(7);
 
-                $laporanBerulang = Laporan::where('id_tps', $tps->id)
-                    ->where('id_pengguna', Auth::id())
-                    ->whereBetween('waktu_pelaporan', [
-                        $batasTujuhHari,
-                        $waktuLaporan,
-                    ]);
+                    $laporanBerulang = Laporan::where('id_tps', $tps->id)
+                        ->where('id_pengguna', Auth::id())
+                        ->whereBetween('waktu_pelaporan', [
+                            $batasTujuhHari,
+                            $waktuLaporan,
+                        ]);
 
-                $jumlahLaporanBerulang = $laporanBerulang->count();
+                    $jumlahLaporanBerulang = $laporanBerulang->count();
 
-                if ($jumlahLaporanBerulang > 1) {
-                    DeteksiSpam::create([
-                        'id_laporan' => $laporan->id,
-                        'id_tps' => $tps->id,
-                        'id_pengguna' => Auth::id(),
-                        'jenis_deteksi' => 'laporan_berulang',
-                        'jumlah_laporan' => $jumlahLaporanBerulang,
-                        'jumlah_pengguna' => 1,
-                        'periode_mulai' => $laporanBerulang
-                            ->min('waktu_pelaporan'),
-                        'periode_selesai' => $waktuLaporan,
-                        'status_peninjauan' => 'perlu_ditinjau',
-                    ]);
-                }
+                    if ($jumlahLaporanBerulang > 1) {
+                        DeteksiSpam::create([
+                            'id_laporan' => $laporan->id,
+                            'id_tps' => $tps->id,
+                            'id_pengguna' => Auth::id(),
+                            'jenis_deteksi' => 'laporan_berulang',
+                            'jumlah_laporan' => $jumlahLaporanBerulang,
+                            'jumlah_pengguna' => 1,
+                            'periode_mulai' => $laporanBerulang
+                                ->min('waktu_pelaporan'),
+                            'periode_selesai' => $waktuLaporan,
+                            'status_peninjauan' => 'perlu_ditinjau',
+                        ]);
+                    }
 
-                // DETEKSI 2: lonjakan laporan dari minimal 5 pengguna
-                // berbeda pada TPS yang sama dalam 24 jam.
-                $batasDuaPuluhEmpatJam = $waktuLaporan
-                    ->copy()
-                    ->subDay();
+                    // DETEKSI 2: minimal 5 pengguna berbeda dalam 24 jam.
+                    $batasDuaPuluhEmpatJam = $waktuLaporan
+                        ->copy()
+                        ->subDay();
 
-                $laporan24Jam = Laporan::where('id_tps', $tps->id)
-                    ->whereBetween('waktu_pelaporan', [
-                        $batasDuaPuluhEmpatJam,
-                        $waktuLaporan,
-                    ]);
+                    $laporan24Jam = Laporan::where('id_tps', $tps->id)
+                        ->whereBetween('waktu_pelaporan', [
+                            $batasDuaPuluhEmpatJam,
+                            $waktuLaporan,
+                        ]);
 
-                $jumlahPenggunaBerbeda = (clone $laporan24Jam)
-                    ->distinct()
-                    ->count('id_pengguna');
+                    $jumlahPenggunaBerbeda = (clone $laporan24Jam)
+                        ->distinct()
+                        ->count('id_pengguna');
 
                     if ($jumlahPenggunaBerbeda >= 5) {
                         $jumlahLaporan24Jam = (clone $laporan24Jam)->count();
@@ -275,12 +274,16 @@ class LaporanController extends Controller
                         $deteksiAktif = DeteksiSpam::where('id_tps', $tps->id)
                             ->where('jenis_deteksi', 'lonjakan_laporan_tps')
                             ->where('status_peninjauan', 'perlu_ditinjau')
-                            ->where('periode_selesai', '>=', $batasDuaPuluhEmpatJam)
+                            ->where(
+                                'periode_selesai',
+                                '>=',
+                                $batasDuaPuluhEmpatJam
+                            )
                             ->latest('id')
                             ->first();
 
                         if ($deteksiAktif) {
-                            // Perbarui catatan deteksi yang masih ditinjau.
+                            // Perbarui deteksi yang masih ditinjau.
                             $deteksiAktif->update([
                                 'id_laporan' => $laporan->id,
                                 'jumlah_laporan' => $jumlahLaporan24Jam,
@@ -305,12 +308,78 @@ class LaporanController extends Controller
                 }
             });
         } catch (\Throwable $e) {
+            // Hapus foto jika transaksi gagal.
             foreach ($fotoTersimpan as $path) {
                 Storage::disk('public')->delete($path);
             }
 
             throw $e;
         }
+
+        // Kirim notifikasi setelah transaksi berhasil.
+        // Kegagalan notifikasi tidak membatalkan laporan.
+        try {
+            $lokasiLaporan = $isLuarTps
+                ? ($validated['lokasi'] ?? 'Lokasi luar TPS')
+                : ($tps->nama_tps ?? 'TPS terkait');
+
+            app(\App\Services\PushNotificationService::class)
+                ->sendToAdmins(
+                    'Laporan Baru Pantau TPS',
+                    'Ada laporan baru: '
+                        . $validated['kategori_kondisi']
+                        . ' - '
+                        . $lokasiLaporan
+                        . '. Silakan periksa dashboard Admin.',
+                    '/admin/laporan'
+                );
+        } catch (\Throwable $e) {
+            Log::error(
+                'Gagal mengirim notifikasi laporan baru ke Admin.',
+                [
+                    'message' => $e->getMessage(),
+                ]
+            );
+        }
+
+
+        // Notifikasi kepada UPTD sesuai wilayah TPS
+        if (!$isLuarTps && $tps && $tps->id_wilayah) {
+            try {
+                app(\App\Services\PushNotificationService::class)
+                    ->sendToUptd(
+                        (int) $tps->id_wilayah,
+                        'Laporan Baru Masuk',
+                        'Ada laporan baru: '
+                            . $validated['kategori_kondisi']
+                            . ' - '
+                            . ($tps->nama_tps ?? 'TPS terkait')
+                            . '. Silakan periksa laporan.',
+                        '/uptd/laporan'
+                    );
+            } catch (\Throwable $e) {
+                Log::error('Gagal mengirim notifikasi laporan baru ke UPTD.', [
+                    'message' => $e->getMessage(),
+                ]);
+            }
+        }
+
+        // Konfirmasi laporan berhasil dikirim kepada Masyarakat.
+        try {
+            app(\App\Services\PushNotificationService::class)
+                ->sendToUser(
+                    (int) Auth::id(),
+                    'Laporan Berhasil Dikirim',
+                    'Laporan Anda berhasil dikirim dan sedang menunggu pemeriksaan.',
+                    '/masyarakat/laporan'
+                );
+        } catch (\Throwable $e) {
+            Log::error('Gagal mengirim konfirmasi laporan kepada Masyarakat.', [
+                'user_id' => Auth::id(),
+                'message' => $e->getMessage(),
+            ]);
+        }
+
 
         return redirect()
             ->route('masyarakat.laporan.index')

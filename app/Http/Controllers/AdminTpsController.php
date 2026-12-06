@@ -15,6 +15,60 @@ class AdminTpsController extends Controller
         abort_unless(Auth::check() && Auth::user()->role === 'admin', 403);
     }
 
+    /**
+     * Notifikasi perubahan TPS kepada Admin dan UPTD wilayah terkait.
+     */
+    private function notifikasiPerubahanTps(
+        Tps $tps,
+        string $aksi,
+        array $wilayahTambahan = []
+    ): void {
+        try {
+            $wilayahIds = array_values(array_unique(array_filter(
+                array_merge(
+                    [(int) $tps->id_wilayah],
+                    array_map('intval', $wilayahTambahan)
+                ),
+                fn ($id) => $id > 0
+            )));
+
+            $penerima = \App\Models\User::query()
+                ->where('id', '!=', auth()->id())
+                ->where(function ($query) use ($wilayahIds) {
+                    $query->where('role', 'admin')
+                        ->orWhere(function ($uptd) use ($wilayahIds) {
+                            $uptd->where('role', 'uptd')
+                                ->whereIn('id_wilayah', $wilayahIds);
+                        });
+                })
+                ->pluck('id')
+                ->all();
+
+            if (empty($penerima)) {
+                return;
+            }
+
+            app(\App\Services\PushNotificationService::class)
+                ->sendToUsers(
+                    $penerima,
+                    'Perubahan Data TPS',
+                    'TPS ' . $tps->nama_tps
+                        . ' telah ' . $aksi
+                        . '. Silakan periksa informasi TPS.',
+                    '/dashboard'
+                );
+
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error(
+                'Gagal mengirim notifikasi perubahan TPS.',
+                [
+                    'tps_id' => $tps->id,
+                    'aksi' => $aksi,
+                    'message' => $e->getMessage(),
+                ]
+            );
+        }
+    }
     public function index(Request $request)
     {
         $this->pastikanAdmin();
@@ -77,7 +131,8 @@ class AdminTpsController extends Controller
             'keterangan' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        Tps::create($data);
+        $tps = Tps::create($data);
+        $this->notifikasiPerubahanTps($tps, 'ditambahkan');
 
         return redirect()
             ->route('admin.tps.index')
@@ -106,7 +161,9 @@ class AdminTpsController extends Controller
             'keterangan' => ['nullable', 'string', 'max:2000'],
         ]);
 
+        $wilayahLama = (int) $tps->id_wilayah;
         $tps->update($data);
+        $this->notifikasiPerubahanTps($tps, 'diperbarui', [$wilayahLama]);
 
         return redirect()
             ->route('admin.tps.index')
@@ -124,6 +181,7 @@ class AdminTpsController extends Controller
         }
 
         $tps->delete();
+        $this->notifikasiPerubahanTps($tps, 'dihapus');
 
         return redirect()
             ->route('admin.tps.index')

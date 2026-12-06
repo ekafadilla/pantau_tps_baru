@@ -73,7 +73,39 @@ class AdminSpamController extends Controller
             ],
         ]);
 
+        // Notifikasi hasil peninjauan spam kepada UPTD.
+        $statusLama = $deteksiSpam->status_peninjauan;
+        $deteksiSpam->loadMissing('tps');
+        $wilayahSpam = $deteksiSpam->tps?->id_wilayah;
+
         $deteksiSpam->update($validated);
+
+        if (
+            $statusLama !== $deteksiSpam->status_peninjauan
+            && $wilayahSpam
+        ) {
+            try {
+                app(\App\Services\PushNotificationService::class)
+                    ->sendToUptd(
+                        (int) $wilayahSpam,
+                        'Hasil Peninjauan Spam',
+                        'Admin telah mengubah hasil peninjauan deteksi spam #'
+                            . $deteksiSpam->id
+                            . ' menjadi '
+                            . str_replace('_', ' ', $deteksiSpam->status_peninjauan)
+                            . '. Silakan periksa dashboard UPTD.',
+                        '/uptd/spam'
+                    );
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::error(
+                    'Gagal mengirim notifikasi peninjauan spam kepada UPTD.',
+                    [
+                        'deteksi_id' => $deteksiSpam->id,
+                        'message' => $e->getMessage(),
+                    ]
+                );
+            }
+        }
 
         return Redirect::route('admin.spam.index')->with(
             'success',
@@ -91,6 +123,25 @@ class AdminSpamController extends Controller
         ])->save();
 
         Cache::forget('spam_strikes_' . $user->id);
+        // Notifikasi reset status spam kepada pengguna.
+        try {
+            app(\App\Services\PushNotificationService::class)
+                ->sendToUser(
+                    (int) $user->id,
+                    'Status Spam Akun Dipulihkan',
+                    'Status spam akun Anda telah direset oleh Admin. Akun Anda telah dipulihkan.',
+                    '/dashboard'
+                );
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error(
+                'Gagal mengirim notifikasi reset status spam.',
+                [
+                    'user_id' => $user->id,
+                    'message' => $e->getMessage(),
+                ]
+            );
+        }
+
 
         return Redirect::back()->with(
             'success',

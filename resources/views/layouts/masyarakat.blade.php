@@ -4,6 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
 
     <title>@yield('title', 'SI PANTAU TPS')</title>
 
@@ -722,7 +724,11 @@
     </div>
     
     
-    <a href="{{ route('pengaturan.edit') }}" class="app-user" title="Pengaturan Akun" style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 11px;">
+            <button type="button" id="enable-push"
+                class="btn btn-outline-success btn-sm">
+                <i class="bi bi-bell"></i>
+                Aktifkan Notifikasi
+            </button>    <a href="{{ route('pengaturan.edit') }}" class="app-user" title="Pengaturan Akun" style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 11px;">
         <div class="app-avatar" style="display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: #e2f1e7; color: #176b43; font-weight: 700; font-size: 15px;">
             {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
         </div>
@@ -757,5 +763,6 @@
                     }
                 });
             </script>
+    <script src="{{ asset('js/push-notification.js') }}" defer></script>
 </body>
 </html>
