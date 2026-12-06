@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
 
 export default function UptdLayout({ children, title = 'Dashboard' }) {
@@ -38,7 +38,7 @@ export default function UptdLayout({ children, title = 'Dashboard' }) {
 
             <aside className={`uptd-sidebar ${sidebarOpen ? 'open' : ''}`}>
                 <div className="uptd-brand">
-                    <i className="bi bi-recycle" />
+                    <img src="/images/logo-sipantau-tps.png" alt="Logo SI Pantau TPS" className="uptd-brand-logo" />
                     <span>SI PANTAU TPS</span>
                 </div>
 

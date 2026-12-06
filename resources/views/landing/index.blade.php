@@ -2583,6 +2583,26 @@ body footer.landing-footer .footer-bottom {
     }
 }
 </style>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-sipantau-tps.png') }}?v=1">
+<style id="logo-contrast-override">
+    .brand-icon {
+        background: #f7f8ed !important;
+        border: 1px solid #dce8cf !important;
+        box-shadow: 0 2px 8px rgba(20, 70, 40, 0.08);
+    }
+
+    .brand-icon img {
+        object-fit: contain;
+    }
+
+    .footer-brand img {
+        background: #f7f8ed;
+        border: 1px solid #dce8cf;
+        border-radius: 9px;
+        padding: 3px;
+        box-sizing: border-box;
+    }
+</style>
 </head>
 
 <body>
@@ -2594,7 +2614,7 @@ body footer.landing-footer .footer-bottom {
 
             <a href="{{ route('landing') }}" class="brand">
                 <div class="brand-icon">
-                    <i class="bi bi-recycle"></i>
+                    <img src="{{ asset('images/logo-sipantau-tps.png') }}" alt="Logo SI Pantau TPS" style="width:34px;height:34px;object-fit:contain;">
                 </div>
 
                 <div>
@@ -2902,7 +2922,7 @@ body footer.landing-footer .footer-bottom {
         <!-- Kolom 1: Profil & Deskripsi  -->
         <div class="footer-col brand-col">
             <div class="footer-brand">
-                <i class="bi bi-recycle"></i>
+                <img src="{{ asset('images/logo-sipantau-tps.png') }}" alt="Logo SI Pantau TPS" style="width:30px;height:30px;object-fit:contain;">
                 <span>SI PANTAU TPS</span>
             </div>
             <p>{{ $pengaturanLanding['teks_footer'] }}</p>

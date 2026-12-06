@@ -269,10 +269,10 @@ class UptdLaporanController extends Controller
             ]);
         });
 
-        return back()->with('success', 'Laporan berhasil diverifikasi. Silakan lanjutkan penilaian urgensi.');
+        return back()->with('success', 'Laporan berhasil diverifikasi. Penilaian urgensi dapat dilakukan secara opsional.');
     }
 
-    // Tahap 3: penugasan, hanya dari status diverifikasi dan sudah ada urgensi akhir
+    // Tahap 3: penugasan dari status diverifikasi, tanpa wajib penilaian urgensi
     public function tugaskan(Request $request, Laporan $laporan)
     {
         $user = auth()->user();
@@ -331,11 +331,6 @@ class UptdLaporanController extends Controller
                 'Laporan harus diverifikasi terlebih dahulu sebelum ditugaskan.'
             );
 
-            abort_unless(
-                !empty($terkunci->tingkat_urgensi),
-                422,
-                'Tetapkan urgensi akhir melalui penilaian UPTD sebelum menugaskan supir.'
-            );
 
             // Kunci dan periksa ulang supir agar tidak menerima tugas bersamaan
             $supir = User::whereKey($validated['id_supir'])

@@ -105,6 +105,32 @@
                     @enderror
                 </div>
 
+                <div class="form-group" id="kecamatan-field" style="display: none;">
+                    <label for="kecamatan">
+                        Kecamatan <span class="required-mark">*</span>
+                    </label>
+
+                    <select name="kecamatan" id="kecamatan" disabled>
+                        <option value="">-- Pilih Kecamatan --</option>
+
+                        @foreach (config('uptd.kecamatan', []) as $namaKecamatan => $idWilayah)
+                            <option value="{{ $namaKecamatan }}"
+                                @selected(old('kecamatan') === $namaKecamatan)>
+                                {{ $namaKecamatan }}
+                            </option>
+                        @endforeach
+                    </select>
+
+                    <small class="field-hint">
+                        Kecamatan digunakan untuk menentukan UPTD yang menangani laporan luar TPS.
+                    </small>
+
+                    @error('kecamatan')
+                        <small class="field-error">{{ $message }}</small>
+                    @enderror
+                </div>
+
+
                 <div class="form-group">
                     <label for="kategori_kondisi">
                         Kategori Kondisi <span class="required-mark">*</span>
@@ -356,6 +382,8 @@
                     const jenisLaporan = document.getElementById('jenis_laporan');
                     const tpsField = document.getElementById('tps-field');
                     const idTps = document.getElementById('id_tps');
+                    const kecamatanField = document.getElementById('kecamatan-field');
+                    const kecamatan = document.getElementById('kecamatan');
                     const jenisHint = document.getElementById('jenis-laporan-hint');
                     const lokasiHint = document.getElementById('lokasi-hint');
 
@@ -368,6 +396,10 @@
                             idTps.disabled = true;
                             idTps.value = '';
 
+                            kecamatanField.style.display = '';
+                            kecamatan.disabled = false;
+                            kecamatan.required = true;
+
                             jenisHint.textContent =
                                 'Pilih ini jika masalah sampah terjadi di lokasi yang bukan TPS terdaftar.';
 
@@ -377,6 +409,11 @@
                             tpsField.style.display = '';
                             idTps.disabled = false;
                             idTps.required = true;
+
+                            kecamatanField.style.display = 'none';
+                            kecamatan.required = false;
+                            kecamatan.disabled = true;
+                            kecamatan.value = '';
 
                             jenisHint.textContent =
                                 'Pilih "Laporan TPS" jika masalah terjadi di TPS yang terdaftar.';

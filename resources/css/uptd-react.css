@@ -694,3 +694,13 @@
         background: rgba(15,30,20,.38);
     }
 }
+
+
+/* LOGO SI PANTAU TPS */
+.react-uptd .uptd-brand-logo {
+    display: block;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    object-fit: contain;
+}

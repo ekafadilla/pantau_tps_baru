@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -385,6 +385,26 @@
         }
     </style>
     @stack('styles')
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-sipantau-tps.png') }}?v=1">
+<style id="logo-contrast-override">
+    .brand-icon {
+        background: #f7f8ed !important;
+        border: 1px solid #dce8cf !important;
+        box-shadow: 0 2px 8px rgba(20, 70, 40, 0.08);
+    }
+
+    .brand-icon img {
+        object-fit: contain;
+    }
+
+    .footer-brand img {
+        background: #f7f8ed;
+        border: 1px solid #dce8cf;
+        border-radius: 9px;
+        padding: 3px;
+        box-sizing: border-box;
+    }
+</style>
 </head>
 
 <body>
@@ -394,7 +414,7 @@
     <aside class="sidebar" id="uptdSidebar">
         <a href="{{ route('dashboard.role', ['role' => 'uptd']) }}" class="brand">
             <div class="brand-icon">
-                <i class="bi bi-recycle"></i>
+                <img src="{{ asset('images/logo-sipantau-tps.png') }}" alt="Logo SI Pantau TPS" style="width:34px;height:34px;object-fit:contain;">
             </div>
             <div class="brand-text">
                 SI PANTAU TPS

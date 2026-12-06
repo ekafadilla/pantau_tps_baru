@@ -178,6 +178,26 @@
         }
     </style>
     <link rel="stylesheet" href="{{ asset('css/ui-konsisten.css') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-sipantau-tps.png') }}?v=1">
+<style id="logo-contrast-override">
+    .brand-icon {
+        background: #f7f8ed !important;
+        border: 1px solid #dce8cf !important;
+        box-shadow: 0 2px 8px rgba(20, 70, 40, 0.08);
+    }
+
+    .brand-icon img {
+        object-fit: contain;
+    }
+
+    .footer-brand img {
+        background: #f7f8ed;
+        border: 1px solid #dce8cf;
+        border-radius: 9px;
+        padding: 3px;
+        box-sizing: border-box;
+    }
+</style>
 </head>
 <body>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
@@ -188,7 +208,7 @@
         <!-- BRAND / LOGO -->
         <div class="brand">
             <div class="brand-icon">
-                <i class="bi bi-recycle"></i>
+                <img src="{{ asset('images/logo-sipantau-tps.png') }}" alt="Logo SI Pantau TPS" style="width:34px;height:34px;object-fit:contain;">
             </div>
             <div class="brand-text">
                 SI PANTAU TPS

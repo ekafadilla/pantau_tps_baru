@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class LaporanController extends Controller
 {
@@ -77,6 +78,11 @@ class LaporanController extends Controller
                 'required_if:jenis_laporan,tps',
                 'exists:tps,id',
             ],
+            'kecamatan' => [
+                'nullable',
+                'required_if:jenis_laporan,luar_tps',
+                Rule::in(array_keys(config('uptd.kecamatan', []))),
+            ],
             'kategori_kondisi' => ['required', 'string', 'max:100'],
             'lokasi' => ['nullable', 'string', 'max:255'],
             'latitude' => [
@@ -122,6 +128,20 @@ class LaporanController extends Controller
             ? null
             : Tps::findOrFail($validated['id_tps']);
 
+        $pemetaanKecamatan = config('uptd.kecamatan', []);
+
+        $kecamatan = $isLuarTps
+            ? $validated['kecamatan']
+            : null;
+
+        $idWilayah = $isLuarTps
+            ? ($pemetaanKecamatan[$kecamatan] ?? null)
+            : $tps->id_wilayah;
+
+        if (!$idWilayah) {
+            abort(422, 'Wilayah laporan tidak dapat ditentukan.');
+        }
+
         $fotoTersimpan = [];
 
         try {
@@ -133,6 +153,8 @@ class LaporanController extends Controller
                 $jenisLaporan,
                 $isLuarTps,
                 $tps,
+                $idWilayah,
+                $kecamatan,
                 &$fotoTersimpan
             ) {
                 $waktuLaporan = now();
@@ -141,7 +163,8 @@ class LaporanController extends Controller
                     'id_pengguna' => Auth::id(),
                     'jenis_laporan' => $jenisLaporan,
                     'id_tps' => $isLuarTps ? null : $tps->id,
-                    'id_wilayah' => $isLuarTps ? null : $tps->id_wilayah,
+                    'id_wilayah' => $idWilayah,
+                    'kecamatan' => $kecamatan,
                     'kategori_kondisi' => $validated['kategori_kondisi'],
                     'lokasi' => $validated['lokasi'] ?? null,
                     'latitude' => $validated['latitude'],

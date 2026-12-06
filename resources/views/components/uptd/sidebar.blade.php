@@ -1,4 +1,4 @@
-﻿<style>
+<style>
     /* SIDEBAR BERSAMA KHUSUS UPTD */
     #sidebar {
         position: fixed !important;
@@ -181,7 +181,7 @@
 
 <aside class="sidebar" id="sidebar">
     <div class="brand">
-        <i class="bi bi-recycle"></i>
+        <img src="{{ asset('images/logo-sipantau-tps.png') }}" alt="Logo SI Pantau TPS" style="width:34px;height:34px;object-fit:contain;">
         <span>SI PANTAU TPS</span>
     </div>
 

@@ -1,0 +1,152 @@
+﻿<?php
+
+namespace Database\Seeders;
+
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+
+class DataOperasionalSeeder extends Seeder
+{
+    public function run(): void
+    {
+        DB::transaction(function () {
+            $wilayah = [
+                2 => [
+                    'nama' => 'Indramayu',
+                    'email' => 'uptd.indramayu@example.test',
+                    'kode' => 'IND',
+                ],
+                3 => [
+                    'nama' => 'Jatibarang',
+                    'email' => 'uptd.jatibarang@pantautps.test',
+                    'kode' => 'JTB',
+                ],
+                4 => [
+                    'nama' => 'Karangampel',
+                    'email' => 'uptd.karangampel@pantautps.test',
+                    'kode' => 'KRA',
+                ],
+                5 => [
+                    'nama' => 'Losarang',
+                    'email' => 'uptd.losarang@pantautps.test',
+                    'kode' => 'LOS',
+                ],
+                6 => [
+                    'nama' => 'Kandanghaur',
+                    'email' => 'uptd.kandanghaur@pantautps.test',
+                    'kode' => 'KDH',
+                ],
+                7 => [
+                    'nama' => 'Haurgeulis',
+                    'email' => 'uptd.haurgeulis@pantautps.test',
+                    'kode' => 'HRG',
+                ],
+            ];
+
+            // 1. Akun UPTD
+            foreach ($wilayah as $idWilayah => $data) {
+                $akun = User::firstOrNew([
+                    'email' => $data['email'],
+                ]);
+
+                if (!$akun->exists) {
+                    $akun->password = Hash::make('Uptd123!');
+                }
+
+                $akun->name = 'UPTD Kebersihan ' . $data['nama'];
+                $akun->role = 'uptd';
+                $akun->id_wilayah = $idWilayah;
+                $akun->email_verified_at = now();
+                $akun->save();
+            }
+
+            // 2. Pertahankan dan hubungkan supir lama Indramayu
+            User::where('email', 'supir.tps@example.test')
+                ->where('role', 'supir')
+                ->update([
+                    'id_wilayah' => 2,
+                    'status_kehadiran' => 'tersedia',
+                    'updated_at' => now(),
+                ]);
+
+            // 3. Akun supir dummy, tiga per UPTD
+            $namaSupir = [
+                'Andi Pratama',
+                'Budi Santoso',
+                'Candra Wijaya',
+                'Dedi Kurniawan',
+                'Eko Saputra',
+                'Fajar Hidayat',
+                'Gilang Ramadhan',
+                'Hendra Setiawan',
+                'Irfan Maulana',
+                'Joko Firmansyah',
+                'Kurniawan Putra',
+                'Lukman Hakim',
+                'Maman Suherman',
+                'Nanda Permana',
+                'Rizky Firmansyah',
+                'Sandi Nugraha',
+                'Taufik Hidayat',
+                'Wahyu Setiawan',
+            ];
+
+            $indexNama = 0;
+
+            foreach ($wilayah as $idWilayah => $data) {
+                for ($i = 1; $i <= 3; $i++) {
+                    $email = 'supir.' . strtolower($data['kode'])
+                        . '.' . str_pad($i, 2, '0', STR_PAD_LEFT)
+                        . '@pantautps.test';
+
+                    User::updateOrCreate(
+                        ['email' => $email],
+                        [
+                            'name' => $namaSupir[$indexNama++],
+                            'password' => Hash::make('Supir123!'),
+                            'role' => 'supir',
+                            'id_wilayah' => $idWilayah,
+                            'email_verified_at' => now(),
+                            'status_kehadiran' => 'tersedia',
+                            'keterangan_kehadiran' => 'AKUN SIMULASI SUPIR',
+                        ]
+                    );
+                }
+            }
+
+            // 4. Armada dummy, dua per UPTD
+            foreach ($wilayah as $idWilayah => $data) {
+                $armada = [
+                    [
+                        'kode_armada' => 'DEMO-' . $data['kode'] . '-001',
+                        'jenis_armada' => 'Truk Sampah (Simulasi)',
+                    ],
+                    [
+                        'kode_armada' => 'DEMO-' . $data['kode'] . '-002',
+                        'jenis_armada' => 'Pick Up Sampah (Simulasi)',
+                    ],
+                ];
+
+                foreach ($armada as $item) {
+                    DB::table('armadas')->updateOrInsert(
+                        ['kode_armada' => $item['kode_armada']],
+                        [
+                            'id_wilayah' => $idWilayah,
+                            'jenis_armada' => $item['jenis_armada'],
+                            'nomor_polisi' => null,
+                            'status_armada' => 'tersedia',
+                            'keterangan' => 'DATA SIMULASI - Bukan kendaraan resmi DLH.',
+                            'updated_at' => now(),
+                            'created_at' => now(),
+                        ]
+                    );
+                }
+            }
+        });
+
+        $this->command->info('Data operasional enam UPTD berhasil diproses.');
+        $this->command->info('Akun UPTD, supir, dan armada simulasi telah disiapkan.');
+    }
+}
