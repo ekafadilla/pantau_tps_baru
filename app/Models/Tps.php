@@ -14,6 +14,7 @@ class Tps extends Model
         'id_wilayah',
         'nama_tps',
         'alamat',
+        'foto',
         'latitude',
         'longitude',
         'keterangan',
@@ -46,3 +47,5 @@ class Tps extends Model
         return $this->hasMany(Laporan::class, 'id_tps');
     }
 }
+
+

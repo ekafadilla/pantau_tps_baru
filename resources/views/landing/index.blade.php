@@ -649,37 +649,37 @@ button, input {
     line-height: 1.8;
 }
 
-/* REALTIME */
+/* INFORMASI PEMBARUAN DATA */
 .live-badge {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 7px 13px;
-    border: 1px solid #d5e9d5;
-    border-radius: 30px;
-    color: #176b43;
-    background: white;
+    gap: 7px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    color: #68756b;
+    background: transparent;
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 500;
     white-space: nowrap;
 }
 
 .live-dot {
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
+    flex: 0 0 6px;
     border-radius: 50%;
-    background: #22c55e;
-    box-shadow: 0 0 0 0 rgba(34,197,94,.55);
-    animation: livePulse 1.8s infinite;
+    background: #39845b;
+    box-shadow: none;
+    animation: none;
 }
 
-.live-badge.is-offline { color: #95651a; border-color: #f0dca8; }
-.live-badge.is-offline .live-dot { background: #e2aa48; animation: none; }
+.live-badge.is-offline {
+    color: #95651a;
+}
 
-@keyframes livePulse {
-    0%   { box-shadow: 0 0 0 0 rgba(34,197,94,.55); }
-    70%  { box-shadow: 0 0 0 9px rgba(34,197,94,0); }
-    100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+.live-badge.is-offline .live-dot {
+    background: #d49a38;
 }
 
 .stat-value.is-updated { animation: statFlash .9s ease; }
@@ -2177,6 +2177,30 @@ body {
         linear-gradient(145deg, #e3f0dc, #c6dfc2);
 }
 
+.tps-visual .tps-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+}
+
+.tps-visual:has(.tps-photo)::before,
+.tps-visual:has(.tps-photo)::after {
+    display: none;
+}
+
+.tps-visual:has(.tps-photo) .tps-index {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 6px 10px;
+    color: #fff;
+    background: rgba(20, 45, 28, .72);
+    border-radius: 6px;
+}
+
 .tps-visual::before,
 .tps-visual::after {
     content: "";
@@ -2603,6 +2627,17 @@ body footer.landing-footer .footer-bottom {
         box-sizing: border-box;
     }
 </style>
+    <link rel="stylesheet" href="{{ asset('css/tema-global.css') }}?v=2">
+<script>
+try {
+    document.documentElement.setAttribute(
+        'data-theme',
+        localStorage.getItem('sipantau-theme') || 'light'
+    );
+} catch (error) {
+    document.documentElement.setAttribute('data-theme', 'light');
+}
+</script>
 </head>
 
 <body>
@@ -2630,6 +2665,7 @@ body footer.landing-footer .footer-bottom {
             </nav>
 
             <div class="nav-actions">
+                <button type="button" class="theme-toggle" data-theme-toggle aria-label="Aktifkan mode gelap" title="Aktifkan mode gelap"><i class="bi bi-moon-stars"></i><span class="theme-label">Mode gelap</span></button>
                 <a href="{{ route('login') }}" class="btn btn-outline">
                     Masuk
                 </a>
@@ -2703,27 +2739,27 @@ body footer.landing-footer .footer-bottom {
                     </div>
 
                     <div class="collage-orbit"></div>
-                    <div class="collage-spark">✳</div>
+                    <div class="collage-spark">&#10022;</div>
                 </div>
 
             </div>
         </section>
-        <!-- RUNNING TEXT -->
+                <!-- RUNNING TEXT -->
         <section class="ticker-section" aria-label="Informasi layanan">
             <div class="ticker-track">
                 <div class="ticker-content">
-                    <span>INFORMASI TPS</span><b>✳</b>
-                    <span>LINGKUNGAN BERSIH</span><b>✳</b>
-                    <span>PANTAU WILAYAH</span><b>✳</b>
-                    <span>LAPORAN MASYARAKAT</span><b>✳</b>
-                    <span>INDRAMAYU BERSIH</span><b>✳</b>
+                    <span>INFORMASI TPS</span><b>&#8226;</b>
+                    <span>LINGKUNGAN BERSIH</span><b>&#8226;</b>
+                    <span>PANTAU WILAYAH</span><b>&#8226;</b>
+                    <span>LAPORAN MASYARAKAT</span><b>&#8226;</b>
+                    <span>INDRAMAYU BERSIH</span><b>&#8226;</b>
                 </div>
                 <div class="ticker-content" aria-hidden="true">
-                    <span>INFORMASI TPS</span><b>✳</b>
-                    <span>LINGKUNGAN BERSIH</span><b>✳</b>
-                    <span>PANTAU WILAYAH</span><b>✳</b>
-                    <span>LAPORAN MASYARAKAT</span><b>✳</b>
-                    <span>INDRAMAYU BERSIH</span><b>✳</b>
+                    <span>INFORMASI TPS</span><b>&#8226;</b>
+                    <span>LINGKUNGAN BERSIH</span><b>&#8226;</b>
+                    <span>PANTAU WILAYAH</span><b>&#8226;</b>
+                    <span>LAPORAN MASYARAKAT</span><b>&#8226;</b>
+                    <span>INDRAMAYU BERSIH</span><b>&#8226;</b>
                 </div>
             </div>
         </section>
@@ -2792,8 +2828,8 @@ body footer.landing-footer .footer-bottom {
                 <div class="peta-sebaran-section">
                     <div class="peta-sebaran-heading">
                         <div>
-                            <span class="peta-sebaran-eyebrow">PETA INTERAKTIF</span>
-                            <h3>Sebaran Lokasi TPS</h3>
+                            
+                            <h3>Sebaran Lokasi TPS Kabupaten Indramayu</h3>
                             <p>Lihat lokasi tempat penampungan sementara di Kabupaten Indramayu.</p>
                         </div>
                         <span class="peta-sebaran-count" id="jumlahMarkerTPS">
@@ -3006,7 +3042,7 @@ body footer.landing-footer .footer-bottom {
     </div>
 
     <div class="footer-bottom">
-        <p>&copy; 2026 SI Pantau TPS — Dinas Lingkungan Hidup Kabupaten Indramayu</p>
+        <p>&copy; 2026 SI Pantau TPS | Dinas Lingkungan Hidup Kabupaten Indramayu</p>
     </div>
 </footer>
     
@@ -3075,11 +3111,24 @@ const grid = document.getElementById('tpsGrid');
                 const card = el('article', 'tps-card');
 
                 const visual = el('div', 'tps-visual');
-                const symbol = el('i', 'bi bi-recycle');
                 const number = el('span', 'tps-index',
                     'TPS ' + String(index + 1).padStart(2, '0'));
 
-                visual.appendChild(symbol);
+                if (t.foto) {
+                    const foto = el('img', 'tps-photo');
+                    foto.src = t.foto;
+                    foto.alt = 'Foto ' + (t.nama || 'TPS');
+                    foto.loading = 'lazy';
+                    foto.onerror = function () {
+                        this.remove();
+                        const fallback = el('i', 'bi bi-recycle');
+                        visual.insertBefore(fallback, number);
+                    };
+                    visual.appendChild(foto);
+                } else {
+                    visual.appendChild(el('i', 'bi bi-recycle'));
+                }
+
                 visual.appendChild(number);
 
                 const body = el('div', 'tps-content');
@@ -3155,9 +3204,9 @@ const grid = document.getElementById('tpsGrid');
                 liveBadge.classList.toggle('is-offline', !online);
                 if (online) {
                     const jam = new Date(data.updated_at).toLocaleTimeString('id-ID', {
-                        hour: '2-digit', minute: '2-digit', second: '2-digit'
+                        hour: '2-digit', minute: '2-digit'
                     });
-                    liveText.textContent = 'Realtime \u2022 diperbarui ' + jam;
+                    liveText.textContent = 'Pembaruan terakhir ' + jam + ' WIB';
                 } else {
                     liveText.textContent = 'Koneksi terputus, mencoba lagi...';
                 }
@@ -3269,5 +3318,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 </script>
+    <script src="{{ asset('js/tema-global.js') }}?v=2" defer></script>
 </body>
 </html>

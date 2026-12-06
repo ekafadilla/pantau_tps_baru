@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
 @section('title', isset($tps) ? 'Edit Data TPS' : 'Tambah Data TPS')
 
@@ -30,6 +30,7 @@
             <form
                 action="{{ isset($tps) ? route('admin.tps.update', $tps->id) : route('admin.tps.store') }}"
                 method="POST"
+                enctype="multipart/form-data"
             >
                 @csrf
 
@@ -75,6 +76,30 @@
                     @enderror
                 </div>
 
+                <div class="mb-3">
+                    <label for="foto" class="form-label">Foto TPS</label>
+                    <input
+                        type="file"
+                        name="foto"
+                        id="foto"
+                        accept=".jpg,.jpeg,.png,.webp"
+                        class="form-control @error('foto') is-invalid @enderror"
+                    >
+                    <small class="text-muted">Format JPG, JPEG, PNG, WEBP. Maksimal 5 MB.</small>
+
+                    @error('foto')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+
+                    @if (!empty($tps?->foto))
+                        <div class="mt-3">
+                            <p class="mb-2">Foto saat ini:</p>
+                            <img src="{{ asset('storage/' . $tps->foto) }}"
+                                 alt="Foto {{ $tps->nama_tps }}"
+                                 style="width: 220px; max-height: 160px; object-fit: cover; border-radius: 8px;">
+                        </div>
+                    @endif
+                </div>
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label for="latitude" class="form-label">Latitude (opsional)</label>
@@ -141,3 +166,5 @@
     </div>
 </div>
 @endsection
+
+

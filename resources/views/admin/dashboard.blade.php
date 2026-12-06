@@ -1,9 +1,10 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
 @section('title', 'Dashboard Admin')
 @section('page-title', 'Dashboard Admin')
 
 @section('content')
+<div class="admin-dashboard">
     <div class="mb-4">
         <h2 class="fw-bold mb-1" style="font-size:23px">
             Selamat Datang, {{ auth()->user()->name }}!
@@ -205,4 +206,5 @@
             </table>
         </div>
     </section>
+</div>
 @endsection

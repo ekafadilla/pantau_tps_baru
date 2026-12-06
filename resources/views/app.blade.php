@@ -19,8 +19,17 @@
         object-fit: contain;
     }
 </style>
+    <script>
+        try {
+            document.documentElement.setAttribute('data-theme', localStorage.getItem('sipantau-theme') || 'light');
+        } catch (error) {
+            document.documentElement.setAttribute('data-theme', 'light');
+        }
+    </script>
+    <link rel="stylesheet" href="{{ asset('css/tema-global.css') }}?v=2">
 </head>
 <body>
     <x-inertia::app />
+    <script src="{{ asset('js/tema-global.js') }}?v=2" defer></script>
 </body>
 </html>

@@ -82,6 +82,16 @@ export default function UptdLayout({ children, title = 'Dashboard' }) {
                     </button>
 
                     <div className="uptd-topbar-title">{title}</div>
+                    <button
+                        type="button"
+                        className="theme-toggle"
+                        data-theme-toggle
+                        aria-label="Aktifkan mode gelap"
+                        title="Aktifkan mode gelap"
+                    >
+                        <i className="bi bi-moon-stars" />
+                        <span className="theme-label">Mode gelap</span>
+                    </button>
 
                     <a
                         href="/pengaturan"

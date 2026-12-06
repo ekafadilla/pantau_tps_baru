@@ -260,6 +260,7 @@
         }
     </style>
     <link rel="stylesheet" href="{{ asset('css/ui-konsisten.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/tema-global.css') }}?v=2">
     <link rel="icon" type="image/png" href="{{ asset('images/logo-sipantau-tps.png') }}?v=1">
 <style id="logo-contrast-override">
     .brand-icon {
@@ -280,15 +281,25 @@
         box-sizing: border-box;
     }
 </style>
+<script>
+try {
+    document.documentElement.setAttribute(
+        'data-theme',
+        localStorage.getItem('sipantau-theme') || 'light'
+    );
+} catch (error) {
+    document.documentElement.setAttribute('data-theme', 'light');
+}
+</script>
 </head>
 <body>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 <div class="layout">
     <!-- SIDEBAR ADMIN -->
     <aside class="sidebar" id="sidebar">
-        <!-- BRAND --
-    <aside class="sidebar" id="sidebar">
-        <a href="{{ route('admin.dashboard') }}" class="brand">
+
+        <!-- BRAND -->
+<a href="{{ route('admin.dashboard') }}" class="brand">
             <div class="brand-icon">
                 <img src="{{ asset('images/logo-sipantau-tps.png') }}" alt="Logo SI Pantau TPS" style="width:34px;height:34px;object-fit:contain;">
             </div>
@@ -378,32 +389,35 @@
     <!-- MAIN CONTENT -->
     <div class="main">
         <header class="topbar">
-            <div class="d-flex align-items-center gap-2">
-                <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Buka menu">
-                    <i class="bi bi-list fs-4"></i>
-                </button>
-                <h1 class="topbar-title">@yield('page-title', 'Dashboard Admin')</h1>
+    <div class="topbar-left">
+        <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Buka menu">
+            <i class="bi bi-list fs-4"></i>
+        </button>
+        <h1 class="topbar-title">@yield('page-title', 'Dashboard Admin')</h1>
+    </div>
+
+    <div class="topbar-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Aktifkan mode gelap" title="Aktifkan mode gelap">
+            <i class="bi bi-moon-stars"></i>
+            <span class="theme-label">Mode gelap</span>
+        </button>
+
+        <button type="button" id="enable-push" class="btn btn-outline-success btn-sm">
+            <i class="bi bi-bell"></i>
+            <span>Aktifkan Notifikasi</span>
+        </button>
+
+        <div class="user-info">
+            <div class="avatar">
+                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
             </div>
-            <div class="user-info">
-    <button
-        type="button"
-        id="enable-push"
-        class="btn btn-outline-success btn-sm"
-    >
-        <i class="bi bi-bell"></i>
-        Aktifkan Notifikasi
-    </button>
-
-    <div>
-        <strong>{{ auth()->user()->name }}</strong><br>
-        <small>Admin</small>
+            <div class="user-details">
+                <strong>{{ auth()->user()->name }}</strong>
+                <small>Administrator</small>
+            </div>
+        </div>
     </div>
-
-    <div class="avatar">
-        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-    </div>
-</div>
-        </header>
+</header>
 
         <main class="content">
             @yield('content')
@@ -458,5 +472,7 @@
     });
 })();
 </script>
+    <script src="{{ asset('js/tema-global.js') }}?v=2" defer></script>
 </body>
 </html>
+
