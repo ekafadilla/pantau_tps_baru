@@ -2993,3 +2993,241 @@ html[data-theme="dark"] .layout > .main > .content > .admin-dashboard > .panel .
         font-size: 25px;
     }
 }
+
+/* ==========================================================
+   PERBAIKAN HEADER HALAMAN ADMIN MODE GELAP
+   ========================================================== */
+
+html[data-theme="dark"] .layout > .main > .content > .mb-4:first-child {
+    background:
+        radial-gradient(
+            circle at 90% 20%,
+            rgba(85, 201, 138, 0.08),
+            transparent 25%
+        ),
+        linear-gradient(
+            115deg,
+            #1b3025 0%,
+            #1b2821 55%,
+            #20372a 100%
+        ) !important;
+
+    border: 1px solid #344f3e !important;
+    box-shadow: 0 7px 22px rgba(0, 0, 0, 0.12) !important;
+}
+
+html[data-theme="dark"] .layout > .main > .content > .mb-4:first-child h2,
+html[data-theme="dark"] .layout > .main > .content > .mb-4:first-child h4 {
+    color: #e5eee8 !important;
+}
+
+html[data-theme="dark"] .layout > .main > .content > .mb-4:first-child p {
+    color: #b5c8bb !important;
+}
+
+/* Akhir perbaikan header admin */
+
+
+/* ==========================================================
+   SI PANTAU TPS - PERBAIKAN MODE GELAP ROLE UPTD
+   Halaman: Data TPS Wilayah dan Deteksi Spam
+   ========================================================== */
+
+/* DATA TPS WILAYAH */
+
+html[data-theme="dark"] .tps-page,
+html[data-theme="dark"] .spam-page {
+    color: #e5eee8 !important;
+}
+
+html[data-theme="dark"] .tps-stat,
+html[data-theme="dark"] .tps-panel,
+html[data-theme="dark"] .spam-stat,
+html[data-theme="dark"] .spam-panel {
+    background: #1b3025 !important;
+    border: 1px solid #344f3e !important;
+    color: #e5eee8 !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, .14) !important;
+}
+
+html[data-theme="dark"] .tps-stat-label,
+html[data-theme="dark"] .spam-stat-label {
+    color: #b9cabe !important;
+}
+
+html[data-theme="dark"] .tps-stat-number,
+html[data-theme="dark"] .spam-stat-number {
+    color: #f0f7f2 !important;
+}
+
+html[data-theme="dark"] .tps-stat-note,
+html[data-theme="dark"] .tps-result-info,
+html[data-theme="dark"] .tps-panel-header p,
+html[data-theme="dark"] .spam-panel-header p,
+html[data-theme="dark"] .spam-muted {
+    color: #a7bcad !important;
+}
+
+html[data-theme="dark"] .tps-panel-header,
+html[data-theme="dark"] .spam-panel-header {
+    background: #21392b !important;
+    border-bottom: 1px solid #344f3e !important;
+}
+
+html[data-theme="dark"] .tps-panel-header h5,
+html[data-theme="dark"] .spam-panel-header h5 {
+    color: #e5eee8 !important;
+}
+
+html[data-theme="dark"] .tps-stat-icon,
+html[data-theme="dark"] .spam-stat-icon {
+    background: #294b36 !important;
+    color: #8cdbad !important;
+}
+
+/* TABEL DATA TPS DAN DETEKSI SPAM */
+
+html[data-theme="dark"] .tps-table,
+html[data-theme="dark"] .spam-table {
+    --bs-table-bg: #1b3025;
+    --bs-table-color: #dce9df;
+    --bs-table-border-color: #344f3e;
+    --bs-table-hover-bg: #294332;
+    --bs-table-hover-color: #ffffff;
+    color: #dce9df !important;
+    background: #1b3025 !important;
+}
+
+html[data-theme="dark"] .tps-table thead th,
+html[data-theme="dark"] .spam-table thead th {
+    background: #294333 !important;
+    color: #dce9df !important;
+    border-color: #405b49 !important;
+}
+
+html[data-theme="dark"] .tps-table tbody td,
+html[data-theme="dark"] .spam-table tbody td {
+    background: #1b3025 !important;
+    color: #d1e0d5 !important;
+    border-color: #344f3e !important;
+}
+
+html[data-theme="dark"] .tps-table tbody tr:hover td,
+html[data-theme="dark"] .spam-table tbody tr:hover td {
+    background: #294332 !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .tps-row-address,
+html[data-theme="dark"] .tps-muted {
+    color: #a7bcad !important;
+}
+
+/* FORM PENCARIAN DAN PENINJAUAN */
+
+html[data-theme="dark"] .tps-search .form-control,
+html[data-theme="dark"] .spam-review .form-control,
+html[data-theme="dark"] .spam-review .form-select {
+    background: #14251c !important;
+    color: #e5eee8 !important;
+    border-color: #405b49 !important;
+}
+
+html[data-theme="dark"] .tps-search .form-control::placeholder,
+html[data-theme="dark"] .spam-review .form-control::placeholder {
+    color: #91a99a !important;
+}
+
+html[data-theme="dark"] .tps-search .form-control:focus,
+html[data-theme="dark"] .spam-review .form-control:focus,
+html[data-theme="dark"] .spam-review .form-select:focus {
+    border-color: #70bd91 !important;
+    box-shadow: 0 0 0 3px rgba(112, 189, 145, .12) !important;
+}
+
+html[data-theme="dark"] .btn-tps-reset {
+    background: #294332 !important;
+    color: #dce9df !important;
+    border-color: #405b49 !important;
+}
+
+html[data-theme="dark"] .btn-tps-reset:hover {
+    background: #345a40 !important;
+    color: #ffffff !important;
+}
+
+/* INFORMASI DETEKSI SPAM */
+
+html[data-theme="dark"] .spam-info {
+    background: #203b2b !important;
+    border: 1px solid #3b6148 !important;
+    color: #c9e5d2 !important;
+}
+
+/* PETA LEAFLET: BASemap TETAP DIPERTAHANKAN */
+
+html[data-theme="dark"] .tps-leaflet-map {
+    border: 1px solid #405b49 !important;
+    border-radius: 10px;
+}
+
+/* AKHIR PERBAIKAN MODE GELAP UPTD */
+
+
+/* ==========================================================
+   DROPDOWN SUPIR UPTD
+   ========================================================== */
+
+.supir-select {
+    min-height: 46px !important;
+    border-radius: 9px !important;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.supir-select:focus {
+    border-color: #278657 !important;
+    box-shadow: 0 0 0 3px rgba(39, 134, 87, .13) !important;
+}
+
+.supir-select optgroup {
+    font-weight: 700;
+    color: #218052;
+}
+
+.supir-select option {
+    padding: 10px;
+}
+
+/* Mode gelap */
+
+html[data-theme="dark"] .supir-select {
+    background-color: #14251c !important;
+    color: #e5eee8 !important;
+    border: 1px solid #405b49 !important;
+}
+
+html[data-theme="dark"] .supir-select option,
+html[data-theme="dark"] .supir-select optgroup {
+    background-color: #1b3025;
+    color: #e5eee8;
+}
+
+html[data-theme="dark"] .supir-select option:disabled {
+    color: #84988a;
+}
+
+html[data-theme="dark"] .supir-select:focus {
+    border-color: #70bd91 !important;
+    box-shadow: 0 0 0 3px rgba(112, 189, 145, .15) !important;
+}
+
+/* Keterangan form */
+
+html[data-theme="dark"] .form-text {
+    color: #a7bcad;
+}
+
+/* AKHIR DROPDOWN SUPIR UPTD */
+

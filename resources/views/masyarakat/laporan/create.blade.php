@@ -90,15 +90,18 @@
                     </label>
 
                     <select name="id_tps" id="id_tps">
-                        <option value="">-- Pilih TPS --</option>
+    <option value="">-- Pilih TPS --</option>
 
-                        @foreach ($tps as $item)
-                            <option value="{{ $item->id_tps ?? $item->id }}"
-                                @selected(old('id_tps') == ($item->id_tps ?? $item->id))>
-                                {{ $item->nama_tps }}
-                            </option>
-                        @endforeach
-                    </select>
+    @foreach ($tps as $item)
+        <option value="{{ $item->id_tps ?? $item->id }}"
+            data-alamat="{{ e($item->alamat ?? '') }}"
+            data-latitude="{{ $item->latitude ?? '' }}"
+            data-longitude="{{ $item->longitude ?? '' }}"
+            @selected(old('id_tps') == ($item->id_tps ?? $item->id))>
+            {{ $item->nama_tps }}
+        </option>
+    @endforeach
+</select>
 
                     @error('id_tps')
                         <small class="field-error">{{ $message }}</small>
@@ -188,15 +191,15 @@
                         <small class="field-error">{{ $message }}</small>
                     @enderror
 
-                    <input type="text" name="latitude" value="-6.473120" class="form-control">
+                    <input type="text" id="latitude" name="latitude" value="{{ old('latitude') }}" class="form-control">
 
-                    <input type="text" name="longitude" value="108.308450" class="form-control">
+                    <input type="text" id="longitude" name="longitude" value="{{ old('longitude') }}" class="form-control">
 
                     <x-peta
                     mode="picker"
                     :height="320"
                     lat-input="latitude"
-                    lng-input="longitude"
+                    lng-input="longitude" address-input="lokasi"
                 />
 
                     @error('latitude')
@@ -210,15 +213,14 @@
 
                 <div class="form-group">
                     <label for="keterangan">
-                        Deskripsi Laporan <span class="required-mark">*</span>
+                        Deskripsi Laporan (Opsional)
                     </label>
 
                     <textarea
                         name="keterangan"
                         id="keterangan"
                         rows="5"
-                        placeholder="Jelaskan kondisi sampah yang ditemukan..."
-                        required>{{ old('keterangan') }}</textarea>
+                        placeholder="Jelaskan kondisi sampah yang ditemukan...">{{ old('keterangan') }}</textarea>
 
                     <small class="field-hint">
                         Jelaskan kondisi yang ditemukan secara jelas dan sesuai fakta.
@@ -378,56 +380,123 @@
             </div>
 
             <script>
-                document.addEventListener('DOMContentLoaded', function () {
-                    const jenisLaporan = document.getElementById('jenis_laporan');
-                    const tpsField = document.getElementById('tps-field');
-                    const idTps = document.getElementById('id_tps');
-                    const kecamatanField = document.getElementById('kecamatan-field');
-                    const kecamatan = document.getElementById('kecamatan');
-                    const jenisHint = document.getElementById('jenis-laporan-hint');
-                    const lokasiHint = document.getElementById('lokasi-hint');
+document.addEventListener('DOMContentLoaded', function () {
+    const jenisLaporan = document.getElementById('jenis_laporan');
+    const tpsField = document.getElementById('tps-field');
+    const idTps = document.getElementById('id_tps');
+    const kecamatanField = document.getElementById('kecamatan-field');
+    const kecamatan = document.getElementById('kecamatan');
+    const jenisHint = document.getElementById('jenis-laporan-hint');
+    const lokasiHint = document.getElementById('lokasi-hint');
 
-                    function updateJenisLaporan() {
-                        const isLuarTps = jenisLaporan.value === 'luar_tps';
+    const lokasi = document.getElementById('lokasi');
+    const latitude = document.getElementById('latitude');
+    const longitude = document.getElementById('longitude');
 
-                        if (isLuarTps) {
-                            tpsField.style.display = 'none';
-                            idTps.required = false;
-                            idTps.disabled = true;
-                            idTps.value = '';
+    function updateJenisLaporan() {
+        const isLuarTps = jenisLaporan.value === 'luar_tps';
 
-                            kecamatanField.style.display = '';
-                            kecamatan.disabled = false;
-                            kecamatan.required = true;
+        if (isLuarTps) {
+            tpsField.style.display = 'none';
+            idTps.required = false;
+            idTps.disabled = true;
 
-                            jenisHint.textContent =
-                                'Pilih ini jika masalah sampah terjadi di lokasi yang bukan TPS terdaftar.';
+            kecamatanField.style.display = '';
+            kecamatan.disabled = false;
+            kecamatan.required = true;
 
-                            lokasiHint.textContent =
-                                'Tentukan titik kejadian pada peta agar lokasi dapat ditindaklanjuti oleh petugas.';
-                        } else {
-                            tpsField.style.display = '';
-                            idTps.disabled = false;
-                            idTps.required = true;
+            jenisHint.textContent =
+                'Pilih ini jika masalah sampah terjadi di lokasi yang bukan TPS terdaftar.';
 
-                            kecamatanField.style.display = 'none';
-                            kecamatan.required = false;
-                            kecamatan.disabled = true;
-                            kecamatan.value = '';
+            lokasiHint.textContent =
+                'Gunakan lokasi saya atau tentukan titik kejadian pada peta.';
 
-                            jenisHint.textContent =
-                                'Pilih "Laporan TPS" jika masalah terjadi di TPS yang terdaftar.';
+        } else {
+            tpsField.style.display = '';
+            idTps.disabled = false;
+            idTps.required = true;
 
-                            lokasiHint.textContent =
-                                'Pastikan alamat dan titik pada peta sesuai dengan lokasi kejadian.';
-                        }
-                    }
+            kecamatanField.style.display = 'none';
+            kecamatan.required = false;
+            kecamatan.disabled = true;
+            kecamatan.value = '';
 
-                    jenisLaporan.addEventListener('change', updateJenisLaporan);
+            jenisHint.textContent =
+                'Pilih TPS yang terdaftar. Alamat dan koordinat akan terisi otomatis.';
 
-                    updateJenisLaporan();
-                });
-            </script>
+            lokasiHint.textContent =
+                'Alamat dan titik lokasi mengikuti data TPS yang dipilih.';
+        }
+    }
+
+    function bersihkanLokasi() {
+        lokasi.value = '';
+        latitude.value = '';
+        longitude.value = '';
+
+        latitude.dispatchEvent(new Event('change', { bubbles: true }));
+        longitude.dispatchEvent(new Event('change', { bubbles: true }));
+
+        window.dispatchEvent(new Event('peta:clear-selection'));
+    }
+
+    function isiDataTps() {
+        const option = idTps.options[idTps.selectedIndex];
+
+        if (!option || !option.value) {
+            bersihkanLokasi();
+            return;
+        }
+
+        const alamat = option.dataset.alamat || '';
+        const lat = option.dataset.latitude || '';
+        const lng = option.dataset.longitude || '';
+
+        lokasi.value = alamat;
+        lokasi.dispatchEvent(new Event('input', { bubbles: true }));
+        lokasi.dispatchEvent(new Event('change', { bubbles: true }));
+
+        latitude.value = lat;
+        longitude.value = lng;
+
+        if (lat && lng && Number.isFinite(Number(lat)) && Number.isFinite(Number(lng))) {
+            latitude.dispatchEvent(new Event('change', { bubbles: true }));
+            longitude.dispatchEvent(new Event('change', { bubbles: true }));
+
+            lokasiHint.textContent =
+                'Alamat dan koordinat berhasil diambil dari data TPS.';
+        } else {
+            window.dispatchEvent(new Event('peta:clear-selection'));
+
+            lokasiHint.textContent =
+                'TPS belum memiliki koordinat lengkap. Silakan periksa data TPS.';
+        }
+
+        if (!alamat) {
+            lokasiHint.textContent =
+                'Alamat TPS belum diisi oleh admin. Silakan lengkapi alamat kejadian.';
+        }
+    }
+
+    jenisLaporan.addEventListener('change', function () {
+        if (jenisLaporan.value === 'luar_tps') {
+            idTps.value = '';
+            bersihkanLokasi();
+        }
+
+        updateJenisLaporan();
+    });
+
+    idTps.addEventListener('change', isiDataTps);
+
+    updateJenisLaporan();
+
+    // Pulihkan data TPS jika form sebelumnya gagal divalidasi.
+    if (jenisLaporan.value === 'tps' && idTps.value) {
+        isiDataTps();
+    }
+});
+</script>
         </form>
     </div>
 
@@ -838,36 +907,125 @@
 </style>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const inputFoto = document.getElementById('foto');
-        const preview = document.getElementById('preview-foto');
+document.addEventListener('DOMContentLoaded', function () {
+    const jenisLaporan = document.getElementById('jenis_laporan');
+    const tpsField = document.getElementById('tps-field');
+    const idTps = document.getElementById('id_tps');
+    const kecamatanField = document.getElementById('kecamatan-field');
+    const kecamatan = document.getElementById('kecamatan');
+    const jenisHint = document.getElementById('jenis-laporan-hint');
+    const lokasiHint = document.getElementById('lokasi-hint');
 
-        if (!inputFoto || !preview) {
+    const lokasi = document.getElementById('lokasi');
+    const latitude = document.getElementById('latitude');
+    const longitude = document.getElementById('longitude');
+
+    function updateJenisLaporan() {
+        const isLuarTps = jenisLaporan.value === 'luar_tps';
+
+        if (isLuarTps) {
+            tpsField.style.display = 'none';
+            idTps.required = false;
+            idTps.disabled = true;
+
+            kecamatanField.style.display = '';
+            kecamatan.disabled = false;
+            kecamatan.required = true;
+
+            jenisHint.textContent =
+                'Pilih ini jika masalah sampah terjadi di lokasi yang bukan TPS terdaftar.';
+
+            lokasiHint.textContent =
+                'Gunakan lokasi saya atau tentukan titik kejadian pada peta.';
+
+        } else {
+            tpsField.style.display = '';
+            idTps.disabled = false;
+            idTps.required = true;
+
+            kecamatanField.style.display = 'none';
+            kecamatan.required = false;
+            kecamatan.disabled = true;
+            kecamatan.value = '';
+
+            jenisHint.textContent =
+                'Pilih TPS yang terdaftar. Alamat dan koordinat akan terisi otomatis.';
+
+            lokasiHint.textContent =
+                'Alamat dan titik lokasi mengikuti data TPS yang dipilih.';
+        }
+    }
+
+    function bersihkanLokasi() {
+        lokasi.value = '';
+        latitude.value = '';
+        longitude.value = '';
+
+        latitude.dispatchEvent(new Event('change', { bubbles: true }));
+        longitude.dispatchEvent(new Event('change', { bubbles: true }));
+
+        window.dispatchEvent(new Event('peta:clear-selection'));
+    }
+
+    function isiDataTps() {
+        const option = idTps.options[idTps.selectedIndex];
+
+        if (!option || !option.value) {
+            bersihkanLokasi();
             return;
         }
 
-        inputFoto.addEventListener('change', function () {
-            preview.innerHTML = '';
+        const alamat = option.dataset.alamat || '';
+        const lat = option.dataset.latitude || '';
+        const lng = option.dataset.longitude || '';
 
-            Array.from(inputFoto.files).forEach(function (file) {
-                if (!file.type.startsWith('image/')) {
-                    return;
-                }
+        lokasi.value = alamat;
+        lokasi.dispatchEvent(new Event('input', { bubbles: true }));
+        lokasi.dispatchEvent(new Event('change', { bubbles: true }));
 
-                const image = document.createElement('img');
-                const reader = new FileReader();
+        latitude.value = lat;
+        longitude.value = lng;
 
-                reader.onload = function (event) {
-                    image.src = event.target.result;
-                    image.alt = 'Pratinjau foto laporan';
-                };
+        if (lat && lng && Number.isFinite(Number(lat)) && Number.isFinite(Number(lng))) {
+            latitude.dispatchEvent(new Event('change', { bubbles: true }));
+            longitude.dispatchEvent(new Event('change', { bubbles: true }));
 
-                reader.readAsDataURL(file);
-                preview.appendChild(image);
-            });
-        });
+            lokasiHint.textContent =
+                'Alamat dan koordinat berhasil diambil dari data TPS.';
+        } else {
+            window.dispatchEvent(new Event('peta:clear-selection'));
+
+            lokasiHint.textContent =
+                'TPS belum memiliki koordinat lengkap. Silakan periksa data TPS.';
+        }
+
+        if (!alamat) {
+            lokasiHint.textContent =
+                'Alamat TPS belum diisi oleh admin. Silakan lengkapi alamat kejadian.';
+        }
+    }
+
+    jenisLaporan.addEventListener('change', function () {
+        if (jenisLaporan.value === 'luar_tps') {
+            idTps.value = '';
+            bersihkanLokasi();
+        }
+
+        updateJenisLaporan();
     });
+
+    idTps.addEventListener('change', isiDataTps);
+
+    updateJenisLaporan();
+
+    // Pulihkan data TPS jika form sebelumnya gagal divalidasi.
+    if (jenisLaporan.value === 'tps' && idTps.value) {
+        isiDataTps();
+    }
+});
 </script>
 @endsection
+
+
 
 

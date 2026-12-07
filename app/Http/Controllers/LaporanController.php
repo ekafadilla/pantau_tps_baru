@@ -129,6 +129,21 @@ class LaporanController extends Controller
             ? null
             : Tps::findOrFail($validated['id_tps']);
 
+        // Untuk laporan TPS, gunakan alamat dan koordinat resmi dari admin.
+        if (!$isLuarTps) {
+            if (filled($tps->alamat)) {
+                $validated['lokasi'] = $tps->alamat;
+            }
+
+            if (
+                is_numeric($tps->latitude) &&
+                is_numeric($tps->longitude)
+            ) {
+                $validated['latitude'] = (float) $tps->latitude;
+                $validated['longitude'] = (float) $tps->longitude;
+            }
+        }
+
         $pemetaanKecamatan = config('uptd.kecamatan', []);
 
         $kecamatan = $isLuarTps
@@ -402,3 +417,4 @@ class LaporanController extends Controller
         return view('masyarakat.laporan.show', compact('laporan'));
     }
 }
+

@@ -743,76 +743,57 @@
                     <form method="POST" action="{{ route('uptd.laporan.tugaskan', $laporan->id) }}">
                         @csrf
 
-                        {{-- Supir --}}
+                                                {{-- Supir --}}
                         <div class="mb-3">
-                            <label class="form-label">Supir <span class="text-danger">*</span></label>
-                            <select name="id_supir" class="form-select @error('id_supir') is-invalid @enderror" required>
+                            <label class="form-label fw-semibold">
+                                Supir <span class="text-danger">*</span>
+                            </label>
+
+                            <select name="id_supir"
+                                    class="form-select supir-select @error('id_supir') is-invalid @enderror"
+                                    required>
+
                                 <option value="">-- Pilih Supir yang Tersedia --</option>
-                                @foreach($supirList as $supir)
-                                    <option value="{{ $supir->id }}"
-                                        @selected(old('id_supir') == $supir->id)
-                                        @disabled(!$supir->boleh_ditugaskan)>
-                                        {{ $supir->name }} |
-                                        {{ $supir->status_penugasan }}
-                                        @if($supir->boleh_ditugaskan)
-                                            - Siap ditugaskan
-                                        @else
-                                            - Tidak dapat dipilih
-                                        @endif
-                                    </option>
-                                @endforeach
+
+                                @if($supirList->where('boleh_ditugaskan', true)->isNotEmpty())
+                                    <optgroup label="✓ SUPIR TERSEDIA">
+                                        @foreach($supirList->where('boleh_ditugaskan', true) as $supir)
+                                            <option value="{{ $supir->id }}"
+                                                @selected(old('id_supir') == $supir->id)>
+                                                {{ $supir->name }} | Tersedia - Siap ditugaskan
+                                            </option>
+                                        @endforeach
+                                    </optgroup>
+                                @endif
+
+                                @if($supirList->where('boleh_ditugaskan', false)->isNotEmpty())
+                                    <optgroup label="SUPIR TIDAK TERSEDIA">
+                                        @foreach($supirList->where('boleh_ditugaskan', false) as $supir)
+                                            <option value="{{ $supir->id }}"
+                                                    disabled>
+                                                {{ $supir->name }} | {{ $supir->status_penugasan }}
+                                            </option>
+                                        @endforeach
+                                    </optgroup>
+                                @endif
+
                             </select>
 
-                            <div class="mt-3">
-                                @forelse($supirList as $supir)
-                                    <div class="border rounded p-3 mb-2">
-                                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-                                            <strong>{{ $supir->name }}</strong>
-                                            @if($supir->boleh_ditugaskan)
-                                                <span class="badge bg-success">Tersedia</span>
-                                            @elseif($supir->status_penugasan === 'Sedang bertugas')
-                                                <span class="badge bg-info text-dark">Sedang bertugas</span>
-                                            @else
-                                                <span class="badge bg-warning text-dark">
-                                                    {{ $supir->status_penugasan }}
-                                                </span>
-                                            @endif
-                                        </div>
+                            @error('id_supir')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
 
-                                        @if($supir->keterangan_kehadiran)
-                                            <div class="small text-muted mt-2">
-                                                Keterangan: {{ $supir->keterangan_kehadiran }}
-                                            </div>
-                                        @endif
-
-                                        @if(!$supir->boleh_ditugaskan)
-                                            <div class="small text-danger mt-1">
-                                                {{ $supir->alasan_tidak_tersedia }}
-                                            </div>
-                                        @else
-                                            <div class="small text-success mt-1">
-                                                Siap menerima penugasan.
-                                            </div>
-                                        @endif
-
-                                        @if($supir->tpsTugas->first()?->pivot?->rute)
-                                            <div class="small text-muted mt-1">
-                                                Rute: {{ $supir->tpsTugas->first()->pivot->rute }}
-                                            </div>
-                                        @endif
-                                    </div>
-                                @empty
-                                    <div class="form-text text-warning">
-                                        Belum ada akun supir pada wilayah ini.
-                                    </div>
-                                @endforelse
-                            </div>                            @error('id_supir')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             @if($supirList->isEmpty())
-                                <div class="form-text text-warning">Belum ada supir aktif yang ditugaskan pada TPS ini.</div>
+                                <div class="form-text text-warning mt-2">
+                                    Belum ada akun supir pada wilayah ini.
+                                </div>
+                            @else
+                                <div class="form-text mt-2">
+                                    Pilih supir yang tersedia untuk menangani laporan ini.
+                                </div>
                             @endif
                         </div>
-
-                        {{-- Armada --}}
+{{-- Armada --}}
                         <div class="mb-3">
                             <label class="form-label">Armada <span class="text-muted fw-normal">(opsional)</span></label>
                             <select name="id_armada" class="form-select @error('id_armada') is-invalid @enderror">
@@ -943,4 +924,5 @@
     </div>{{-- /.row --}}
 </div>
 @endsection
+
 

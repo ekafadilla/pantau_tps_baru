@@ -1003,3 +1003,27 @@ a:hover { color: var(--warna-utama-gelap); }
         transition: none !important;
     }
 }
+
+/* ==========================================
+   NAVBAR STICKY KHUSUS ADMIN & MASYARAKAT
+   ========================================== */
+
+/* ADMIN */
+.layout > .main > .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+}
+
+/* MASYARAKAT */
+.app-main > .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+}
+
+/* Mencegah background transparan saat scroll */
+.app-main > .app-header {
+    background: var(--surface);
+}
+
