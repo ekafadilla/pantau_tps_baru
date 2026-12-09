@@ -23,6 +23,51 @@ class SupirTugasController extends Controller
         return view('supir.tugas.index', compact('tugas'));
     }
 
+    public function riwayat(Request $request)
+    {
+        abort_unless(auth()->user()->role === 'supir', 403);
+
+        $request->validate([
+            'status' => ['nullable', 'in:selesai,ditolak'],
+            'dari' => ['nullable', 'date'],
+            'sampai' => ['nullable', 'date', 'after_or_equal:dari'],
+        ]);
+
+        $statusAkhir = ['selesai', 'ditolak'];
+
+        $query = Laporan::with(['tps', 'armada'])
+            ->withCount('buktiPenanganans')
+            ->withMax(
+                ['riwayatStatuses as waktu_selesai' => fn ($q) => $q->whereIn('status_baru', $statusAkhir)],
+                'waktu_perubahan'
+            )
+            ->where('id_supir', auth()->id())
+            ->whereIn('status_laporan', $statusAkhir);
+
+        if ($request->filled('status')) {
+            $query->where('status_laporan', $request->status);
+        }
+
+        if ($request->filled('dari')) {
+            $query->whereHas('riwayatStatuses', fn ($q) => $q
+                ->whereIn('status_baru', $statusAkhir)
+                ->whereDate('waktu_perubahan', '>=', $request->dari));
+        }
+
+        if ($request->filled('sampai')) {
+            $query->whereHas('riwayatStatuses', fn ($q) => $q
+                ->whereIn('status_baru', $statusAkhir)
+                ->whereDate('waktu_perubahan', '<=', $request->sampai));
+        }
+
+        $riwayat = $query
+            ->orderByDesc('waktu_selesai')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('supir.tugas.riwayat', compact('riwayat'));
+    }
+
     public function show($id)
     {
         abort_unless(auth()->user()->role === 'supir', 403);
