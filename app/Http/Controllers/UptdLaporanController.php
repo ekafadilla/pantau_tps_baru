@@ -12,16 +12,30 @@ use Illuminate\Support\Facades\DB;
 class UptdLaporanController extends Controller
 {
     private function laporanWilayah()
-{
-    $user = auth()->user();
+    {
+        $user = auth()->user();
 
+        abort_unless($user && $user->role === 'uptd', 403);
 
-    abort_unless($user && $user->role === 'uptd', 403);
+        abort_unless(
+            $user->id_wilayah,
+            403,
+            'Akun UPTD belum memiliki wilayah.'
+        );
 
+        $idWilayah = (int) $user->id_wilayah;
 
-    return Laporan::query();
-}
-
+        return Laporan::query()
+            ->where(function ($query) use ($idWilayah) {
+                $query->where('id_wilayah', $idWilayah)
+                    ->orWhere(function ($legacy) use ($idWilayah) {
+                        $legacy->whereNull('id_wilayah')
+                            ->whereHas('tps', function ($tps) use ($idWilayah) {
+                                $tps->where('id_wilayah', $idWilayah);
+                            });
+                    });
+            });
+    }
     private function pastikanDiWilayah(Laporan $laporan): void
     {
         $diWilayah = $this->laporanWilayah()
@@ -117,6 +131,7 @@ class UptdLaporanController extends Controller
 
         // Tampilkan semua supir dari wilayah UPTD beserta kondisi kehadirannya
         $supirList = User::where('role', 'supir')
+            ->where('id_wilayah', $user->id_wilayah)
 
             ->withCount([
                 'tugasSupir as tugas_aktif_count' => function ($query) {
@@ -308,6 +323,7 @@ class UptdLaporanController extends Controller
         // Supir harus dari wilayah yang sama dan punya penugasan aktif pada TPS laporan
         $supir = User::where('id', $validated['id_supir'])
             ->where('role', 'supir')
+            ->where('id_wilayah', $user->id_wilayah)
 
             ->where('status_kehadiran', 'tersedia')
             ->whereDoesntHave('tugasSupir', function ($query) {
@@ -330,6 +346,7 @@ class UptdLaporanController extends Controller
         // Armada harus dari wilayah yang sama
         if (!empty($validated['id_armada'])) {
             $armada = Armada::where('id', $validated['id_armada'])
+                ->where('id_wilayah', $user->id_wilayah)
     
                 ->where('status_armada', 'tersedia')
                 ->first();
@@ -359,6 +376,7 @@ class UptdLaporanController extends Controller
             abort_unless(
                 $supir
                 && $supir->role === 'supir'
+                && (int) $supir->id_wilayah === (int) $user->id_wilayah
                 
                 && $supir->status_kehadiran === 'tersedia'
 
