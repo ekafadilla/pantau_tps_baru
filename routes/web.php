@@ -30,6 +30,9 @@ Route::middleware('auth')->group(function () {
     // INI BUAT GPS
     Route::post('/supir/lokasi', [LokasiSupirController::class, 'simpan'])
         ->name('supir.lokasi.simpan');
+
+    Route::get('/supir/riwayat', [SupirTugasController::class, 'riwayat'])
+        ->name('supir.riwayat');
 });
 
 // Login dan register

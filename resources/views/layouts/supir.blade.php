@@ -132,7 +132,7 @@
         }
         .logout i {
             font-size: 18px;
-            color: #ff8a80; 
+            color: #ff8a80;
         }
         .logout:hover {
             background: #dc2626;
@@ -211,6 +211,12 @@
            href="{{ route('supir.tugas.index') }}">
             <i class="bi bi-clipboard-check-fill"></i>
             <span>Daftar Tugas</span>
+        </a>
+
+        <a class="menu {{ request()->routeIs('supir.riwayat') ? 'active' : '' }}"
+           href="{{ route('supir.riwayat') }}">
+            <i class="bi bi-clock-history"></i>
+            <span>Riwayat Penanganan</span>
         </a>
 
         <a class="menu {{ request()->routeIs('supir.kehadiran.*') ? 'active' : '' }}"

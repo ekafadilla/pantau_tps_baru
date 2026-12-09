@@ -12,16 +12,28 @@ use Illuminate\Support\Facades\DB;
 class UptdLaporanController extends Controller
 {
     private function laporanWilayah()
-{
-    $user = auth()->user();
+    {
+        $user = auth()->user();
 
+        abort_unless(
+            $user && $user->role === 'uptd' && $user->id_wilayah,
+            403,
+            'Akun UPTD belum memiliki wilayah.'
+        );
 
-    abort_unless($user && $user->role === 'uptd', 403);
+        $idWilayah = (int) $user->id_wilayah;
 
-
-    return Laporan::query();
-}
-
+        return Laporan::query()
+            ->where(function ($query) use ($idWilayah) {
+                $query->where('id_wilayah', $idWilayah)
+                    ->orWhere(function ($legacy) use ($idWilayah) {
+                        $legacy->whereNull('id_wilayah')
+                            ->whereHas('tps', function ($tps) use ($idWilayah) {
+                                $tps->where('id_wilayah', $idWilayah);
+                            });
+                    });
+            });
+    }
     private function pastikanDiWilayah(Laporan $laporan): void
     {
         $diWilayah = $this->laporanWilayah()
@@ -117,6 +129,7 @@ class UptdLaporanController extends Controller
 
         // Tampilkan semua supir dari wilayah UPTD beserta kondisi kehadirannya
         $supirList = User::where('role', 'supir')
+            ->where('id_wilayah', $user->id_wilayah)
 
             ->withCount([
                 'tugasSupir as tugas_aktif_count' => function ($query) {
@@ -320,6 +333,12 @@ class UptdLaporanController extends Controller
 
         $this->pastikanDiWilayah($laporan);
 
+        abort_unless(
+            $user && $user->id_wilayah,
+            403,
+            'Akun UPTD belum memiliki wilayah.'
+        );
+
         $validated = $request->validate([
             'id_supir' => ['required', 'exists:users,id'],
             'id_armada' => ['nullable', 'exists:armadas,id'],
@@ -327,58 +346,43 @@ class UptdLaporanController extends Controller
             'instruksi_penanganan' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        // Supir harus dari wilayah yang sama dan punya penugasan aktif pada TPS laporan
-        $supir = User::where('id', $validated['id_supir'])
-            ->where('role', 'supir')
+        $hasil = DB::transaction(function () use ($laporan, $validated, $user) {
 
-            ->where('status_kehadiran', 'tersedia')
-            ->whereDoesntHave('tugasSupir', function ($query) {
-                $query->whereIn('status_laporan', [
-                    'diproses',
-                    'ditangani',
-                    'menunggu_pemeriksaan',
-                    'perlu_perbaikan',
-                ]);
-            })
+            // Ambil seluruh laporan terverifikasi pada TPS yang sama.
+            $query = Laporan::query()
+                ->whereNull('parent_id')
+                ->where('status_laporan', 'diverifikasi')
+                ->whereNull('id_supir');
 
-            ->first();
+            if ($laporan->id_tps) {
+                $query->where('id_tps', $laporan->id_tps);
+            } else {
+                $query->whereKey($laporan->id);
+            }
 
-        abort_unless(
-            $supir,
-            422,
-            'Supir tidak tersedia atau bukan dari wilayah UPTD Anda.'
-        );
+            $anggotaGrup = $query
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
 
-        // Armada harus dari wilayah yang sama
-        if (!empty($validated['id_armada'])) {
-            $armada = Armada::where('id', $validated['id_armada'])
-    
-                ->where('status_armada', 'tersedia')
-                ->first();
-
-            abort_unless(
-                $armada,
-                422,
-                'Armada tidak tersedia atau bukan dari wilayah Anda.'
-            );
-        }
-
-        DB::transaction(function () use ($laporan, $validated, $user) {
-            $terkunci = Laporan::whereKey($laporan->id)->lockForUpdate()->firstOrFail();
-
-            abort_unless(
-                $terkunci->status_laporan === 'diverifikasi',
-                422,
-                'Laporan harus diverifikasi terlebih dahulu sebelum ditugaskan.'
+            $terkunci = $anggotaGrup->firstWhere(
+                'id',
+                (int) $laporan->id
             );
 
             abort_unless(
+<<<<<<< HEAD
                 !empty($terkunci->tingkat_urgensi),
                 422,
                 'Tetapkan urgensi akhir melalui penilaian UPTD sebelum menugaskan supir.'
+=======
+                $terkunci,
+                422,
+                'Laporan tidak tersedia, sudah ditugaskan, atau bukan laporan utama.'
+>>>>>>> e42e1d820194000691862ed1f14d53f6bba3bd33
             );
 
-            // Kunci dan periksa ulang supir agar tidak menerima tugas bersamaan
+            // Kunci dan validasi supir.
             $supir = User::whereKey($validated['id_supir'])
                 ->lockForUpdate()
                 ->first();
@@ -386,9 +390,8 @@ class UptdLaporanController extends Controller
             abort_unless(
                 $supir
                 && $supir->role === 'supir'
-                
+                && (int) $supir->id_wilayah === (int) $user->id_wilayah
                 && $supir->status_kehadiran === 'tersedia'
-
                 && !$supir->tugasSupir()
                     ->whereIn('status_laporan', [
                         'diproses',
@@ -398,9 +401,10 @@ class UptdLaporanController extends Controller
                     ])
                     ->exists(),
                 422,
-                'Supir sudah tidak tersedia atau sedang menangani tugas lain.'
+                'Supir tidak tersedia atau sedang menangani tugas lain.'
             );
-            // Kunci dan periksa ulang armada agar tidak dipakai oleh tugas lain
+
+            // Kunci dan validasi armada.
             $armada = null;
 
             if (!empty($validated['id_armada'])) {
@@ -413,36 +417,58 @@ class UptdLaporanController extends Controller
                     && (int) $armada->id_wilayah === (int) $user->id_wilayah
                     && $armada->status_armada === 'tersedia',
                     422,
-                    'Armada sudah tidak tersedia atau bukan dari wilayah Anda.'
+                    'Armada tidak tersedia atau bukan dari wilayah Anda.'
                 );
             }
 
-            $statusLama = $terkunci->status_laporan;
+            $waktuMulai = now();
+            $jumlahLaporan = $anggotaGrup->count();
 
-            $terkunci->update([
-                'id_supir' => $validated['id_supir'],
-                'id_armada' => $validated['id_armada'] ?? null,
-                'target_waktu' => $validated['target_waktu'] ?? null,
-                'instruksi_penanganan' => $validated['instruksi_penanganan'] ?? null,
-                'status_laporan' => 'diproses',
-                'waktu_mulai' => now(),
-            ]);
+            // Jadikan laporan terpilih sebagai induk.
+            // Laporan lainnya menjadi anak.
+            foreach ($anggotaGrup as $anggota) {
 
-            if ($armada) {
-                $armada->update(['status_armada' => 'digunakan']);
+                $statusLama = $anggota->status_laporan;
+
+                $anggota->update([
+                    'parent_id' => $anggota->id == $terkunci->id
+                        ? null
+                        : $terkunci->id,
+
+                    'id_supir' => $validated['id_supir'],
+                    'id_armada' => $validated['id_armada'] ?? null,
+                    'target_waktu' => $validated['target_waktu'] ?? null,
+                    'instruksi_penanganan' => $validated['instruksi_penanganan'] ?? null,
+                    'status_laporan' => 'diproses',
+                    'waktu_mulai' => $waktuMulai,
+                ]);
+
+                RiwayatStatus::create([
+                    'id_laporan' => $anggota->id,
+                    'id_pengguna' => auth()->id(),
+                    'status_sebelumnya' => $statusLama,
+                    'status_baru' => 'diproses',
+                    'catatan' => 'Digabung dalam satu penugasan TPS bersama laporan utama #'
+                        . $terkunci->id
+                        . ' dan ditugaskan kepada supir '
+                        . $supir->name . '.',
+                    'waktu_perubahan' => $waktuMulai,
+                ]);
             }
 
-            RiwayatStatus::create([
-                'id_laporan' => $terkunci->id,
-                'id_pengguna' => auth()->id(),
-                'status_sebelumnya' => $statusLama,
-                'status_baru' => 'diproses',
-                'catatan' => 'Laporan ditugaskan kepada supir: '.$supir->name.'. '.($validated['instruksi_penanganan'] ?? ''),
-                'waktu_perubahan' => now(),
-            ]);
+            if ($armada) {
+                $armada->update([
+                    'status_armada' => 'digunakan',
+                ]);
+            }
+
+            return [
+                'jumlah' => $jumlahLaporan,
+                'supir' => $supir->name,
+            ];
         });
 
-        // Kirim Push Notification setelah transaksi penugasan berhasil.
+        // Kirim satu notifikasi tugas kepada supir.
         try {
             $laporan->loadMissing('tps');
 
@@ -454,104 +480,33 @@ class UptdLaporanController extends Controller
                 ->sendToUser(
                     (int) $validated['id_supir'],
                     'Tugas Penanganan Baru',
-                    'Anda mendapat tugas penanganan laporan '
-                        . ($laporan->kategori_kondisi ?? 'baru')
-                        . ' di ' . $lokasiTugas
+                    'Anda mendapat satu tugas penanganan untuk '
+                        . $hasil['jumlah']
+                        . ' laporan pada '
+                        . $lokasiTugas
                         . '. Silakan buka daftar tugas.',
                     '/supir/tugas/' . $laporan->id,
                     'pantau-tps-tugas-' . $laporan->id
                 );
+
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::error(
-                'Gagal mengirim notifikasi penugasan kepada supir.',
+                'Gagal mengirim notifikasi penugasan gabungan.',
                 [
                     'laporan_id' => $laporan->id,
-                    'supir_id' => $validated['id_supir'],
                     'message' => $e->getMessage(),
                 ]
             );
         }
 
-        return back()->with('success', 'Laporan berhasil ditugaskan kepada '.$supir->name.'.');
+        return back()->with(
+            'success',
+            $hasil['jumlah']
+                . ' laporan pada TPS yang sama berhasil digabung dan ditugaskan kepada '
+                . $hasil['supir'] . '.'
+        );
     }
 
-    public function tolak(Request $request, Laporan $laporan)
-    {
-        $this->pastikanDiWilayah($laporan);
-
-        $validated = $request->validate([
-            'catatan_tolak' => ['required', 'string', 'max:500'],
-        ]);
-
-        DB::transaction(function () use ($laporan, $validated) {
-            $terkunci = Laporan::whereKey($laporan->id)->lockForUpdate()->firstOrFail();
-
-            abort_unless(
-                in_array($terkunci->status_laporan, ['menunggu', 'diverifikasi'], true),
-                422,
-                'Laporan tidak dapat ditolak pada status ini.'
-            );
-
-            $statusLama = $terkunci->status_laporan;
-            $terkunci->update(['status_laporan' => 'ditolak']);
-
-            RiwayatStatus::create([
-                'id_laporan' => $terkunci->id,
-                'id_pengguna' => auth()->id(),
-                'status_sebelumnya' => $statusLama,
-                'status_baru' => 'ditolak',
-                'catatan' => $validated['catatan_tolak'],
-                'waktu_perubahan' => now(),
-            ]);
-        });
-
-
-        // Push notification penolakan beserta alasan kepada masyarakat.
-        try {
-            app(\App\Services\PushNotificationService::class)
-                ->sendToUser(
-                    (int) $laporan->id_pengguna,
-                    'Laporan Ditolak',
-                    'Laporan Anda ditolak oleh UPTD. Alasan: '
-                        . $validated['catatan_tolak'],
-                    '/masyarakat/laporan/' . $laporan->id
-                );
-        } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::error(
-                'Gagal mengirim notifikasi penolakan laporan.',
-                [
-                    'laporan_id' => $laporan->id,
-                    'user_id' => $laporan->id_pengguna,
-                    'message' => $e->getMessage(),
-                ]
-            );
-        }
-        return back()->with('success', 'Laporan telah ditolak.');
-    }
-
-    // 2. Proses Pembatalan / Penolakan Laporan (Spam / Urgensi)
-    public function batalkan(Request $request, $id)
-    {
-        $laporan = $this->laporanWilayah()->findOrFail($id);
-
-        $request->validate([
-            'alasan_batal' => 'required|string|max:255',
-        ]);
-        $laporan->update([
-            'status_laporan' => 'ditolak', // sesuaikan dengan enum/nilai status di DB Anda
-            'catatan_uptd' => $request->alasan_batal,
-        ]);
-
-        // Opsional: Jika ditandai spam, tambah spam_score pelapor
-        if (str_contains(strtolower($request->alasan_batal), 'spam') && $laporan->user) {
-            $laporan->user->increment('spam_score');
-        }
-
-        return redirect()->route('uptd.laporan.index')
-            ->with('success', 'Laporan berhasil dibatalkan.');
-    }
-
-    // Tahap pemeriksaan bukti penanganan oleh UPTD
     public function setujuiBukti(Laporan $laporan)
     {
         $this->pastikanDiWilayah($laporan);
