@@ -21,6 +21,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'id_wilayah',
         'status_kehadiran',
         'keterangan_kehadiran',
+        'email_verified_at',
     ];
 
     protected $hidden = [
