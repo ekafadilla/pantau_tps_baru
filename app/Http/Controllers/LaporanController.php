@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class LaporanController extends Controller
 {
@@ -78,6 +79,11 @@ class LaporanController extends Controller
                 'required_if:jenis_laporan,tps',
                 'exists:tps,id',
             ],
+            'kecamatan' => [
+                'nullable',
+                'required_if:jenis_laporan,luar_tps',
+                Rule::in(array_keys(config('uptd.kecamatan', []))),
+            ],
             'kategori_kondisi' => ['required', 'string', 'max:100'],
             'lokasi' => ['nullable', 'string', 'max:255'],
             'latitude' => [
@@ -123,6 +129,35 @@ class LaporanController extends Controller
             ? null
             : Tps::findOrFail($validated['id_tps']);
 
+        // Untuk laporan TPS, gunakan alamat dan koordinat resmi dari admin.
+        if (!$isLuarTps) {
+            if (filled($tps->alamat)) {
+                $validated['lokasi'] = $tps->alamat;
+            }
+
+            if (
+                is_numeric($tps->latitude)
+                && is_numeric($tps->longitude)
+            ) {
+                $validated['latitude'] = (float) $tps->latitude;
+                $validated['longitude'] = (float) $tps->longitude;
+            }
+        }
+
+        $pemetaanKecamatan = config('uptd.kecamatan', []);
+
+        $kecamatan = $isLuarTps
+            ? $validated['kecamatan']
+            : null;
+
+        $idWilayah = $isLuarTps
+            ? ($pemetaanKecamatan[$kecamatan] ?? null)
+            : $tps->id_wilayah;
+
+        if (!$idWilayah) {
+            abort(422, 'Wilayah laporan tidak dapat ditentukan.');
+        }
+
         $fotoTersimpan = [];
 
         try {
@@ -134,22 +169,40 @@ class LaporanController extends Controller
                 $jenisLaporan,
                 $isLuarTps,
                 $tps,
+                $idWilayah,
+                $kecamatan,
                 &$fotoTersimpan
             ) {
                 $waktuLaporan = now();
+
+                // Cek apakah di TPS yang sama sudah ada laporan yang sedang diproses supir
+                $tugasBerjalan = !$isLuarTps
+                    ? Laporan::where('id_tps', $tps->id)
+                        ->whereIn('status_laporan', ['diproses', 'perlu_perbaikan'])
+                        ->whereNotNull('id_supir')
+                        ->latest('id')
+                        ->first()
+                    : null;
 
                 $laporan = Laporan::create([
                     'id_pengguna' => Auth::id(),
                     'jenis_laporan' => $jenisLaporan,
                     'id_tps' => $isLuarTps ? null : $tps->id,
-                    'id_wilayah' => $isLuarTps ? null : $tps->id_wilayah,
+                    'id_wilayah' => $idWilayah,
+                    'kecamatan' => $kecamatan,
+                    'id_supir' => $tugasBerjalan?->id_supir,
+                    'id_armada' => $tugasBerjalan?->id_armada,
+                    'tingkat_urgensi' => $tugasBerjalan?->tingkat_urgensi,
+                    'target_waktu' => $tugasBerjalan?->target_waktu,
+                    'instruksi_penanganan' => $tugasBerjalan?->instruksi_penanganan,
+                    'waktu_mulai' => $tugasBerjalan?->waktu_mulai,
                     'kategori_kondisi' => $validated['kategori_kondisi'],
                     'lokasi' => $validated['lokasi'] ?? null,
                     'latitude' => $validated['latitude'],
                     'longitude' => $validated['longitude'],
                     'keterangan' => $validated['keterangan'],
                     'waktu_pelaporan' => $waktuLaporan,
-                    'status_laporan' => 'menunggu',
+                    'status_laporan' => $tugasBerjalan ? $tugasBerjalan->status_laporan : 'menunggu',
                 ]);
 
                 // Simpan penilaian urgensi masyarakat.
@@ -178,8 +231,10 @@ class LaporanController extends Controller
                 $laporan->riwayatStatuses()->create([
                     'id_pengguna' => Auth::id(),
                     'status_sebelumnya' => null,
-                    'status_baru' => 'menunggu',
-                    'catatan' => 'Laporan dibuat oleh masyarakat.',
+                    'status_baru' => $tugasBerjalan ? $tugasBerjalan->status_laporan : 'menunggu',
+                    'catatan' => $tugasBerjalan
+                        ? 'Laporan dibuat oleh masyarakat dan otomatis digabungkan ke penanganan TPS yang sedang berlangsung.'
+                        : 'Laporan dibuat oleh masyarakat.',
                     'waktu_perubahan' => $waktuLaporan,
                 ]);
 
@@ -188,8 +243,8 @@ class LaporanController extends Controller
                     $tps->last_reported_at = $waktuLaporan;
 
                     if (
-                        $tps->status === 'bersih' &&
-                        strtolower($validated['kategori_kondisi']) !== 'bersih'
+                        $tps->status === 'bersih'
+                        && strtolower($validated['kategori_kondisi']) !== 'bersih'
                     ) {
                         $tps->status = 'terlapor';
                     }
@@ -199,7 +254,6 @@ class LaporanController extends Controller
 
                 // Deteksi spam khusus laporan TPS.
                 if (!$isLuarTps) {
-
                     // DETEKSI 1: laporan berulang dalam 7 hari.
                     $batasTujuhHari = $waktuLaporan->copy()->subDays(7);
 
@@ -221,46 +275,38 @@ class LaporanController extends Controller
                             'jumlah_laporan' => $jumlahLaporanBerulang,
                             'jumlah_pengguna' => 1,
                             'periode_mulai' => $laporanBerulang
-                                ->min('waktu_pelaporan'),
+                            ->min('waktu_pelaporan'),
                             'periode_selesai' => $waktuLaporan,
                             'status_peninjauan' => 'perlu_ditinjau',
                         ]);
                     }
-
                     // DETEKSI 2: minimal 5 pengguna berbeda dalam 24 jam.
                     $batasDuaPuluhEmpatJam = $waktuLaporan
-                        ->copy()
-                        ->subDay();
-
+                    ->copy()
+                    ->subDay();
                     $laporan24Jam = Laporan::where('id_tps', $tps->id)
-                        ->whereBetween('waktu_pelaporan', [
-                            $batasDuaPuluhEmpatJam,
-                            $waktuLaporan,
-                        ]);
-
+                    ->whereBetween('waktu_pelaporan', [
+                        $batasDuaPuluhEmpatJam,
+                        $waktuLaporan,
+                    ]);
                     $jumlahPenggunaBerbeda = (clone $laporan24Jam)
-                        ->distinct()
-                        ->count('id_pengguna');
-
+                    ->distinct()
+                    ->count('id_pengguna');
                     if ($jumlahPenggunaBerbeda >= 5) {
                         $jumlahLaporan24Jam = (clone $laporan24Jam)->count();
-
                         $periodeMulai = (clone $laporan24Jam)
-                            ->min('waktu_pelaporan');
-
+                        ->min('waktu_pelaporan');
                         $deteksiAktif = DeteksiSpam::where('id_tps', $tps->id)
-                            ->where('jenis_deteksi', 'lonjakan_laporan_tps')
-                            ->where('status_peninjauan', 'perlu_ditinjau')
-                            ->where(
-                                'periode_selesai',
-                                '>=',
-                                $batasDuaPuluhEmpatJam
-                            )
-                            ->latest('id')
-                            ->first();
-
+                        ->where('jenis_deteksi', 'lonjakan_laporan_tps')
+                        ->where('status_peninjauan', 'perlu_ditinjau')
+                        ->where(
+                            'periode_selesai',
+                            '>=',
+                            $batasDuaPuluhEmpatJam
+                        )
+                        ->latest('id')
+                        ->first();
                         if ($deteksiAktif) {
-                            // Perbarui deteksi yang masih ditinjau.
                             $deteksiAktif->update([
                                 'id_laporan' => $laporan->id,
                                 'jumlah_laporan' => $jumlahLaporan24Jam,
@@ -285,31 +331,26 @@ class LaporanController extends Controller
                 }
             });
         } catch (\Throwable $e) {
-            // Hapus foto jika transaksi gagal.
             foreach ($fotoTersimpan as $path) {
                 Storage::disk('public')->delete($path);
             }
-
             throw $e;
         }
-
         // Kirim notifikasi setelah transaksi berhasil.
-        // Kegagalan notifikasi tidak membatalkan laporan.
         try {
             $lokasiLaporan = $isLuarTps
-                ? ($validated['lokasi'] ?? 'Lokasi luar TPS')
-                : ($tps->nama_tps ?? 'TPS terkait');
-
+            ? ($validated['lokasi'] ?? 'Lokasi luar TPS')
+            : ($tps->nama_tps ?? 'TPS terkait');
             app(\App\Services\PushNotificationService::class)
-                ->sendToAdmins(
-                    'Laporan Baru Pantau TPS',
-                    'Ada laporan baru: '
-                        . $validated['kategori_kondisi']
-                        . ' - '
-                        . $lokasiLaporan
-                        . '. Silakan periksa dashboard Admin.',
-                    '/admin/laporan'
-                );
+            ->sendToAdmins(
+                'Laporan Baru Pantau TPS',
+                'Ada laporan baru: '
+                .$validated['kategori_kondisi']
+                .' - '
+                .$lokasiLaporan
+                .'. Silakan periksa dashboard Admin.',
+                '/admin/laporan'
+            );
         } catch (\Throwable $e) {
             Log::error(
                 'Gagal mengirim notifikasi laporan baru ke Admin.',
@@ -318,38 +359,39 @@ class LaporanController extends Controller
                 ]
             );
         }
-
-
-        // Notifikasi kepada UPTD sesuai wilayah TPS
-        if (!$isLuarTps && $tps && $tps->id_wilayah) {
+        // Notifikasi kepada UPTD sesuai wilayah laporan (baik TPS maupun luar TPS)
+        if ($idWilayah) {
             try {
+                $lokasiUptd = $isLuarTps
+                ? ($validated['lokasi'] ?? ('Kec. '.ucfirst((string) $kecamatan)))
+                : ($tps->nama_tps ?? 'TPS terkait');
                 app(\App\Services\PushNotificationService::class)
-                    ->sendToUptd(
-                        (int) $tps->id_wilayah,
-                        'Laporan Baru Masuk',
-                        'Ada laporan baru: '
-                            . $validated['kategori_kondisi']
-                            . ' - '
-                            . ($tps->nama_tps ?? 'TPS terkait')
-                            . '. Silakan periksa laporan.',
-                        '/uptd/laporan'
-                    );
+                ->sendToUptd(
+                    (int) $idWilayah,
+                    'Laporan Baru Masuk',
+                    'Ada laporan baru: '
+                    .$validated['kategori_kondisi']
+                    .' - '
+                    .$lokasiUptd
+                    .'. Silakan periksa laporan.',
+                    '/uptd/laporan'
+                );
             } catch (\Throwable $e) {
                 Log::error('Gagal mengirim notifikasi laporan baru ke UPTD.', [
+                    'id_wilayah' => $idWilayah,
                     'message' => $e->getMessage(),
                 ]);
             }
         }
-
         // Konfirmasi laporan berhasil dikirim kepada Masyarakat.
         try {
             app(\App\Services\PushNotificationService::class)
-                ->sendToUser(
-                    (int) Auth::id(),
-                    'Laporan Berhasil Dikirim',
-                    'Laporan Anda berhasil dikirim dan sedang menunggu pemeriksaan.',
-                    '/masyarakat/laporan'
-                );
+            ->sendToUser(
+                (int) Auth::id(),
+                'Laporan Berhasil Dikirim',
+                'Laporan Anda berhasil dikirim dan sedang menunggu pemeriksaan.',
+                '/masyarakat/laporan'
+            );
         } catch (\Throwable $e) {
             Log::error('Gagal mengirim konfirmasi laporan kepada Masyarakat.', [
                 'user_id' => Auth::id(),
@@ -357,10 +399,9 @@ class LaporanController extends Controller
             ]);
         }
 
-
         return redirect()
-            ->route('masyarakat.laporan.index')
-            ->with('success', 'Laporan berhasil dikirim.');
+        ->route('masyarakat.laporan.index')
+        ->with('success', 'Laporan berhasil dikirim.');
     }
 
     public function show(Laporan $laporan)
@@ -369,7 +410,6 @@ class LaporanController extends Controller
             (int) $laporan->id_pengguna === (int) auth()->id(),
             403
         );
-
         $laporan->load([
             'tps',
             'fotoLaporans',
