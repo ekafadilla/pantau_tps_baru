@@ -395,7 +395,9 @@ a:hover { color: var(--warna-utama-gelap); }
     }
 
     .layout > .main > .topbar {
-        position: relative;
+        position: sticky;
+        top: 0;
+        z-index: 1030;
         min-height: 60px;
         padding: 12px 15px;
     }
@@ -418,7 +420,7 @@ a:hover { color: var(--warna-utama-gelap); }
     height: 100vh;
     min-height: 100vh !important;
     overflow-y: auto;
-    overflow-x: hidden;
+    overflow-x: clip;
     display: flex;
     flex-direction: column;
     background: linear-gradient(165deg, #176b43 0%, #125735 100%);
@@ -578,7 +580,7 @@ a:hover { color: var(--warna-utama-gelap); }
     margin-left: 245px;
     margin-top: 0;
     padding: 0;
-    overflow-x: hidden;
+    overflow-x: clip;
     background:
         radial-gradient(circle at 90% 5%, rgba(46, 139, 87, .055), transparent 28%),
         #f4f7f5;
@@ -1026,4 +1028,6 @@ a:hover { color: var(--warna-utama-gelap); }
 .app-main > .app-header {
     background: var(--surface);
 }
+
+
 

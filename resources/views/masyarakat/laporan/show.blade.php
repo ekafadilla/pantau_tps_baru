@@ -1,4 +1,4 @@
-
+﻿
 @extends('layouts.masyarakat')
 
 @section('header', 'Detail Laporan')
@@ -117,6 +117,46 @@
             </div>
         </div>
 
+        {{-- Foto setelah penanganan --}}
+        <div class="app-panel detail-section">
+            <div class="app-panel-header">
+                <div>
+                    <h3 class="app-panel-title">Foto Setelah Penanganan</h3>
+                    <p class="panel-description">
+                        Bukti foto yang dikirimkan oleh petugas supir.
+                    </p>
+                </div>
+            </div>
+
+            <div class="photo-grid">
+                @forelse ($laporan->buktiPenanganans as $bukti)
+                    <div class="photo-item">
+                        <a href="{{ asset('storage/' . $bukti->foto_path) }}"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            <img
+                                src="{{ asset('storage/' . $bukti->foto_path) }}"
+                                alt="Foto setelah penanganan"
+                                loading="lazy"
+                            >
+                        </a>
+                        <span>
+                            {{ $bukti->keterangan }}
+                        </span>
+                        <span>
+                            Dikirim:
+                            {{ $bukti->waktu_pengiriman
+                                ? $bukti->waktu_pengiriman->format('d M Y, H:i')
+                                : '-' }}
+                        </span>
+                    </div>
+                @empty
+                    <div class="empty-photo">
+                        Belum ada foto bukti penanganan.
+                    </div>
+                @endforelse
+            </div>
+        </div>
         {{-- Riwayat status --}}
         <div class="app-panel detail-section">
             <div class="app-panel-header">
@@ -138,8 +178,8 @@
                                 {{ ucfirst(str_replace('_', ' ', $riwayat->status_baru ?? $riwayat->status_sebelumnya ?? 'Status diperbarui')) }}
                             </strong>
 
-                            @if (!empty($riwayat->keterangan))
-                                <p>{{ $riwayat->keterangan }}</p>
+                            @if (!empty($riwayat->catatan))
+                                <p>{{ $riwayat->catatan }}</p>
                             @endif
 
                             <small>
@@ -486,4 +526,5 @@
     }
 </style>
 @endsection
+
 

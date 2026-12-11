@@ -412,9 +412,11 @@ class LaporanController extends Controller
             'tps',
             'fotoLaporans',
             'riwayatStatuses',
+            'buktiPenanganans.supir',
         ]);
 
         return view('masyarakat.laporan.show', compact('laporan'));
     }
 }
+
 

@@ -20,7 +20,7 @@
 {{-- Ringkasan laporan --}}
 <div class="stats-grid">
     <div class="stat-card">
-        <div class="stat-icon stat-green">▤</div>
+        <div class="stat-icon stat-green">&#9829;</div>
         <div>
             <p class="stat-label">Total Laporan</p>
             <h3 class="stat-number">{{ $totalLaporan }}</h3>
@@ -28,7 +28,7 @@
     </div>
 
     <div class="stat-card">
-        <div class="stat-icon stat-yellow">◷</div>
+        <div class="stat-icon stat-yellow">&#9679;</div>
         <div>
             <p class="stat-label">Laporan Berjalan</p>
             <h3 class="stat-number">{{ $laporanBerjalan }}</h3>
@@ -36,7 +36,7 @@
     </div>
 
     <div class="stat-card">
-        <div class="stat-icon stat-purple">✓</div>
+        <div class="stat-icon stat-purple">&#10003;</div>
         <div>
             <p class="stat-label">Laporan Selesai</p>
             <h3 class="stat-number">{{ $laporanSelesai }}</h3>
@@ -169,7 +169,7 @@
                         </td>
 
                         <td>
-                            <a href="{{ route('masyarakat.laporan.index') }}"
+                            <a href="{{ route('masyarakat.laporan.show', $item->id) }}"
                                class="table-action">
                                 Lihat
                             </a>
@@ -178,7 +178,7 @@
                 @empty
                     <tr>
                         <td colspan="6" class="empty-table">
-                            <div class="empty-icon">▤</div>
+                            <div class="empty-icon">ÃƒÂ¢Ã¢â‚¬â€œÃ‚Â¤</div>
 
                             <strong>
                                 {{ request()->filled('cari') || request()->filled('status')
