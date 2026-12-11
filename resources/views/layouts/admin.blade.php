@@ -201,6 +201,45 @@
             color: #176b43;
             font-weight: bold;
         }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 14px;
+            margin-left: auto;
+            flex-shrink: 0;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-text {
+            text-align: right;
+            line-height: 1.4;
+        }
+
+        .user-text small {
+            display: block;
+            color: #718078;
+        }
+
+        #enable-push {
+            position: static !important;
+            white-space: nowrap;
+            transform: none !important;
+        }
+
         .content { max-width: 1500px; margin: auto; padding: 28px 30px; }
 
         /* KOMPONEN KHUSUS HALAMAN ADMIN */
@@ -373,36 +412,41 @@
 
     <!-- MAIN CONTENT -->
     <div class="main">
-        <header class="topbar">
-            <div class="d-flex align-items-center gap-2">
-                <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Buka menu">
-                    <i class="bi bi-list fs-4"></i>
-                </button>
-                <h1 class="topbar-title">@yield('page-title', 'Dashboard Admin')</h1>
-            </div>
-            <button type="button" class="theme-toggle" data-theme-toggle aria-label="Aktifkan mode gelap" title="Aktifkan mode gelap">
-                <i class="bi bi-moon-stars"></i>
-                <span class="theme-label">Mode gelap</span>
-            </button>
-            <div class="user-info">
-    <button
-    type="button"
-    id="enable-push"
-    class="btn btn-outline-success btn-sm position-absolute start-50 translate-middle-x">
-    <i class="bi bi-bell"></i>
-    Aktifkan Notifikasi
-</button>
- 
-    <div>
-        <strong>{{ auth()->user()->name }}</strong><br>
-        <small>Admin</small>
+        
+<header class="topbar">
+    <div class="topbar-left">
+        <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Buka menu">
+            <i class="bi bi-list fs-4"></i>
+        </button>
+
+        <h1 class="topbar-title">@yield('page-title', 'Dashboard Admin')</h1>
     </div>
 
-    <div class="avatar">
-        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+    <div class="topbar-right">
+        <button type="button" class="theme-toggle" data-theme-toggle
+            aria-label="Aktifkan mode gelap" title="Aktifkan mode gelap">
+            <i class="bi bi-moon-stars"></i>
+            <span class="theme-label">Mode gelap</span>
+        </button>
+
+        <button type="button" id="enable-push" class="btn btn-outline-success btn-sm">
+            <i class="bi bi-bell"></i>
+            Aktifkan Notifikasi
+        </button>
+
+        <div class="user-info">
+            <div class="user-text">
+                <strong>{{ auth()->user()->name }}</strong>
+                <small>Admin</small>
+            </div>
+
+            <div class="avatar">
+                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+            </div>
+        </div>
     </div>
-</div>
-        </header>
+</header>
+
 
         <main class="content">
             @yield('content')
