@@ -1,4 +1,4 @@
-﻿@props([
+@props([
     'markers' => [],
     'filterable' => false,
     'mode' => 'view',        // view | picker | live
@@ -6,7 +6,6 @@
     'tombolSaya' => false,   // mode view: tombol "Tunjukkan Lokasi Saya"
     'latInput' => 'latitude',
     'lngInput' => 'longitude',
-        'addressInput' => 'lokasi',
     'pollUrl' => null,       // JSON posisi supir (admin / uptd)
     'shareUrl' => null,      // endpoint kirim posisi (supir)
     'tujuan' => null,        // ['lat' =>, 'lng' =>, 'label' =>]
@@ -35,4 +34,3 @@
 
 {{-- {{ }} meng-escape tanda kutip, jadi isi database tidak bisa merusak atribut --}}
 <div data-peta data-config="{{ json_encode($konfigPeta, JSON_UNESCAPED_UNICODE) }}" {{ $attributes }}></div>
-

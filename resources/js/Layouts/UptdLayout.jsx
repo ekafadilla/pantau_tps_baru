@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
 
 export default function UptdLayout({ children, title = 'Dashboard' }) {
@@ -38,7 +38,7 @@ export default function UptdLayout({ children, title = 'Dashboard' }) {
 
             <aside className={`uptd-sidebar ${sidebarOpen ? 'open' : ''}`}>
                 <div className="uptd-brand">
-                    <img src="/images/logo-sipantau-tps.png" alt="Logo SI Pantau TPS" className="uptd-brand-logo" />
+                    <i className="bi bi-recycle" />
                     <span>SI PANTAU TPS</span>
                 </div>
 
@@ -82,16 +82,6 @@ export default function UptdLayout({ children, title = 'Dashboard' }) {
                     </button>
 
                     <div className="uptd-topbar-title">{title}</div>
-                    <button
-                        type="button"
-                        className="theme-toggle"
-                        data-theme-toggle
-                        aria-label="Aktifkan mode gelap"
-                        title="Aktifkan mode gelap"
-                    >
-                        <i className="bi bi-moon-stars" />
-                        <span className="theme-label">Mode gelap</span>
-                    </button>
 
                     <a
                         href="/pengaturan"

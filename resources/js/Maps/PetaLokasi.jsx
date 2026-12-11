@@ -1,4 +1,4 @@
-﻿import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 
 const PUSAT_DEFAULT = [-6.3276, 108.3247]; // Indramayu
@@ -85,32 +85,6 @@ function pesanGeolocationError(error) {
     return 'Lokasi tidak dapat ditemukan.';
 }
 
-
-async function reverseGeocode(lat, lng) {
-    const params = new URLSearchParams({
-        format: 'jsonv2',
-        lat: String(lat),
-        lon: String(lng),
-        'accept-language': 'id',
-    });
-
-    const response = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?${params}`,
-        { headers: { Accept: 'application/json' } }
-    );
-
-    if (!response.ok) {
-        throw new Error('Gagal mencari alamat.');
-    }
-
-    const data = await response.json();
-
-    if (!data.display_name) {
-        throw new Error('Alamat tidak ditemukan.');
-    }
-
-    return data.display_name;
-}
 function jarakMeter(a, b) {
     return L.latLng(a).distanceTo(L.latLng(b));
 }
@@ -134,7 +108,6 @@ export default function PetaLokasi({
     tombolSaya = false,
     latInput = 'latitude',
     lngInput = 'longitude',
-    addressInput = 'lokasi',
     pollUrl = null,
     shareUrl = null,
     csrf = '',
@@ -429,20 +402,10 @@ export default function PetaLokasi({
         a?.addEventListener('change', sinkron);
         b?.addEventListener('change', sinkron);
 
-        const hapusPilihan = () => {
-            if (pilihanRef.current) {
-                map.removeLayer(pilihanRef.current);
-                pilihanRef.current = null;
-            }
-        };
-
-        window.addEventListener('peta:clear-selection', hapusPilihan);
-
         return () => {
             map.off('click', onClick);
             a?.removeEventListener('change', sinkron);
             b?.removeEventListener('change', sinkron);
-            window.removeEventListener('peta:clear-selection', hapusPilihan);
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [mode, setPilihan]);
@@ -456,44 +419,10 @@ export default function PetaLokasi({
         setStatus('Sedang mengambil lokasi perangkat...');
 
         navigator.geolocation.getCurrentPosition(
-            async (p) => {
-                const lat = p.coords.latitude;
-                const lng = p.coords.longitude;
-
-                setPilihan(lat, lng, {
-                    pesan: 'Lokasi ditemukan. Sedang mencari alamat otomatis...',
+            (p) => {
+                setPilihan(p.coords.latitude, p.coords.longitude, {
+                    pesan: `Lokasi ditemukan. Akurasi sekitar ${Math.round(p.coords.accuracy)} meter. Geser pin bila perlu.`,
                 });
-
-                try {
-                    const alamat = await reverseGeocode(lat, lng);
-                    const inputAlamat = document.getElementById(addressInput);
-
-                    if (inputAlamat) {
-                        inputAlamat.value = alamat;
-                        inputAlamat.dispatchEvent(
-                            new Event('input', { bubbles: true })
-                        );
-                        inputAlamat.dispatchEvent(
-                            new Event('change', { bubbles: true })
-                        );
-                    }
-
-                    setStatus(
-                        `Alamat berhasil ditemukan. Akurasi sekitar ${Math.round(p.coords.accuracy)} meter.`
-                    );
-                } catch (error) {
-                    const inputAlamat = document.getElementById(addressInput);
-
-                    if (inputAlamat) {
-                        inputAlamat.value =
-                            `Lokasi GPS: ${formatKoordinat(lat, lng)}`;
-                    }
-
-                    setStatus(
-                        'Koordinat ditemukan, tetapi alamat otomatis belum tersedia. Silakan periksa alamatnya.'
-                    );
-                }
-
                 setSibuk(false);
             },
             (e) => {
@@ -716,5 +645,3 @@ export default function PetaLokasi({
         </div>
     );
 }
-
-

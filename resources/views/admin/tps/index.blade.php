@@ -77,7 +77,6 @@
                         <tr>
                             <th>No.</th>
                             <th>Nama TPS</th>
-                            <th>Foto</th>
                             <th>Wilayah</th>
                             <th>Alamat</th>
                             <th>Koordinat</th>
@@ -89,17 +88,7 @@
                         @forelse ($tps as $item)
                             <tr>
                                 <td>{{ $tps->firstItem() + $loop->index }}</td>
-                                                                <td class="fw-semibold">{{ $item->nama_tps }}</td>
-                                <td>
-                                    @if ($item->foto)
-                                        <img src="{{ asset('storage/' . $item->foto) }}"
-                                             alt="Foto {{ $item->nama_tps }}"
-                                             width="65" height="55"
-                                             style="object-fit: cover; border-radius: 8px;">
-                                    @else
-                                        <span class="text-muted">Belum ada foto</span>
-                                    @endif
-                                </td>
+                                <td class="fw-semibold">{{ $item->nama_tps }}</td>
                                 <td>{{ $item->wilayah->nama_wilayah ?? '-' }}</td>
                                 <td>{{ $item->alamat }}</td>
                                 <td>
@@ -134,7 +123,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="text-center py-5 text-muted">
+                                <td colspan="7" class="text-center py-5 text-muted">
                                     Belum ada data TPS. Silakan tambahkan TPS terlebih dahulu.
                                 </td>
                             </tr>

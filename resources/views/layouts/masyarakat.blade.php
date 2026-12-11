@@ -632,37 +632,6 @@
 }
     </style>
     <link rel="stylesheet" href="{{ asset('css/ui-konsisten.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/tema-global.css') }}?v=2">
-    <link rel="icon" type="image/png" href="{{ asset('images/logo-sipantau-tps.png') }}?v=1">
-<style id="logo-contrast-override">
-    .brand-icon {
-        background: #f7f8ed !important;
-        border: 1px solid #dce8cf !important;
-        box-shadow: 0 2px 8px rgba(20, 70, 40, 0.08);
-    }
-
-    .brand-icon img {
-        object-fit: contain;
-    }
-
-    .footer-brand img {
-        background: #f7f8ed;
-        border: 1px solid #dce8cf;
-        border-radius: 9px;
-        padding: 3px;
-        box-sizing: border-box;
-    }
-</style>
-<script>
-try {
-    document.documentElement.setAttribute(
-        'data-theme',
-        localStorage.getItem('sipantau-theme') || 'light'
-    );
-} catch (error) {
-    document.documentElement.setAttribute('data-theme', 'light');
-}
-</script>
 </head>
 
 <body>
@@ -671,7 +640,7 @@ try {
     <!-- BRAND / LOGO -->
     <div class="brand">
         <div class="brand-icon">
-            <img src="{{ asset('images/logo-sipantau-tps.png') }}" alt="Logo SI Pantau TPS" style="width:34px;height:34px;object-fit:contain;">
+            <i class="bi bi-recycle"></i>
         </div>
         <div class="brand-text">
             SI PANTAU TPS
@@ -723,36 +692,31 @@ try {
 
     <main class="app-main">
         <header class="app-header">
-    <div class="app-header-left">
-        <button type="button" class="btn-toggle-sidebar" id="sidebarToggle" title="Buka Menu" aria-label="Buka menu">
+
+    <!-- hamburger dan judul halaman -->
+    <div style="display: flex; align-items: center; gap: 14px;">
+        <button type="button" class="btn-toggle-sidebar" id="sidebarToggle" title="Buka Menu">
             <i class="bi bi-list"></i>
         </button>
-        <h1 class="app-header-title">
+        <h1 class="app-header-title" style="margin: 0; font-size: 19px; font-weight: 700; color: #1e293b;">
             @yield('header', 'Dashboard Masyarakat')
         </h1>
     </div>
-
-    <div class="app-header-actions">
-        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Aktifkan mode gelap" title="Aktifkan mode gelap">
-            <i class="bi bi-moon-stars"></i>
-            <span class="theme-label">Mode gelap</span>
-        </button>
-
-        <button type="button" id="enable-push" class="btn btn-outline-success btn-sm">
-            <i class="bi bi-bell"></i>
-            <span>Aktifkan Notifikasi</span>
-        </button>
-
-        <a href="{{ route('pengaturan.edit') }}" class="app-user" title="Pengaturan Akun">
-            <div class="app-avatar">
-                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-            </div>
-            <div class="app-user-details">
-                <div class="app-user-name">{{ auth()->user()->name }}</div>
-                <div class="app-user-role">Masyarakat</div>
-            </div>
-        </a>
-    </div>
+    
+    
+            <button type="button" id="enable-push"
+                class="btn btn-outline-success btn-sm">
+                <i class="bi bi-bell"></i>
+                Aktifkan Notifikasi
+            </button>    <a href="{{ route('pengaturan.edit') }}" class="app-user" title="Pengaturan Akun" style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 11px;">
+        <div class="app-avatar" style="display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: #e2f1e7; color: #176b43; font-weight: 700; font-size: 15px;">
+            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+        </div>
+        <div>
+            <div class="app-user-name" style="font-size: 13px; font-weight: 700; color: #1e293b;">{{ auth()->user()->name }}</div>
+            <div class="app-user-role" style="font-size: 12px; color: #718078;">Masyarakat</div>
+        </div>
+    </a>
 </header>
         <section class="app-content">
             @yield('content')
@@ -780,6 +744,5 @@ try {
                 });
             </script>
     <script src="{{ asset('js/push-notification.js') }}" defer></script>
-    <script src="{{ asset('js/tema-global.js') }}?v=2" defer></script>
 </body>
 </html>

@@ -6,7 +6,6 @@ use App\Models\Tps;
 use App\Models\Wilayah;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class AdminTpsController extends Controller
@@ -127,15 +126,10 @@ class AdminTpsController extends Controller
             'id_wilayah' => ['required', 'integer', 'exists:wilayahs,id'],
             'nama_tps' => ['required', 'string', 'max:255'],
             'alamat' => ['required', 'string', 'max:1000'],
-            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'keterangan' => ['nullable', 'string', 'max:2000'],
         ]);
-
-        if ($request->hasFile('foto')) {
-            $data['foto'] = $request->file('foto')->store('foto-tps', 'public');
-        }
 
         $tps = Tps::create($data);
         $this->notifikasiPerubahanTps($tps, 'ditambahkan');
@@ -162,20 +156,10 @@ class AdminTpsController extends Controller
             'id_wilayah' => ['required', 'integer', 'exists:wilayahs,id'],
             'nama_tps' => ['required', 'string', 'max:255'],
             'alamat' => ['required', 'string', 'max:1000'],
-            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'keterangan' => ['nullable', 'string', 'max:2000'],
         ]);
-
-                if ($request->hasFile('foto')) {
-            $fotoLama = $tps->foto;
-            $data['foto'] = $request->file('foto')->store('foto-tps', 'public');
-
-            if ($fotoLama) {
-                Storage::disk('public')->delete($fotoLama);
-            }
-        }
 
         $wilayahLama = (int) $tps->id_wilayah;
         $tps->update($data);
@@ -194,10 +178,6 @@ class AdminTpsController extends Controller
             return redirect()
                 ->route('admin.tps.index')
                 ->with('error', 'TPS tidak dapat dihapus karena masih digunakan dalam laporan.');
-        }
-
-        if ($tps->foto) {
-            Storage::disk('public')->delete($tps->foto);
         }
 
         $tps->delete();
@@ -223,5 +203,3 @@ class AdminTpsController extends Controller
 
         return view('admin.tps.show', compact('tps'));
     }}
-
-

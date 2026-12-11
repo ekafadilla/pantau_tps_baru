@@ -385,37 +385,6 @@
         }
     </style>
     @stack('styles')
-    <link rel="stylesheet" href="{{ asset('css/tema-global.css') }}?v=2">
-    <link rel="icon" type="image/png" href="{{ asset('images/logo-sipantau-tps.png') }}?v=1">
-<style id="logo-contrast-override">
-    .brand-icon {
-        background: #f7f8ed !important;
-        border: 1px solid #dce8cf !important;
-        box-shadow: 0 2px 8px rgba(20, 70, 40, 0.08);
-    }
-
-    .brand-icon img {
-        object-fit: contain;
-    }
-
-    .footer-brand img {
-        background: #f7f8ed;
-        border: 1px solid #dce8cf;
-        border-radius: 9px;
-        padding: 3px;
-        box-sizing: border-box;
-    }
-</style>
-<script>
-try {
-    document.documentElement.setAttribute(
-        'data-theme',
-        localStorage.getItem('sipantau-theme') || 'light'
-    );
-} catch (error) {
-    document.documentElement.setAttribute('data-theme', 'light');
-}
-</script>
 </head>
 
 <body>
@@ -425,7 +394,7 @@ try {
     <aside class="sidebar" id="uptdSidebar">
         <a href="{{ route('dashboard.role', ['role' => 'uptd']) }}" class="brand">
             <div class="brand-icon">
-                <img src="{{ asset('images/logo-sipantau-tps.png') }}" alt="Logo SI Pantau TPS" style="width:34px;height:34px;object-fit:contain;">
+                <i class="bi bi-recycle"></i>
             </div>
             <div class="brand-text">
                 SI PANTAU TPS
@@ -501,39 +470,32 @@ try {
 
     <div class="main">
         <header class="topbar">
-    <div class="topbar-left">
-        <button type="button"
-            class="menu-toggle"
-            id="sidebarToggle"
-            aria-label="Buka menu"
-            aria-expanded="false">
-            <i class="bi bi-list"></i>
-        </button>
-        <div class="topbar-title">@yield('page-title', 'Dashboard UPTD')</div>
-    </div>
+            <div class="topbar-left">
+                <button type="button"
+                    class="menu-toggle"
+                    id="sidebarToggle"
+                    aria-label="Buka menu"
+                    aria-expanded="false">
+                    <i class="bi bi-list"></i>
+                </button>
 
-    <div class="topbar-actions">
-        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Aktifkan mode gelap" title="Aktifkan mode gelap">
-            <i class="bi bi-moon-stars"></i>
-            <span class="theme-label">Mode gelap</span>
-        </button>
-
-        <button type="button" id="enable-push" class="btn btn-outline-success btn-sm">
-            <i class="bi bi-bell"></i>
-            <span>Aktifkan Notifikasi</span>
-        </button>
-
-        <a href="{{ Route::has('uptd.pengaturan.edit') ? route('uptd.pengaturan.edit') : '#' }}"
-           class="user-info text-decoration-none"
-           aria-label="Profil UPTD">
-            <div class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
-            <div class="user-details">
-                <strong>{{ auth()->user()->name }}</strong>
-                <span>UPTD</span>
+                <div class="topbar-title">@yield('page-title', 'Dashboard UPTD')</div>
             </div>
-        </a>
-    </div>
-</header>
+
+            <button type="button" id="enable-push"
+                class="btn btn-outline-success btn-sm">
+                <i class="bi bi-bell"></i>
+                Aktifkan Notifikasi
+            </button>            <a href="{{ Route::has('uptd.pengaturan.edit') ? route('uptd.pengaturan.edit') : '#' }}"
+               class="user-info text-decoration-none"
+               aria-label="Profil UPTD">
+                <div class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
+                <div>
+                    <strong>{{ auth()->user()->name }}</strong><br>
+                    <span>UPTD</span>
+                </div>
+            </a>
+        </header>
 
         <main class="content">
             @yield('content')
@@ -577,6 +539,5 @@ try {
 
 @stack('scripts')
     <script src="{{ asset('js/push-notification.js') }}" defer></script>
-    <script src="{{ asset('js/tema-global.js') }}?v=2" defer></script>
 </body>
 </html>

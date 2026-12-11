@@ -260,48 +260,17 @@
         }
     </style>
     <link rel="stylesheet" href="{{ asset('css/ui-konsisten.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/tema-global.css') }}?v=2">
-    <link rel="icon" type="image/png" href="{{ asset('images/logo-sipantau-tps.png') }}?v=1">
-<style id="logo-contrast-override">
-    .brand-icon {
-        background: #f7f8ed !important;
-        border: 1px solid #dce8cf !important;
-        box-shadow: 0 2px 8px rgba(20, 70, 40, 0.08);
-    }
-
-    .brand-icon img {
-        object-fit: contain;
-    }
-
-    .footer-brand img {
-        background: #f7f8ed;
-        border: 1px solid #dce8cf;
-        border-radius: 9px;
-        padding: 3px;
-        box-sizing: border-box;
-    }
-</style>
-<script>
-try {
-    document.documentElement.setAttribute(
-        'data-theme',
-        localStorage.getItem('sipantau-theme') || 'light'
-    );
-} catch (error) {
-    document.documentElement.setAttribute('data-theme', 'light');
-}
-</script>
 </head>
 <body>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 <div class="layout">
     <!-- SIDEBAR ADMIN -->
     <aside class="sidebar" id="sidebar">
-
-        <!-- BRAND -->
-<a href="{{ route('admin.dashboard') }}" class="brand">
+        <!-- BRAND --
+    <aside class="sidebar" id="sidebar">
+        <a href="{{ route('admin.dashboard') }}" class="brand">
             <div class="brand-icon">
-                <img src="{{ asset('images/logo-sipantau-tps.png') }}" alt="Logo SI Pantau TPS" style="width:34px;height:34px;object-fit:contain;">
+                <i class="bi bi-recycle"></i>
             </div>
             <div class="brand-text">
                 SI PANTAU TPS
@@ -348,7 +317,12 @@ try {
                 <span>Data Laporan</span>
             </a>
 
-
+            <a href="{{ route('admin.rekap.index') }}"
+                class="menu {{ request()->routeIs('admin.rekap.*') ? 'active' : '' }}">
+                <i class="bi bi-bar-chart-fill"></i>
+                <span>Rekapitulasi Kabupaten</span>
+            </a>
+            
             <a href="{{ route('admin.landing.edit') }}"
                class="menu {{ request()->routeIs('admin.landing.*') ? 'active' : '' }}">
                 <i class="bi bi-layout-text-window-reverse"></i>
@@ -389,35 +363,31 @@ try {
     <!-- MAIN CONTENT -->
     <div class="main">
         <header class="topbar">
-    <div class="topbar-left">
-        <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Buka menu">
-            <i class="bi bi-list fs-4"></i>
-        </button>
-        <h1 class="topbar-title">@yield('page-title', 'Dashboard Admin')</h1>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Buka menu">
+                    <i class="bi bi-list fs-4"></i>
+                </button>
+                <h1 class="topbar-title">@yield('page-title', 'Dashboard Admin')</h1>
+            </div>
+            <div class="user-info">
+    <button
+    type="button"
+    id="enable-push"
+    class="btn btn-outline-success btn-sm position-absolute start-50 translate-middle-x">
+    <i class="bi bi-bell"></i>
+    Aktifkan Notifikasi
+</button>
+ 
+    <div>
+        <strong>{{ auth()->user()->name }}</strong><br>
+        <small>Admin</small>
     </div>
 
-    <div class="topbar-actions">
-        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Aktifkan mode gelap" title="Aktifkan mode gelap">
-            <i class="bi bi-moon-stars"></i>
-            <span class="theme-label">Mode gelap</span>
-        </button>
-
-        <button type="button" id="enable-push" class="btn btn-outline-success btn-sm">
-            <i class="bi bi-bell"></i>
-            <span>Aktifkan Notifikasi</span>
-        </button>
-
-        <div class="user-info">
-            <div class="avatar">
-                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-            </div>
-            <div class="user-details">
-                <strong>{{ auth()->user()->name }}</strong>
-                <small>Administrator</small>
-            </div>
-        </div>
+    <div class="avatar">
+        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
     </div>
-</header>
+</div>
+        </header>
 
         <main class="content">
             @yield('content')
@@ -472,7 +442,5 @@ try {
     });
 })();
 </script>
-    <script src="{{ asset('js/tema-global.js') }}?v=2" defer></script>
 </body>
 </html>
-

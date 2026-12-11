@@ -28,23 +28,6 @@
     </div>
 
     <div class="p-4">
-        @if ($tps->foto)
-            <div class="mb-4">
-                <div class="text-secondary small mb-2">Foto TPS</div>
-                <img src="{{ asset('storage/' . $tps->foto) }}"
-                     alt="Foto {{ $tps->nama_tps }}"
-                     style="width: 100%; max-width: 520px; max-height: 320px; object-fit: cover; border-radius: 12px;">
-            </div>
-        @else
-            <div class="mb-4">
-                <div class="text-secondary small mb-2">Foto TPS</div>
-                <div class="text-muted p-4 bg-light rounded text-center" style="max-width: 520px;">
-                    <i class="bi bi-image fs-2 d-block mb-2"></i>
-                    Foto TPS belum tersedia.
-                </div>
-            </div>
-        @endif
-
         <div class="row g-4">
             <div class="col-md-6">
                 <div class="text-secondary small mb-1">Nama TPS</div>

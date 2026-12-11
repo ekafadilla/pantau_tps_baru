@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -9,11 +10,9 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasColumn('push_subscriptions', 'endpoint_hash')) {
-            Schema::table('push_subscriptions', function (Blueprint $table) {
-                $table->string('endpoint_hash', 64)->nullable()->after('endpoint');
-            });
-        }
+        Schema::table('push_subscriptions', function (Blueprint $table) {
+            $table->string('endpoint_hash', 64)->nullable()->after('endpoint');
+        });
 
         DB::table('push_subscriptions')
             ->whereNull('endpoint_hash')
@@ -26,19 +25,16 @@ return new class extends Migration
                     ]);
             });
 
-        $indexExists = collect(DB::select(
-            "SHOW INDEX FROM push_subscriptions WHERE Key_name = 'push_subscriptions_endpoint_hash_unique'"
-        ))->isNotEmpty();
-
-        if (!$indexExists) {
-            Schema::table('push_subscriptions', function (Blueprint $table) {
-                $table->unique('endpoint_hash');
-            });
-        }
+        Schema::table('push_subscriptions', function (Blueprint $table) {
+            $table->unique('endpoint_hash');
+        });
     }
 
     public function down(): void
     {
-        // Tidak menghapus kolom karena mungkin sudah digunakan migration lain.
+        Schema::table('push_subscriptions', function (Blueprint $table) {
+            $table->dropUnique(['endpoint_hash']);
+            $table->dropColumn('endpoint_hash');
+        });
     }
 };

@@ -1,10 +1,9 @@
-﻿@extends('layouts.admin')
+@extends('layouts.admin')
 
 @section('title', 'Dashboard Admin')
 @section('page-title', 'Dashboard Admin')
 
 @section('content')
-<div class="admin-dashboard">
     <div class="mb-4">
         <h2 class="fw-bold mb-1" style="font-size:23px">
             Selamat Datang, {{ auth()->user()->name }}!
@@ -140,6 +139,48 @@
         </div>
     </div>
 
+
+    {{-- Grafik Monitoring Admin --}}
+    <h5 class="fw-bold mb-3">Grafik Monitoring Laporan</h5>
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-xl-8">
+            <div class="panel p-3 h-100">
+                <div class="panel-heading mb-3">
+                    Laporan Masuk per Bulan
+                </div>
+
+                <div style="height: 300px; position: relative;">
+                    <canvas id="grafikBulanan"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-4">
+            <div class="panel p-3 h-100">
+                <div class="panel-heading mb-3">
+                    Perbandingan Status
+                </div>
+
+                <div style="height: 300px; position: relative;">
+                    <canvas id="grafikStatus"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="panel p-3">
+                <div class="panel-heading mb-3">
+                    Jumlah Laporan Berdasarkan Wilayah
+                </div>
+
+                <div style="height: 350px; position: relative;">
+                    <canvas id="grafikWilayah"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <section class="panel">
         <div class="panel-heading d-flex justify-content-between align-items-center flex-wrap gap-2">
             <span>Laporan Terbaru</span>
@@ -206,5 +247,87 @@
             </table>
         </div>
     </section>
-</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // Grafik laporan bulanan
+    new Chart(document.getElementById('grafikBulanan'), {
+        type: 'bar',
+        data: {
+            labels: @json($labelsBulanan),
+            datasets: [{
+                label: 'Jumlah Laporan',
+                data: @json($jumlahBulanan),
+                backgroundColor: '#198754',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+    });
+
+    // Grafik status laporan
+    new Chart(document.getElementById('grafikStatus'), {
+        type: 'doughnut',
+        data: {
+            labels: @json($labelsStatus),
+            datasets: [{
+                data: @json($jumlahStatus),
+                backgroundColor: [
+                    '#f0ad4e',
+                    '#0d6efd',
+                    '#198754',
+                    '#dc3545'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+    // Grafik laporan per wilayah
+    new Chart(document.getElementById('grafikWilayah'), {
+        type: 'bar',
+        data: {
+            labels: @json($labelsWilayah),
+            datasets: [{
+                label: 'Jumlah Laporan',
+                data: @json($jumlahWilayah),
+                backgroundColor: '#198754',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+    });
+
+});
+</script>
+
 @endsection

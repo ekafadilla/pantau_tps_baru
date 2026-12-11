@@ -64,7 +64,6 @@ class LandingController extends Controller
                 'id' => $tps->id,
                 'nama' => $tps->nama_tps,
                 'alamat' => $tps->alamat,
-                'foto' => $tps->foto ? asset('storage/' . $tps->foto) : null,
                 'wilayah' => $tps->wilayah?->nama_wilayah,
                 'status' => $tps->status,
                 'latitude' => $tps->latitude,

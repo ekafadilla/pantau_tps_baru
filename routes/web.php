@@ -3,7 +3,6 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminSpamController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LaporanController;
@@ -31,6 +30,9 @@ Route::middleware('auth')->group(function () {
     // INI BUAT GPS
     Route::post('/supir/lokasi', [LokasiSupirController::class, 'simpan'])
         ->name('supir.lokasi.simpan');
+
+    Route::get('/supir/riwayat', [SupirTugasController::class, 'riwayat'])
+        ->name('supir.riwayat');
 });
 
 // Login dan register
@@ -46,12 +48,6 @@ Route::middleware('guest')->group(function () {
 
     Route::post('/register', [AuthController::class, 'register'])
         ->middleware('throttle:daftar')->name('register.store');
-
-    Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])
-        ->name('google.redirect');
-
-    Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])
-        ->name('google.callback');
 });
 // Data lokasi supir untuk peta Admin dan UPTD
 Route::middleware('auth')->group(function () {
@@ -253,6 +249,14 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
         App\Http\Controllers\AdminLaporanController::class,
         'show',
     ])->whereNumber('laporan')->name('laporan.show');
+});
+
+ // Rekapitulasi Kabupaten Admin
+Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/rekap', [
+        App\Http\Controllers\AdminRekapController::class,
+        'index',
+    ])->name('rekap.index');
 });
 
 // Aksi UPTD (verifikasi, tugaskan, tolak)

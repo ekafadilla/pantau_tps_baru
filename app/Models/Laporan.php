@@ -15,7 +15,6 @@ class Laporan extends Model
         'jenis_laporan',
         'id_tps',
         'id_wilayah',
-        'kecamatan',
         'id_supir',
         'id_armada',
         'kategori_kondisi',
