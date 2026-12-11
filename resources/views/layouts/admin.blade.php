@@ -182,13 +182,89 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 15px;
+            gap: 20px;
             padding: 0 30px;
             background: white;
             border-bottom: 1px solid #e4ebe6;
+            position: relative;
+            flex-wrap: nowrap;
         }
-        .topbar-title { margin: 0; font-size: 18px; font-weight: bold; }
-        .user-info { display: flex; align-items: center; gap: 10px; }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 14px;
+            min-width: 0;
+            margin-left: auto;
+        }
+
+        .topbar-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .user-info small { color: #718078; }
+
+        .topbar-right #enable-push {
+            position: static !important;
+            transform: none !important;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 900px) {
+            .topbar {
+                padding: 12px 18px;
+                gap: 12px;
+            }
+
+            .topbar-right {
+                gap: 9px;
+            }
+
+            .topbar-right #enable-push {
+                font-size: 11px;
+                padding: 7px 9px;
+            }
+
+            .user-info > div:first-child {
+                display: none;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .topbar {
+                flex-wrap: wrap;
+                min-height: 72px;
+            }
+
+            .topbar-right {
+                width: 100%;
+                justify-content: flex-end;
+            }
+
+            .topbar-title {
+                font-size: 16px;
+            }
+        }
         .user-info small { color: #718078; }
         .avatar {
             width: 38px;
@@ -296,6 +372,49 @@
             }
             .topbar { padding: 0 15px; }
             .content { padding: 20px 15px; }
+        }
+    
+        /* PERAPIAN TOPBAR ADMIN */
+        .topbar {
+            justify-content: space-between;
+            flex-wrap: nowrap;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .topbar-actions #enable-push {
+            position: static !important;
+            transform: none !important;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .topbar-actions .theme-toggle {
+            flex-shrink: 0;
+        }
+
+        .topbar-actions .user-info {
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 850px) {
+            .topbar {
+                flex-wrap: wrap;
+                padding: 12px 15px;
+                gap: 12px;
+            }
+
+            .topbar-actions {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
         }
     </style>
     <link rel="stylesheet" href="{{ asset('css/ui-konsisten.css') }}">
