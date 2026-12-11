@@ -9,6 +9,19 @@
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
+    <link rel="stylesheet" href="{{ asset('css/tema-global.css') }}?v=4">
+
+    <script>
+    try {
+        document.documentElement.setAttribute(
+            'data-theme',
+            localStorage.getItem('sipantau-theme') || 'light'
+        );
+    } catch (error) {
+        document.documentElement.setAttribute('data-theme', 'light');
+    }
+    </script>
+
    <style>
 :root {
     --forest: #123d2b;
@@ -2593,9 +2606,11 @@ body footer.landing-footer .footer-bottom {
         <div class="container navbar-content">
 
             <a href="{{ route('landing') }}" class="brand">
-                <div class="brand-icon">
-                    <i class="bi bi-recycle"></i>
-                </div>
+                <img
+                    src="{{ asset('images/logo-sipantau-tps.png') }}"
+                    alt="Logo SI Pantau TPS"
+                    style="width:52px;height:52px;object-fit:contain;flex-shrink:0;"
+                >
 
                 <div>
                     <h2>SI PANTAU TPS</h2>
@@ -2610,6 +2625,15 @@ body footer.landing-footer .footer-bottom {
             </nav>
 
             <div class="nav-actions">
+                <button type="button"
+                    class="theme-toggle"
+                    data-theme-toggle
+                    aria-label="Aktifkan mode gelap"
+                    title="Aktifkan mode gelap">
+                    <i class="bi bi-moon-stars"></i>
+                    <span class="theme-label">Mode gelap</span>
+                </button>
+
                 <a href="{{ route('login') }}" class="btn btn-outline">
                     Masuk
                 </a>
@@ -2683,7 +2707,7 @@ body footer.landing-footer .footer-bottom {
                     </div>
 
                     <div class="collage-orbit"></div>
-                    <div class="collage-spark">✳</div>
+                    <div class="collage-spark">&#10035;</div>
                 </div>
 
             </div>
@@ -2692,18 +2716,18 @@ body footer.landing-footer .footer-bottom {
         <section class="ticker-section" aria-label="Informasi layanan">
             <div class="ticker-track">
                 <div class="ticker-content">
-                    <span>INFORMASI TPS</span><b>✳</b>
-                    <span>LINGKUNGAN BERSIH</span><b>✳</b>
-                    <span>PANTAU WILAYAH</span><b>✳</b>
-                    <span>LAPORAN MASYARAKAT</span><b>✳</b>
-                    <span>INDRAMAYU BERSIH</span><b>✳</b>
+                    <span>INFORMASI TPS</span><b>&#10035;</b>
+                    <span>LINGKUNGAN BERSIH</span><b>&#10035;</b>
+                    <span>PANTAU WILAYAH</span><b>&#10035;</b>
+                    <span>LAPORAN MASYARAKAT</span><b>&#10035;</b>
+                    <span>INDRAMAYU BERSIH</span><b>&#10035;</b>
                 </div>
                 <div class="ticker-content" aria-hidden="true">
-                    <span>INFORMASI TPS</span><b>✳</b>
-                    <span>LINGKUNGAN BERSIH</span><b>✳</b>
-                    <span>PANTAU WILAYAH</span><b>✳</b>
-                    <span>LAPORAN MASYARAKAT</span><b>✳</b>
-                    <span>INDRAMAYU BERSIH</span><b>✳</b>
+                    <span>INFORMASI TPS</span><b>&#10035;</b>
+                    <span>LINGKUNGAN BERSIH</span><b>&#10035;</b>
+                    <span>PANTAU WILAYAH</span><b>&#10035;</b>
+                    <span>LAPORAN MASYARAKAT</span><b>&#10035;</b>
+                    <span>INDRAMAYU BERSIH</span><b>&#10035;</b>
                 </div>
             </div>
         </section>
@@ -2986,7 +3010,7 @@ body footer.landing-footer .footer-bottom {
     </div>
 
     <div class="footer-bottom">
-        <p>&copy; 2026 SI Pantau TPS — Dinas Lingkungan Hidup Kabupaten Indramayu</p>
+        <p>&copy; 2026 SI Pantau TPS Ã¢â‚¬â€ Dinas Lingkungan Hidup Kabupaten Indramayu</p>
     </div>
 </footer>
     
@@ -3249,5 +3273,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 </script>
+<script src="{{ asset('js/tema-global.js') }}?v=4" defer></script>
 </body>
 </html>

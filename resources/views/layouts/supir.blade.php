@@ -180,6 +180,17 @@
         }
     </style>
     <link rel="stylesheet" href="{{ asset('css/ui-konsisten.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/tema-global.css') }}?v=3">
+    <script>
+    try {
+        document.documentElement.setAttribute(
+            'data-theme',
+            localStorage.getItem('sipantau-theme') || 'light'
+        );
+    } catch (error) {
+        document.documentElement.setAttribute('data-theme', 'light');
+    }
+    </script>
 </head>
 <body>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
@@ -250,6 +261,10 @@
         <header class="topbar">
             <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Buka menu"><i class="bi bi-list"></i></button>
             <h1 class="topbar-title">@yield('page-title', 'Dashboard Supir')</h1>
+            <button type="button" class="theme-toggle" data-theme-toggle aria-label="Aktifkan mode gelap" title="Aktifkan mode gelap">
+                <i class="bi bi-moon-stars"></i>
+                <span class="theme-label">Mode gelap</span>
+            </button>
             <button type="button" id="enable-push"
                 class="btn btn-outline-success btn-sm">
                 <i class="bi bi-bell"></i>
@@ -311,5 +326,6 @@
 })();
 </script>
     <script src="{{ asset('js/push-notification.js') }}" defer></script>
+<script src="{{ asset('js/tema-global.js') }}?v=3" defer></script>
 </body>
 </html>
