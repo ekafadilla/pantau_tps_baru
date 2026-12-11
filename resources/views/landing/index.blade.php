@@ -2751,6 +2751,136 @@ body footer.landing-footer .footer-bottom {
         font-size: 11px;
     }
 }
+
+/* =========================================
+   RESPONSIVE MOBILE HAMBURGER NAVBAR
+========================================= */
+
+.mobile-menu {
+    display: contents;
+}
+
+.mobile-menu-toggle {
+    display: none;
+    width: 42px;
+    height: 42px;
+    padding: 10px;
+    border: 1px solid var(--green);
+    border-radius: 10px;
+    background: transparent;
+    cursor: pointer;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+}
+
+.mobile-menu-toggle span {
+    display: block;
+    width: 19px;
+    height: 2px;
+    border-radius: 5px;
+    background: var(--green);
+    transition: transform .25s ease, opacity .25s ease;
+}
+
+@media (max-width: 650px) {
+    .navbar-content {
+        position: relative;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .navbar-content > .brand {
+        order: 1;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .mobile-menu-toggle {
+        display: flex;
+        order: 2;
+        flex: 0 0 42px;
+    }
+
+    .mobile-menu {
+        display: none;
+        order: 3;
+        flex: 1 0 100%;
+        width: 100%;
+        padding: 12px;
+        border: 1px solid var(--border, rgba(100, 120, 100, .2));
+        border-radius: 13px;
+        background: var(--card, #ffffff);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, .08);
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+    }
+
+    .navbar-content.menu-open .mobile-menu {
+        display: flex;
+    }
+
+    .mobile-menu .nav-links {
+        display: flex;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        overflow: visible;
+    }
+
+    .mobile-menu .nav-links a {
+        display: block;
+        width: 100%;
+        padding: 12px 10px;
+        border-radius: 8px;
+        font-size: 13px;
+    }
+
+    .mobile-menu .nav-links a:hover {
+        background: rgba(40, 130, 75, .08);
+    }
+
+    .mobile-menu .nav-links a::after {
+        display: none;
+    }
+
+    .mobile-menu .nav-actions {
+        display: flex;
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 8px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border, rgba(100, 120, 100, .2));
+    }
+
+    .navbar-content.menu-open .mobile-menu-toggle span:nth-child(1) {
+        transform: translateY(7px) rotate(45deg);
+    }
+
+    .navbar-content.menu-open .mobile-menu-toggle span:nth-child(2) {
+        opacity: 0;
+    }
+
+    .navbar-content.menu-open .mobile-menu-toggle span:nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg);
+    }
+}
+
+@media (min-width: 651px) {
+    .mobile-menu-toggle {
+        display: none !important;
+    }
+
+    .mobile-menu {
+        display: contents !important;
+    }
+}
 </style>
 </head>
 
@@ -2774,29 +2904,42 @@ body footer.landing-footer .footer-bottom {
                 </div>
             </a>
 
-            <nav class="nav-links">
-                <a href="#beranda">Beranda</a>
-                <a href="#data-tps">Data TPS</a>
-                <a href="#informasi">Informasi</a>
-            </nav>
+            <button type="button"
+                class="mobile-menu-toggle"
+                id="mobileMenuToggle"
+                aria-label="Buka menu navigasi"
+                aria-expanded="false"
+                aria-controls="mobileMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
 
-            <div class="nav-actions">
-                <button type="button"
-                    class="theme-toggle"
-                    data-theme-toggle
-                    aria-label="Aktifkan mode gelap"
-                    title="Aktifkan mode gelap">
-                    <i class="bi bi-moon-stars"></i>
-                    <span class="theme-label">Mode gelap</span>
-                </button>
+            <div class="mobile-menu" id="mobileMenu">
+                <nav class="nav-links">
+                    <a href="#beranda">Beranda</a>
+                    <a href="#data-tps">Data TPS</a>
+                    <a href="#informasi">Informasi</a>
+                </nav>
 
-                <a href="{{ route('login') }}" class="btn btn-outline">
-                    Masuk
-                </a>
+                <div class="nav-actions">
+                    <button type="button"
+                        class="theme-toggle"
+                        data-theme-toggle
+                        aria-label="Aktifkan mode gelap"
+                        title="Aktifkan mode gelap">
+                        <i class="bi bi-moon-stars"></i>
+                        <span class="theme-label">Mode gelap</span>
+                    </button>
 
-                <a href="{{ route('register') }}" class="btn btn-primary">
-                    Daftar
-                </a>
+                    <a href="{{ route('login') }}" class="btn btn-outline">
+                        Masuk
+                    </a>
+
+                    <a href="{{ route('register') }}" class="btn btn-primary">
+                        Daftar
+                    </a>
+                </div>
             </div>
 
         </div>
@@ -3448,5 +3591,53 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 <script src="{{ asset('js/tema-global.js') }}?v=4" defer></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const navbarContent = document.querySelector('.navbar-content');
+    const menuToggle = document.getElementById('mobileMenuToggle');
+    const mobileMenu = document.getElementById('mobileMenu');
+
+    if (!navbarContent || !menuToggle || !mobileMenu) return;
+
+    function tutupMenu() {
+        navbarContent.classList.remove('menu-open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        menuToggle.setAttribute('aria-label', 'Buka menu navigasi');
+    }
+
+    menuToggle.addEventListener('click', function () {
+        const sedangTerbuka = navbarContent.classList.toggle('menu-open');
+
+        menuToggle.setAttribute('aria-expanded', String(sedangTerbuka));
+        menuToggle.setAttribute(
+            'aria-label',
+            sedangTerbuka ? 'Tutup menu navigasi' : 'Buka menu navigasi'
+        );
+    });
+
+    mobileMenu.querySelectorAll('.nav-links a').forEach(function (link) {
+        link.addEventListener('click', tutupMenu);
+    });
+
+    document.addEventListener('click', function (event) {
+        if (!navbarContent.contains(event.target)) {
+            tutupMenu();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            tutupMenu();
+        }
+    });
+
+    window.addEventListener('resize', function () {
+        if (window.innerWidth > 650) {
+            tutupMenu();
+        }
+    });
+});
+</script>
 </body>
 </html>
