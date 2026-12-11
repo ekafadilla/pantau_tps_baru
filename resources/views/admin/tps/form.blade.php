@@ -30,6 +30,7 @@
             <form
                 action="{{ isset($tps) ? route('admin.tps.update', $tps->id) : route('admin.tps.store') }}"
                 method="POST"
+                enctype="multipart/form-data"
             >
                 @csrf
 
@@ -128,6 +129,46 @@
                     @enderror
                 </div>
 
+                <div class="mb-4">
+                    <label for="foto" class="form-label fw-semibold">Foto TPS (opsional)</label>
+
+                    @if (isset($tps) && $tps->foto)
+                        <div class="mb-3">
+                            <p class="text-muted small mb-2">Foto TPS saat ini:</p>
+                            <img
+                                src="{{ asset('storage/' . $tps->foto) }}"
+                                alt="Foto {{ $tps->nama_tps }}"
+                                id="preview-foto-tps"
+                                style="width: 220px; height: 150px; object-fit: cover; border-radius: 10px; border: 1px solid #dee2e6;"
+                            >
+                        </div>
+                    @else
+                        <img
+                            id="preview-foto-tps"
+                            alt="Preview foto TPS"
+                            style="display: none; width: 220px; height: 150px; object-fit: cover; border-radius: 10px; border: 1px solid #dee2e6;"
+                            class="mb-3"
+                        >
+                    @endif
+
+                    <input
+                        type="file"
+                        name="foto"
+                        id="foto"
+                        accept=".jpg,.jpeg,.png,.webp"
+                        class="form-control @error('foto') is-invalid @enderror"
+                    >
+
+                    <div class="form-text">
+                        Format JPG, JPEG, PNG, atau WEBP. Maksimal ukuran 5 MB.
+                        Kosongkan jika tidak ingin mengganti foto lama.
+                    </div>
+
+                    @error('foto')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
                 <div class="d-flex gap-2">
                     <button type="submit" class="btn btn-success">
                         {{ isset($tps) ? 'Simpan Perubahan' : 'Tambah Data TPS' }}
@@ -140,4 +181,23 @@
         </div>
     </div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const inputFoto = document.getElementById('foto');
+    const previewFoto = document.getElementById('preview-foto-tps');
+
+    if (!inputFoto || !previewFoto) return;
+
+    inputFoto.addEventListener('change', function () {
+        const file = this.files && this.files[0];
+
+        if (!file) return;
+
+        if (!file.type.startsWith('image/')) return;
+
+        previewFoto.src = URL.createObjectURL(file);
+        previewFoto.style.display = 'block';
+    });
+});
+</script>
 @endsection

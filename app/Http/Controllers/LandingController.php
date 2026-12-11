@@ -68,6 +68,7 @@ class LandingController extends Controller
                 'status' => $tps->status,
                 'latitude' => $tps->latitude,
                 'longitude' => $tps->longitude,
+                'foto' => $tps->foto ? asset('storage/' . $tps->foto) : null,
                 'laporan_berjalan' => (int) $tps->laporan_berjalan,
             ])
             ->values();

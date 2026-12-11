@@ -6,6 +6,7 @@ use App\Models\Tps;
 use App\Models\Wilayah;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class AdminTpsController extends Controller
@@ -129,7 +130,12 @@ class AdminTpsController extends Controller
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'keterangan' => ['nullable', 'string', 'max:2000'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);
+
+        if ($request->hasFile('foto')) {
+            $data['foto'] = $request->file('foto')->store('foto-tps', 'public');
+        }
 
         $tps = Tps::create($data);
         $this->notifikasiPerubahanTps($tps, 'ditambahkan');
@@ -159,7 +165,17 @@ class AdminTpsController extends Controller
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'keterangan' => ['nullable', 'string', 'max:2000'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);
+
+        if ($request->hasFile('foto')) {
+            $fotoLama = $tps->foto;
+            $data['foto'] = $request->file('foto')->store('foto-tps', 'public');
+
+            if ($fotoLama) {
+                Storage::disk('public')->delete($fotoLama);
+            }
+        }
 
         $wilayahLama = (int) $tps->id_wilayah;
         $tps->update($data);
@@ -180,7 +196,13 @@ class AdminTpsController extends Controller
                 ->with('error', 'TPS tidak dapat dihapus karena masih digunakan dalam laporan.');
         }
 
+        $fotoLama = $tps->foto;
         $tps->delete();
+
+        if ($fotoLama) {
+            Storage::disk('public')->delete($fotoLama);
+        }
+
         $this->notifikasiPerubahanTps($tps, 'dihapus');
 
         return redirect()

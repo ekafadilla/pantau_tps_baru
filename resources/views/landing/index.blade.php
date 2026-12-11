@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-sipantau-tps.png') }}?v=1">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo-sipantau-tps.png') }}">
+
     <title>SI Pantau TPS | DLH Kabupaten Indramayu</title>
 
     <link rel="stylesheet"
@@ -2595,6 +2598,159 @@ body footer.landing-footer .footer-bottom {
         min-height: 280px;
     }
 }
+
+/* =========================================
+   RESPONSIVE NAVBAR SI PANTAU TPS
+========================================= */
+
+.brand img {
+    width: 52px !important;
+    height: 52px !important;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+@media (max-width: 950px) {
+    .navbar-content {
+        gap: 16px;
+    }
+
+    .nav-links {
+        gap: 20px;
+    }
+
+    .nav-actions {
+        gap: 8px;
+    }
+}
+
+@media (max-width: 650px) {
+    .navbar-content {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding-top: 12px;
+        padding-bottom: 10px;
+    }
+
+    .brand {
+        order: 1;
+        flex: 1 1 auto;
+        min-width: 0;
+        gap: 9px;
+    }
+
+    .brand img {
+        width: 43px !important;
+        height: 43px !important;
+    }
+
+    .brand h2 {
+        font-size: 14px;
+        line-height: 1.25;
+    }
+
+    .brand p {
+        font-size: 9px;
+    }
+
+    .nav-actions {
+        order: 2;
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .nav-actions .theme-toggle {
+        min-width: 40px;
+        min-height: 40px;
+        padding: 8px;
+        justify-content: center;
+    }
+
+    .nav-actions .theme-label {
+        display: none;
+    }
+
+    .nav-actions .btn {
+        min-height: 40px;
+        padding: 8px 12px;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    .nav-links {
+        order: 3;
+        display: flex;
+        flex: 1 0 100%;
+        width: 100%;
+        justify-content: center;
+        align-items: center;
+        gap: clamp(16px, 5vw, 25px);
+        padding: 10px 0 5px;
+        overflow-x: auto;
+        white-space: nowrap;
+        scrollbar-width: none;
+    }
+
+    .nav-links::-webkit-scrollbar {
+        display: none;
+    }
+
+    .nav-links a {
+        flex-shrink: 0;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 380px) {
+    .navbar-content {
+        gap: 8px;
+    }
+
+    .brand {
+        gap: 6px;
+    }
+
+    .brand img {
+        width: 37px !important;
+        height: 37px !important;
+    }
+
+    .brand h2 {
+        font-size: 12px;
+    }
+
+    .brand p {
+        font-size: 8px;
+    }
+
+    .nav-actions {
+        gap: 4px;
+    }
+
+    .nav-actions .btn {
+        min-height: 36px;
+        padding: 7px 9px;
+        font-size: 10px;
+    }
+
+    .nav-actions .theme-toggle {
+        min-width: 36px;
+        min-height: 36px;
+    }
+
+    .nav-links {
+        gap: 15px;
+    }
+
+    .nav-links a {
+        font-size: 11px;
+    }
+}
 </style>
 </head>
 
@@ -3078,12 +3234,30 @@ const grid = document.getElementById('tpsGrid');
             function buatKartu(t, index) {
                 const card = el('article', 'tps-card');
 
-                const visual = el('div', 'tps-visual');
-                const symbol = el('i', 'bi bi-recycle');
+                const visual = el('div', t.foto ? 'tps-image' : 'tps-visual');
                 const number = el('span', 'tps-index',
                     'TPS ' + String(index + 1).padStart(2, '0'));
 
-                visual.appendChild(symbol);
+                if (t.foto) {
+                    const img = el('img');
+                    img.src = t.foto;
+                    img.alt = 'Foto ' + (t.nama || 'TPS');
+                    img.loading = 'lazy';
+
+                    img.onerror = function () {
+                        visual.className = 'tps-visual';
+                        img.remove();
+
+                        const symbol = el('i', 'bi bi-recycle');
+                        visual.insertBefore(symbol, number);
+                    };
+
+                    visual.appendChild(img);
+                } else {
+                    const symbol = el('i', 'bi bi-recycle');
+                    visual.appendChild(symbol);
+                }
+
                 visual.appendChild(number);
 
                 const body = el('div', 'tps-content');

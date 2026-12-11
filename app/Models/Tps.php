@@ -17,6 +17,7 @@ class Tps extends Model
         'latitude',
         'longitude',
         'keterangan',
+        'foto',
     ];
 
     protected function casts(): array
@@ -46,3 +47,4 @@ class Tps extends Model
         return $this->hasMany(Laporan::class, 'id_tps');
     }
 }
+
