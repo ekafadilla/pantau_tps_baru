@@ -3,23 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pilih Akun Google - SI Pantau TPS</title>
+    <title>Pilih akun - Login dengan Google</title>
     <style>
-        body { font-family: Arial, sans-serif; background: #f0f4f9; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
-        .card { background: #fff; padding: 36px; border-radius: 20px; width: 100%; max-width: 400px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
-        .logo { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #5f6368; margin-bottom: 20px; }
-        h1 { font-size: 22px; margin: 0 0 8px; color: #1f1f1f; }
-        p { font-size: 14px; color: #444746; margin: 0 0 24px; }
-        label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #374151; }
-        input { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 16px; box-sizing: border-box; font-size: 14px; }
-        button { width: 100%; padding: 12px; background: #0b57d0; color: #fff; border: none; border-radius: 24px; font-weight: 600; font-size: 14px; cursor: pointer; }
-        button:hover { background: #0842a0; }
-        .back { display: block; text-align: center; margin-top: 16px; font-size: 13px; color: #0b57d0; text-decoration: none; }
+        body { font-family: 'Segoe UI', Roboto, Arial, sans-serif; background: #f0f4f9; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .card { background: #fff; padding: 36px 32px; border-radius: 24px; width: 100%; max-width: 400px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .header { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #5f6368; padding-bottom: 16px; border-bottom: 1px solid #e5e7eb; margin-bottom: 24px; }
+        h1 { font-size: 24px; font-weight: 500; margin: 0 0 6px; color: #1f1f1f; }
+        p.sub { font-size: 14px; color: #444746; margin: 0 0 20px; }
+        p.sub strong { color: #0b57d0; }
+        .account-list { display: flex; flex-direction: column; gap: 4px; }
+        .account-btn { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 10px; background: transparent; border: none; border-bottom: 1px solid #f1f3f4; text-align: left; cursor: pointer; border-radius: 10px; transition: background 0.15s; }
+        .account-btn:hover { background: #f3f6fc; }
+        .avatar { width: 36px; height: 36px; border-radius: 50%; background: #0b57d0; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; flex-shrink: 0; }
+        .account-btn:nth-child(2) .avatar { background: #188038; }
+        .account-btn:nth-child(3) .avatar { background: #d93025; }
+        .account-btn:nth-child(4) .avatar { background: #f29900; }
+        .info { overflow: hidden; }
+        .name { font-size: 14px; font-weight: 600; color: #1f1f1f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .email { font-size: 12px; color: #5f6368; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .footer { margin-top: 24px; font-size: 12px; color: #5f6368; line-height: 1.5; }
+        .back { display: inline-block; margin-top: 14px; font-size: 13px; font-weight: 500; color: #0b57d0; text-decoration: none; }
     </style>
 </head>
 <body>
     <div class="card">
-        <div class="logo">
+        <div class="header">
             <svg width="18" height="18" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
                 <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
@@ -30,19 +38,28 @@
         </div>
 
         <h1>Pilih akun</h1>
-        <p>untuk melanjutkan ke <strong>SI Pantau TPS</strong></p>
+        <p class="sub">untuk melanjutkan ke <strong>SI Pantau TPS</strong></p>
 
-        <form action="{{ route('google.callback') }}" method="GET">
-            <label for="name">Nama Akun Google</label>
-            <input type="text" id="name" name="name" placeholder="Contoh: Zulfah Lopez" required>
+        <div class="account-list">
+            @foreach($akunTersedia as $akun)
+                <form action="{{ route('google.callback') }}" method="GET">
+                    <input type="hidden" name="name" value="{{ $akun['name'] }}">
+                    <input type="hidden" name="email" value="{{ $akun['email'] }}">
+                    <button type="submit" class="account-btn">
+                        <div class="avatar">{{ strtoupper(substr($akun['name'], 0, 1)) }}</div>
+                        <div class="info">
+                            <div class="name">{{ $akun['name'] }}</div>
+                            <div class="email">{{ $akun['email'] }}</div>
+                        </div>
+                    </button>
+                </form>
+            @endforeach
+        </div>
 
-            <label for="email">Alamat Gmail</label>
-            <input type="email" id="email" name="email" placeholder="contoh@gmail.com" required>
-
-            <button type="submit">Lanjutkan dengan Google</button>
-        </form>
-
-        <a href="{{ route('register') }}" class="back">Batal dan kembali</a>
+        <div class="footer">
+            Untuk melanjutkan, Google akan membagikan nama, alamat email, dan foto profil Anda ke SI Pantau TPS tanpa perlu mengisi username manual.
+        </div>
+        <a href="{{ route('login') }}" class="back">← Kembali ke halaman masuk</a>
     </div>
 </body>
 </html>

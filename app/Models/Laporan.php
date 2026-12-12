@@ -15,6 +15,7 @@ class Laporan extends Model
         'jenis_laporan',
         'id_tps',
         'id_wilayah',
+        'kecamatan',
         'id_supir',
         'id_armada',
         'kategori_kondisi',
@@ -26,6 +27,11 @@ class Laporan extends Model
         'keterangan',
         'waktu_pelaporan',
         'status_laporan',
+        'jumlah_keluhan',
+        'skor_prioritas',
+        'jumlah_followup',
+        'terakhir_followup_at',
+        'is_terindikasi_palsu',
         'tingkat_urgensi',
         'target_waktu',
         'instruksi_penanganan',
@@ -41,6 +47,8 @@ class Laporan extends Model
             'target_waktu' => 'datetime',
             'waktu_mulai' => 'datetime',
             'waktu_kirim_pemeriksaan' => 'datetime',
+            'terakhir_followup_at' => 'datetime',
+            'is_terindikasi_palsu' => 'boolean',
         ];
     }
 
@@ -73,6 +81,7 @@ class Laporan extends Model
     {
         return $this->hasMany(BuktiPenanganan::class, 'id_laporan');
     }
+
     public function fotoLaporans(): HasMany
     {
         return $this->hasMany(FotoLaporan::class, 'id_laporan');
@@ -82,10 +91,19 @@ class Laporan extends Model
     {
         return $this->hasMany(RiwayatStatus::class, 'id_laporan');
     }
+
     public function penilaianUrgensis(): HasMany
     {
         return $this->hasMany(PenilaianUrgensi::class, 'id_laporan');
     }
+
+    public function keluhans(): HasMany
+    {
+        return $this->hasMany(LaporanKeluhan::class, 'id_laporan');
+    }
+
+    public function bandings(): HasMany
+    {
+        return $this->hasMany(LaporanBanding::class, 'id_laporan');
+    }
 }
-
-

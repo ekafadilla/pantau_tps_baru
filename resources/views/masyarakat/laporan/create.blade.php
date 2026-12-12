@@ -200,16 +200,43 @@
                             <small class="field-error">{{ $message }}</small>
                         @enderror
                     </div>
-                    <input type="text" name="latitude" value="-6.473120" class="form-control">
-
-                    <input type="text" name="longitude" value="108.308450" class="form-control">
+                    <input
+                        type="hidden"
+                        name="latitude"
+                        id="latitude"
+                        value="{{ old('latitude') }}"
+                    >
 
                     <input
                         type="hidden"
-                        name="kecamatan"
-                        id="kecamatan"
-                        value="{{ old('kecamatan') }}"
+                        name="longitude"
+                        id="longitude"
+                        value="{{ old('longitude') }}"
                     >
+
+                    <div class="form-group" id="kecamatan-field" style="display: none;">
+                        <label for="kecamatan">
+                            Kecamatan <span class="required-mark">*</span>
+                        </label>
+
+                        <select name="kecamatan" id="kecamatan" disabled>
+                            <option value="">-- Pilih Kecamatan --</option>
+                            @foreach (array_keys(config('uptd.kecamatan', [])) as $namaKecamatan)
+                                <option value="{{ $namaKecamatan }}"
+                                    @selected(old('kecamatan') === $namaKecamatan)>
+                                    {{ $namaKecamatan }}
+                                </option>
+                            @endforeach
+                        </select>
+
+                        <small class="field-hint">
+                            Jika tidak menggunakan GPS atau peta, pilih kecamatan lokasi kejadian secara manual.
+                        </small>
+
+                        @error('kecamatan')
+                            <small class="field-error">{{ $message }}</small>
+                        @enderror
+                    </div>
 
                     <x-peta
                         mode="picker"
@@ -409,6 +436,8 @@
                     const sisiJalanField = document.getElementById('sisi-jalan-field');
                     const sisiJalan = document.getElementById('sisi_jalan');
                     const patokanLokasi = document.getElementById('patokan_lokasi');
+                    const kecamatanField = document.getElementById('kecamatan-field');
+                    const kecamatan = document.getElementById('kecamatan');
 
                     function updateJenisLaporan() {
                         const isLuarTps = jenisLaporan.value === 'luar_tps';
@@ -417,6 +446,10 @@
                         sisiJalan.disabled = !isLuarTps;
                         sisiJalan.required = isLuarTps;
                         patokanLokasi.disabled = !isLuarTps;
+
+                        kecamatanField.style.display = isLuarTps ? '' : 'none';
+                        kecamatan.disabled = !isLuarTps;
+                        kecamatan.required = isLuarTps;
 
                         if (!isLuarTps) {
                             sisiJalan.value = '';
@@ -433,7 +466,7 @@
                                 'Pilih ini jika masalah sampah terjadi di lokasi yang bukan TPS terdaftar.';
 
                             lokasiHint.textContent =
-                                'Tentukan titik kejadian pada peta agar lokasi dapat ditindaklanjuti oleh petugas.';
+                                'Pilih titik pada peta atau isi alamat dan kecamatan secara manual jika tidak menggunakan GPS.';
                         } else {
                             tpsField.style.display = '';
                             idTps.disabled = false;

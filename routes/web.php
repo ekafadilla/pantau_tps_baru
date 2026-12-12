@@ -445,3 +445,33 @@ Route::middleware('auth')->prefix('push')->name('push.')->group(function () {
     ])->middleware('throttle:30,1')->name('unsubscribe');
 });
 
+
+// Fitur Banding & Follow-Up Masyarakat serta Keputusan UPTD
+Route::middleware('auth')->group(function () {
+    Route::post('/masyarakat/laporan/{laporan}/banding', [\App\Http\Controllers\LaporanBandingController::class, 'store'])
+        ->whereNumber('laporan')
+        ->name('masyarakat.laporan.banding');
+
+    Route::post('/masyarakat/laporan/{laporan}/follow-up', [\App\Http\Controllers\LaporanBandingController::class, 'followUp'])
+        ->whereNumber('laporan')
+        ->name('masyarakat.laporan.follow-up');
+
+    Route::post('/uptd/banding/{banding}/keputusan', [\App\Http\Controllers\LaporanBandingController::class, 'keputusanUptd'])
+        ->whereNumber('banding')
+        ->name('uptd.banding.keputusan');
+});
+
+// Fitur Banding & Follow-Up Masyarakat serta Keputusan UPTD
+Route::middleware('auth')->group(function () {
+    Route::post('/masyarakat/laporan/{laporan}/banding', [\App\Http\Controllers\LaporanBandingController::class, 'store'])
+        ->whereNumber('laporan')
+        ->name('masyarakat.laporan.banding');
+
+    Route::post('/masyarakat/laporan/{laporan}/follow-up', [\App\Http\Controllers\LaporanBandingController::class, 'followUp'])
+        ->whereNumber('laporan')
+        ->name('masyarakat.laporan.follow-up');
+
+    Route::post('/uptd/banding/{banding}/keputusan', [\App\Http\Controllers\LaporanBandingController::class, 'keputusanUptd'])
+        ->whereNumber('banding')
+        ->name('uptd.banding.keputusan');
+});
