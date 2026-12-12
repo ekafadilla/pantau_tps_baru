@@ -13,6 +13,7 @@ class FotoLaporan extends Model
         'id_laporan',
         'nama_file',
         'path_foto',
+        'hash_sha256',
     ];
 
     public function laporan(): BelongsTo

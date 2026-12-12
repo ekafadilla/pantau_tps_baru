@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\DeteksiSpam;
+use App\Models\FotoLaporan;
 use App\Models\Laporan;
 use App\Models\Tps;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -63,6 +66,96 @@ class LaporanController extends Controller
         ));
     }
 
+    public function reverseGeocode(Request $request)
+    {
+        $validated = $request->validate([
+            'lat' => ['required', 'numeric', 'between:-90,90'],
+            'lon' => ['required', 'numeric', 'between:-180,180'],
+        ]);
+
+        $lat = round((float) $validated['lat'], 5);
+        $lon = round((float) $validated['lon'], 5);
+
+        $cacheKey = 'reverse_geocode_' . md5($lat . ',' . $lon);
+
+        try {
+            $hasil = Cache::remember($cacheKey, now()->addDays(7), function () use ($lat, $lon) {
+                $response = Http::withHeaders([
+                    'User-Agent' => 'SI-Pantau-TPS/1.0',
+                ])
+                    ->acceptJson()
+                    ->timeout(12)
+                    ->get('https://nominatim.openstreetmap.org/reverse', [
+                        'format' => 'jsonv2',
+                        'lat' => $lat,
+                        'lon' => $lon,
+                        'zoom' => 18,
+                        'addressdetails' => 1,
+                    ]);
+
+                if (!$response->successful()) {
+                    throw new \RuntimeException('Layanan geocoding tidak merespons dengan benar.');
+                }
+
+                return $response->json();
+            });
+
+            $alamat = $hasil['address'] ?? [];
+            $daftarKecamatan = config('uptd.kecamatan', []);
+
+            $kecamatan = null;
+
+            $kandidat = [
+                $alamat['city_district'] ?? null,
+                $alamat['district'] ?? null,
+                $alamat['municipality'] ?? null,
+                $alamat['subdistrict'] ?? null,
+                $alamat['county'] ?? null,
+            ];
+
+            foreach ($kandidat as $nama) {
+                if (!$nama) {
+                    continue;
+                }
+
+                foreach (array_keys($daftarKecamatan) as $namaResmi) {
+                    $normalisasi = function ($teks) {
+                        $teks = mb_strtolower(trim($teks));
+                        $teks = preg_replace('/^(kecamatan|kec\\.?|district)\\s+/u', '', $teks);
+
+                        return trim($teks);
+                    };
+
+                    if ($normalisasi($nama) === $normalisasi($namaResmi)) {
+                        $kecamatan = $namaResmi;
+                        break 2;
+                    }
+                }
+            }
+
+            if (!$kecamatan) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Alamat ditemukan, tetapi kecamatan belum dapat dikenali. Silakan periksa titik lokasi.',
+                    'alamat' => $hasil['display_name'] ?? null,
+                ], 422);
+            }
+
+            return response()->json([
+                'success' => true,
+                'alamat' => $hasil['display_name'] ?? '',
+                'kecamatan' => $kecamatan,
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('Reverse geocoding gagal: ' . $e->getMessage());
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal mendeteksi alamat. Periksa koneksi internet atau pilih ulang titik lokasi.',
+            ], 503);
+        }
+    }
+
     public function create()
     {
         $tps = Tps::orderBy('nama_tps')->get();
@@ -86,6 +179,12 @@ class LaporanController extends Controller
             ],
             'kategori_kondisi' => ['required', 'string', 'max:100'],
             'lokasi' => ['nullable', 'string', 'max:255'],
+            'sisi_jalan' => [
+                'nullable',
+                'required_if:jenis_laporan,luar_tps',
+                Rule::in(['kanan', 'kiri', 'tengah', 'tidak_diketahui']),
+            ],
+            'patokan_lokasi' => ['nullable', 'string', 'max:255'],
             'latitude' => [
                 'required',
                 'numeric',
@@ -159,6 +258,7 @@ class LaporanController extends Controller
         }
 
         $fotoTersimpan = [];
+        $adaFotoBerulang = false;
 
         try {
             DB::transaction(function () use (
@@ -171,7 +271,8 @@ class LaporanController extends Controller
                 $tps,
                 $idWilayah,
                 $kecamatan,
-                &$fotoTersimpan
+                &$fotoTersimpan,
+                &$adaFotoBerulang
             ) {
                 $waktuLaporan = now();
 
@@ -198,6 +299,8 @@ class LaporanController extends Controller
                     'waktu_mulai' => $tugasBerjalan?->waktu_mulai,
                     'kategori_kondisi' => $validated['kategori_kondisi'],
                     'lokasi' => $validated['lokasi'] ?? null,
+                    'sisi_jalan' => $isLuarTps ? ($validated['sisi_jalan'] ?? null) : null,
+                    'patokan_lokasi' => $isLuarTps ? ($validated['patokan_lokasi'] ?? null) : null,
                     'latitude' => $validated['latitude'],
                     'longitude' => $validated['longitude'],
                     'keterangan' => $validated['keterangan'],
@@ -215,8 +318,40 @@ class LaporanController extends Controller
                     'catatan' => null,
                 ]);
 
+                // Deteksi foto identik berdasarkan hash SHA-256.
+                $laporanIdsFotoBerulang = [];
+                $penggunaIdsFotoBerulang = [];
+
                 // Simpan seluruh foto laporan.
                 foreach ($request->file('foto', []) as $foto) {
+                    $hashFoto = hash_file('sha256', $foto->getRealPath());
+
+                    // Cari foto identik pada laporan TPS sebelumnya.
+                    if (!$isLuarTps) {
+                        $fotoSebelumnya = FotoLaporan::where(
+                            'hash_sha256',
+                            $hashFoto
+                        )
+                            ->whereHas('laporan', function ($query) use ($tps, $laporan) {
+                                $query->where('id_tps', $tps->id)
+                                    ->where('id', '!=', $laporan->id);
+                            })
+                            ->with('laporan:id,id_pengguna')
+                            ->get();
+
+                        foreach ($fotoSebelumnya as $fotoLama) {
+                            if ($fotoLama->laporan) {
+                                $laporanIdsFotoBerulang[
+                                    $fotoLama->laporan->id
+                                ] = true;
+
+                                $penggunaIdsFotoBerulang[
+                                    $fotoLama->laporan->id_pengguna
+                                ] = true;
+                            }
+                        }
+                    }
+
                     $path = $foto->store('foto-laporan', 'public');
 
                     $fotoTersimpan[] = $path;
@@ -224,7 +359,38 @@ class LaporanController extends Controller
                     $laporan->fotoLaporans()->create([
                         'nama_file' => $foto->getClientOriginalName(),
                         'path_foto' => $path,
+                        'hash_sha256' => $hashFoto,
                     ]);
+                }
+
+                // Catat satu indikasi jika foto cocok dengan laporan TPS sebelumnya.
+                if (!$isLuarTps && count($laporanIdsFotoBerulang) > 0) {
+                    $idPenggunaTerkait = array_keys(
+                        $penggunaIdsFotoBerulang
+                    );
+
+                    $idPenggunaTerkait[] = (int) Auth::id();
+
+                    $periodeMulaiFoto = Laporan::whereIn(
+                        'id',
+                        array_keys($laporanIdsFotoBerulang)
+                    )->min('waktu_pelaporan');
+
+                    DeteksiSpam::create([
+                        'id_laporan' => $laporan->id,
+                        'id_tps' => $tps->id,
+                        'id_pengguna' => Auth::id(),
+                        'jenis_deteksi' => 'foto_berulang',
+                        'jumlah_laporan' => count($laporanIdsFotoBerulang) + 1,
+                        'jumlah_pengguna' => count(
+                            array_unique($idPenggunaTerkait)
+                        ),
+                        'periode_mulai' => $periodeMulaiFoto ?? $waktuLaporan,
+                        'periode_selesai' => $waktuLaporan,
+                        'status_peninjauan' => 'perlu_ditinjau',
+                    ]);
+
+                    $adaFotoBerulang = true;
                 }
 
                 // Simpan riwayat awal laporan.
@@ -385,11 +551,19 @@ class LaporanController extends Controller
         }
         // Konfirmasi laporan berhasil dikirim kepada Masyarakat.
         try {
+            $judulKonfirmasi = $adaFotoBerulang
+                ? 'Laporan Diterima, Perlu Pemeriksaan'
+                : 'Laporan Berhasil Dikirim';
+
+            $pesanKonfirmasi = $adaFotoBerulang
+                ? 'Laporan Anda berhasil dikirim. Sistem menemukan foto yang sama dengan laporan lain pada TPS ini, sehingga laporan memerlukan pemeriksaan tambahan. Hal ini belum berarti laporan Anda palsu.'
+                : 'Laporan Anda berhasil dikirim dan sedang menunggu pemeriksaan.';
+
             app(\App\Services\PushNotificationService::class)
             ->sendToUser(
                 (int) Auth::id(),
-                'Laporan Berhasil Dikirim',
-                'Laporan Anda berhasil dikirim dan sedang menunggu pemeriksaan.',
+                $judulKonfirmasi,
+                $pesanKonfirmasi,
                 '/masyarakat/laporan'
             );
         } catch (\Throwable $e) {
@@ -401,7 +575,12 @@ class LaporanController extends Controller
 
         return redirect()
         ->route('masyarakat.laporan.index')
-        ->with('success', 'Laporan berhasil dikirim.');
+        ->with(
+            'success',
+            $adaFotoBerulang
+                ? 'Laporan berhasil dikirim dan memerlukan pemeriksaan tambahan karena ditemukan foto identik.'
+                : 'Laporan berhasil dikirim.'
+        );
     }
 
     public function show(Laporan $laporan)
@@ -420,5 +599,6 @@ class LaporanController extends Controller
         return view('masyarakat.laporan.show', compact('laporan'));
     }
 }
+
 
 

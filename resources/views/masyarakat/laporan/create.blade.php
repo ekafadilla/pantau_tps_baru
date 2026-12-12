@@ -162,16 +162,64 @@
                         <small class="field-error">{{ $message }}</small>
                     @enderror
 
+                    <div class="form-group" id="sisi-jalan-field" style="display: none;">
+                        <label for="sisi_jalan">
+                            Posisi Sisi Jalan <span class="required-mark">*</span>
+                        </label>
+
+                        <small class="field-hint">
+                            Pilih berdasarkan posisi Anda saat menghadap ke lokasi sampah.
+                        </small>
+
+                        <select name="sisi_jalan" id="sisi_jalan" disabled>
+                            <option value="">-- Pilih Sisi Jalan --</option>
+                            <option value="kanan" @selected(old('sisi_jalan') === 'kanan')>Kanan</option>
+                            <option value="kiri" @selected(old('sisi_jalan') === 'kiri')>Kiri</option>
+                            <option value="tengah" @selected(old('sisi_jalan') === 'tengah')>Tengah</option>
+                            <option value="tidak_diketahui" @selected(old('sisi_jalan') === 'tidak_diketahui')>Tidak Diketahui</option>
+                        </select>
+
+                        @error('sisi_jalan')
+                            <small class="field-error">{{ $message }}</small>
+                        @enderror
+
+                        <label for="patokan_lokasi" style="margin-top: 12px;">
+                            Patokan Lokasi (Opsional)
+                        </label>
+
+                        <input
+                            type="text"
+                            name="patokan_lokasi"
+                            id="patokan_lokasi"
+                            value="{{ old('patokan_lokasi') }}"
+                            placeholder="Contoh: dekat jembatan atau minimarket..."
+                            disabled
+                        >
+
+                        @error('patokan_lokasi')
+                            <small class="field-error">{{ $message }}</small>
+                        @enderror
+                    </div>
                     <input type="text" name="latitude" value="-6.473120" class="form-control">
 
                     <input type="text" name="longitude" value="108.308450" class="form-control">
 
+                    <input
+                        type="hidden"
+                        name="kecamatan"
+                        id="kecamatan"
+                        value="{{ old('kecamatan') }}"
+                    >
+
                     <x-peta
-                    mode="picker"
-                    :height="320"
-                    lat-input="latitude"
-                    lng-input="longitude"
-                />
+                        mode="picker"
+                        :height="320"
+                        lat-input="latitude"
+                        lng-input="longitude"
+                        lokasi-input="lokasi"
+                        kecamatan-input="kecamatan"
+                        :reverse-geocode-url="route('masyarakat.reverse-geocode')"
+                    />
 
                     @error('latitude')
                         <small class="field-error">{{ $message }}</small>
@@ -358,9 +406,22 @@
                     const idTps = document.getElementById('id_tps');
                     const jenisHint = document.getElementById('jenis-laporan-hint');
                     const lokasiHint = document.getElementById('lokasi-hint');
+                    const sisiJalanField = document.getElementById('sisi-jalan-field');
+                    const sisiJalan = document.getElementById('sisi_jalan');
+                    const patokanLokasi = document.getElementById('patokan_lokasi');
 
                     function updateJenisLaporan() {
                         const isLuarTps = jenisLaporan.value === 'luar_tps';
+
+                        sisiJalanField.style.display = isLuarTps ? '' : 'none';
+                        sisiJalan.disabled = !isLuarTps;
+                        sisiJalan.required = isLuarTps;
+                        patokanLokasi.disabled = !isLuarTps;
+
+                        if (!isLuarTps) {
+                            sisiJalan.value = '';
+                            patokanLokasi.value = '';
+                        }
 
                         if (isLuarTps) {
                             tpsField.style.display = 'none';

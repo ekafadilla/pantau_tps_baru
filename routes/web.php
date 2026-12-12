@@ -80,6 +80,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
 
+    // Deteksi alamat dan kecamatan berdasarkan koordinat GPS
+    Route::get('/masyarakat/reverse-geocode', [LaporanController::class, 'reverseGeocode'])
+        ->middleware('throttle:30,1')
+        ->name('masyarakat.reverse-geocode');
+
     // Buat laporan masyarakat
     Route::get('/masyarakat/laporan/buat', [LaporanController::class, 'create'])
         ->middleware('verified')->name('masyarakat.laporan.create');

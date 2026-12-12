@@ -127,11 +127,15 @@ class SupirTugasController extends Controller
 
             $semuaLaporanTps = Laporan::where('id_supir', auth()->id())
                 ->whereIn('status_laporan', ['diproses', 'perlu_perbaikan'])
-                ->when($terkunci->id_tps, function ($q) use ($terkunci) {
-                    $q->where('id_tps', $terkunci->id_tps);
-                }, function ($q) use ($terkunci) {
-                    $q->whereKey($terkunci->id);
-                })
+                ->when(
+                    $terkunci->id_batch_penugasan,
+                    function ($q) use ($terkunci) {
+                        $q->where('id_batch_penugasan', $terkunci->id_batch_penugasan);
+                    },
+                    function ($q) use ($terkunci) {
+                        $q->whereKey($terkunci->id);
+                    }
+                )
                 ->lockForUpdate()
                 ->get();
 

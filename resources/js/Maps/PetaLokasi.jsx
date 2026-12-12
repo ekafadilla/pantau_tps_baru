@@ -108,6 +108,9 @@ export default function PetaLokasi({
     tombolSaya = false,
     latInput = 'latitude',
     lngInput = 'longitude',
+    lokasiInput = 'lokasi',
+    kecamatanInput = 'kecamatan',
+    reverseGeocodeUrl = null,
     pollUrl = null,
     shareUrl = null,
     csrf = '',
@@ -122,6 +125,7 @@ export default function PetaLokasi({
     const sudahFitRef = useRef(false);
     const watchRef = useRef(null);
     const terakhirKirimRef = useRef({ waktu: 0, posisi: null });
+    const geocodeRef = useRef(0);
 
     const [status, setStatus] = useState('');
     const [sibuk, setSibuk] = useState(false);
@@ -338,7 +342,7 @@ export default function PetaLokasi({
 
     /* ---------- mode picker ---------- */
     const setPilihan = useCallback(
-        (lat, lng, { geser = true, pesan = '' } = {}) => {
+        (lat, lng, { geser = true, pesan = '', geocode = true } = {}) => {
             const map = mapRef.current;
             if (!map) return;
 
@@ -357,19 +361,70 @@ export default function PetaLokasi({
                 const marker = L.marker([la, ln], { icon: ikon('pilihan'), draggable: true })
                     .bindPopup('Lokasi dipilih (geser untuk menyesuaikan)')
                     .addTo(map);
+
                 marker.on('dragend', () => {
                     const p = marker.getLatLng();
-                    setPilihan(p.lat, p.lng, { geser: false, pesan: 'Posisi pin disesuaikan.' });
+                    setPilihan(p.lat, p.lng, {
+                        geser: false,
+                        pesan: 'Posisi pin disesuaikan.'
+                    });
                 });
+
                 pilihanRef.current = marker;
             }
 
             if (geser) map.setView([la, ln], Math.max(map.getZoom(), 17));
-            setStatus(pesan || `Lokasi dipilih: ${formatKoordinat(la, ln)}`);
-        },
-        [latInput, lngInput]
-    );
 
+            setStatus(pesan || `Lokasi dipilih: ${formatKoordinat(la, ln)}`);
+
+            if (mode !== 'picker' || !geocode || !reverseGeocodeUrl) return;
+
+            const requestId = ++geocodeRef.current;
+            setStatus('Sedang mendeteksi alamat dan kecamatan...');
+
+            const params = new URLSearchParams({
+                lat: String(la),
+                lon: String(ln)
+            });
+
+            fetch(`${reverseGeocodeUrl}?${params.toString()}`, {
+                method: 'GET',
+                headers: { Accept: 'application/json' },
+                credentials: 'same-origin'
+            })
+                .then(async (response) => {
+                    const data = await response.json();
+
+                    if (requestId !== geocodeRef.current) return;
+
+                    const inLokasi = document.getElementById(lokasiInput);
+                    const inKecamatan = document.getElementById(kecamatanInput);
+
+                    if (data.alamat && inLokasi) {
+                        inLokasi.value = data.alamat;
+                    }
+
+                    if (!response.ok || !data.success || !data.kecamatan) {
+                        if (inKecamatan) inKecamatan.value = '';
+                        setStatus(data.message || 'Kecamatan belum berhasil dikenali. Silakan periksa titik lokasi.');
+                        return;
+                    }
+
+                    if (inKecamatan) inKecamatan.value = data.kecamatan;
+
+                    setStatus(`Alamat dan kecamatan terdeteksi: ${data.kecamatan}`);
+                })
+                .catch(() => {
+                    if (requestId !== geocodeRef.current) return;
+
+                    const inKecamatan = document.getElementById(kecamatanInput);
+                    if (inKecamatan) inKecamatan.value = '';
+
+                    setStatus('Gagal mendeteksi alamat. Periksa koneksi internet atau pilih ulang titik lokasi.');
+                });
+        },
+        [latInput, lngInput, lokasiInput, kecamatanInput, reverseGeocodeUrl, mode]
+    );
     useEffect(() => {
         if (mode !== 'picker') return undefined;
         const map = mapRef.current;
@@ -378,7 +433,7 @@ export default function PetaLokasi({
         const awalLat = parseFloat(document.getElementById(latInput)?.value);
         const awalLng = parseFloat(document.getElementById(lngInput)?.value);
         if (Number.isFinite(awalLat) && Number.isFinite(awalLng)) {
-            setPilihan(awalLat, awalLng);
+            setPilihan(awalLat, awalLng, { geocode: false });
         } else if (semuaStatis.length) {
             map.fitBounds(
                 L.latLngBounds(semuaStatis.map((m) => [Number(m.lat), Number(m.lng)])),

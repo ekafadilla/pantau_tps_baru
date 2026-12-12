@@ -300,6 +300,12 @@
                                 @elseif ($item->jenis_deteksi === 'lonjakan_laporan_tps')
                                     <span class="badge text-bg-info">Lonjakan Laporan</span>
                                     <div class="spam-muted mt-1">Banyak pengguna pada TPS yang sama</div>
+                                @elseif ($item->jenis_deteksi === 'foto_berulang')
+                                    <span class="badge text-bg-danger">Foto Identik</span>
+                                    <div class="spam-muted mt-1">
+                                        Foto memiliki hash SHA-256 yang sama dengan laporan lain pada TPS ini.
+                                        Perlu pemeriksaan manual.
+                                    </div>
                                 @else
                                     <span class="badge text-bg-secondary">
                                         {{ ucfirst(str_replace('_', ' ', $item->jenis_deteksi)) }}

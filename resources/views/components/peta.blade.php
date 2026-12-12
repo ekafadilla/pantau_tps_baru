@@ -6,6 +6,9 @@
     'tombolSaya' => false,   // mode view: tombol "Tunjukkan Lokasi Saya"
     'latInput' => 'latitude',
     'lngInput' => 'longitude',
+    'lokasiInput' => 'lokasi',
+    'kecamatanInput' => 'kecamatan',
+    'reverseGeocodeUrl' => null,
     'pollUrl' => null,       // JSON posisi supir (admin / uptd)
     'shareUrl' => null,      // endpoint kirim posisi (supir)
     'tujuan' => null,        // ['lat' =>, 'lng' =>, 'label' =>]
@@ -20,6 +23,9 @@
         'tombolSaya' => (bool) $tombolSaya,
         'latInput' => $latInput,
         'lngInput' => $lngInput,
+        'lokasiInput' => $lokasiInput,
+        'kecamatanInput' => $kecamatanInput,
+        'reverseGeocodeUrl' => $reverseGeocodeUrl,
         'pollUrl' => $pollUrl,
         'shareUrl' => $shareUrl,
         'csrf' => csrf_token(),

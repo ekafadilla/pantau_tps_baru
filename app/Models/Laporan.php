@@ -19,6 +19,8 @@ class Laporan extends Model
         'id_armada',
         'kategori_kondisi',
         'lokasi',
+        'sisi_jalan',
+        'patokan_lokasi',
         'latitude',
         'longitude',
         'keterangan',
@@ -27,6 +29,7 @@ class Laporan extends Model
         'tingkat_urgensi',
         'target_waktu',
         'instruksi_penanganan',
+        'id_batch_penugasan',
         'waktu_mulai',
         'waktu_kirim_pemeriksaan',
     ];

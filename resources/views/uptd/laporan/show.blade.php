@@ -641,12 +641,11 @@
 
                                 <div class="mb-3">
                                     <label class="form-label fw-semibold small">
-                                        Urgensi Akhir UPTD <span class="text-danger">*</span>
+                                        Urgensi Akhir UPTD <span class="text-muted">(opsional)</span>
                                     </label>
                                     <select name="tingkat_urgensi"
-                                            class="form-select form-select-sm @error('tingkat_urgensi') is-invalid @enderror"
-                                            required>
-                                        <option value="">Pilih urgensi akhir</option>
+                                            class="form-select form-select-sm @error('tingkat_urgensi') is-invalid @enderror">
+                                        <option value="">Gunakan rekomendasi sistem</option>
                                         @foreach([
                                             'rendah' => 'Rendah',
                                             'sedang' => 'Sedang',
@@ -654,7 +653,7 @@
                                             'sangat_tinggi' => 'Sangat Tinggi'
                                         ] as $val => $label)
                                             <option value="{{ $val }}"
-                                                @selected(old('tingkat_urgensi', $laporan->tingkat_urgensi) === $val)>
+                                                @selected(old('tingkat_urgensi') === $val)>
                                                 {{ $label }}
                                             </option>
                                         @endforeach
@@ -743,6 +742,70 @@
                     <form method="POST" action="{{ route('uptd.laporan.tugaskan', $laporan->id) }}">
                         @csrf
 
+                        {{-- Pilihan laporan tambahan untuk satu penugasan --}}
+                        <div class="mb-4 p-3 border rounded">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-collection me-1"></i>
+                                Pilih Laporan Tambahan
+                            </label>
+                            <p class="text-muted small mb-3">
+                                Laporan utama otomatis ditugaskan. Centang laporan lain jika ingin
+                                menggabungkannya dalam penugasan yang sama.
+                            </p>
+
+                            <div class="mb-3 p-2 rounded bg-light">
+                                <div class="fw-semibold">
+                                    Laporan #{{ $laporan->id }}
+                                    <span class="badge bg-success ms-1">Wajib ditugaskan</span>
+                                </div>
+                                <small class="text-muted">
+                                    Laporan utama pada TPS ini.
+                                </small>
+                            </div>
+
+                            @forelse($laporanTersediaUntukDigabung as $laporanTambahan)
+                                <label class="d-flex align-items-start gap-2 p-2 border rounded mb-2">
+                                    <input
+                                        type="checkbox"
+                                        name="laporan_ids[]"
+                                        value="{{ $laporanTambahan->id }}"
+                                        class="form-check-input mt-1"
+                                        @checked(in_array(
+                                            $laporanTambahan->id,
+                                            old('laporan_ids', [])
+                                        ))
+                                    >
+                                    <span>
+                                        <span class="fw-semibold">
+                                            Laporan #{{ $laporanTambahan->id }}
+                                        </span>
+                                        <br>
+                                        <small class="text-muted">
+                                            {{ $laporanTambahan->pengguna->name ?? 'Pengguna tidak diketahui' }}
+                                            · {{ $laporanTambahan->created_at?->format('d/m/Y H:i') }}
+                                        </small>
+                                        <br>
+                                        <small>
+                                            Urgensi:
+                                            {{ ucwords(str_replace('_', ' ', $laporanTambahan->tingkat_urgensi)) }}
+                                        </small>
+                                    </span>
+                                </label>
+                            @empty
+                                <div class="text-muted small">
+                                    Tidak ada laporan lain yang memenuhi syarat.
+                                    Anda tetap dapat menugaskan laporan ini saja.
+                                </div>
+                            @endforelse
+
+                            @error('laporan_ids')
+                                <div class="text-danger small mt-2">{{ $message }}</div>
+                            @enderror
+                            @error('laporan_ids.*')
+                                <div class="text-danger small mt-2">{{ $message }}</div>
+                            @enderror
+                        </div>
+
                         {{-- Supir --}}
                         <div class="mb-3">
                             <label class="form-label">Supir <span class="text-danger">*</span></label>
@@ -763,50 +826,7 @@
                                 @endforeach
                             </select>
 
-                            <div class="mt-3">
-                                @forelse($supirList as $supir)
-                                    <div class="border rounded p-3 mb-2">
-                                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-                                            <strong>{{ $supir->name }}</strong>
-                                            @if($supir->boleh_ditugaskan)
-                                                <span class="badge bg-success">Tersedia</span>
-                                            @elseif($supir->status_penugasan === 'Sedang bertugas')
-                                                <span class="badge bg-info text-dark">Sedang bertugas</span>
-                                            @else
-                                                <span class="badge bg-warning text-dark">
-                                                    {{ $supir->status_penugasan }}
-                                                </span>
-                                            @endif
-                                        </div>
-
-                                        @if($supir->keterangan_kehadiran)
-                                            <div class="small text-muted mt-2">
-                                                Keterangan: {{ $supir->keterangan_kehadiran }}
-                                            </div>
-                                        @endif
-
-                                        @if(!$supir->boleh_ditugaskan)
-                                            <div class="small text-danger mt-1">
-                                                {{ $supir->alasan_tidak_tersedia }}
-                                            </div>
-                                        @else
-                                            <div class="small text-success mt-1">
-                                                Siap menerima penugasan.
-                                            </div>
-                                        @endif
-
-                                        @if($supir->tpsTugas->first()?->pivot?->rute)
-                                            <div class="small text-muted mt-1">
-                                                Rute: {{ $supir->tpsTugas->first()->pivot->rute }}
-                                            </div>
-                                        @endif
-                                    </div>
-                                @empty
-                                    <div class="form-text text-warning">
-                                        Belum ada akun supir pada wilayah ini.
-                                    </div>
-                                @endforelse
-                            </div>                            @error('id_supir')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            @error('id_supir')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             @if($supirList->isEmpty())
                                 <div class="form-text text-warning">Belum ada supir aktif yang ditugaskan pada TPS ini.</div>
                             @endif
