@@ -80,7 +80,7 @@ class LaporanController extends Controller
         $lat = round((float) $validated['lat'], 5);
         $lon = round((float) $validated['lon'], 5);
 
-        $cacheKey = 'reverse_geocode_' . md5($lat . ',' . $lon);
+        $cacheKey = 'reverse_geocode_'.md5($lat.','.$lon);
 
         try {
             $hasil = Cache::remember($cacheKey, now()->addDays(7), function () use ($lat, $lon) {
@@ -151,7 +151,7 @@ class LaporanController extends Controller
                 'kecamatan' => $kecamatan,
             ]);
         } catch (\Throwable $e) {
-            Log::warning('Reverse geocoding gagal: ' . $e->getMessage());
+            Log::warning('Reverse geocoding gagal: '.$e->getMessage());
 
             return response()->json([
                 'success' => false,
@@ -211,253 +211,255 @@ class LaporanController extends Controller
             ],
             'akurasi_gps' => ['nullable', 'numeric'],
             'keterangan' => ['required', 'string', 'max:2000'],
-'foto' => ['required', 'array', 'min:1', 'max:5'],
-'foto.*' => [
-'required',
-'image',
-'mimes:jpg,jpeg,png,webp',
-'max:2048',
-],
-'kepenuhan_tps' => ['required', 'integer', 'between:1,4'],
-'sampah_meluber' => ['required', 'integer', 'between:1,4'],
-'dampak_lingkungan' => ['required', 'integer', 'between:1,4'],
-'bau_hama' => ['required', 'integer', 'between:1,4'],
-'gangguan_masyarakat' => ['required', 'integer', 'between:1,4'],
-], [
-'latitude.required_if' => 'Titik koordinat GPS pada peta wajib ditentukan agar petugas armada dapat menemukan lokasi dengan akurat.',
-'longitude.required_if' => 'Titik koordinat GPS pada peta wajib ditentukan agar petugas armada dapat menemukan lokasi dengan akurat.',
-]);
-$nilai = [
-'kepenuhan_tps' => $validated['kepenuhan_tps'],
-'sampah_meluber' => $validated['sampah_meluber'],
-'dampak_lingkungan' => $validated['dampak_lingkungan'],
-'bau_hama' => $validated['bau_hama'],
-'gangguan_masyarakat' => $validated['gangguan_masyarakat'],
-];
-$hasilUrgensi = app(\App\Services\UrgensiCalculator::class)->hitung($nilai);
-$jenisLaporan = $validated['jenis_laporan'] ?? 'tps';
-$isLuarTps = $jenisLaporan === 'luar_tps';
-$tps = $isLuarTps ? null : Tps::findOrFail($validated['id_tps']);
-if (!$isLuarTps) {
-if (filled($tps->alamat)) {
-$validated['lokasi'] = $tps->alamat;
-}
-if (is_numeric($tps->latitude) && is_numeric($tps->longitude)) {
-$validated['latitude'] = (float) $tps->latitude;
-$validated['longitude'] = (float) $tps->longitude;
-}
-}
-// 2. Validasi Anti-Fake GPS (Geofencing Indramayu + Impossible Travel)
-$isTerindikasiPalsu = false;
-if (filled($validated['latitude'] ?? null) && filled($validated['longitude'] ?? null)) {
-$cekGps = $validasiService->validasiKeaslianGps(
-$user,
-(float) $validated['latitude'],
-(float) $validated['longitude'],
-isset($validated['akurasi_gps']) ? (float) $validated['akurasi_gps'] : null
-);
-if (!$cekGps['valid']) {
-return back()->withInput()->withErrors(['latitude' => $cekGps['pesan']]);
-}
-$isTerindikasiPalsu = $cekGps['mencurigakan'];
-}
-$pemetaanKecamatan = config('uptd.kecamatan', []);
-$kecamatan = $isLuarTps ? $validated['kecamatan'] : null;
-$idWilayah = $isLuarTps ? ($pemetaanKecamatan[$kecamatan] ?? null) : $tps->id_wilayah;
-if (!$idWilayah) {
-abort(422, 'Wilayah laporan tidak dapat ditentukan.');
-}
-$fotoTersimpan = [];
-$adaFotoBerulang = false;
-$modeSimpan = 'baru';
-$laporanTujuanId = null;
-try {
-DB::transaction(function () use (
-$validated,
-$request,
-$nilai,
-$hasilUrgensi,
-$jenisLaporan,
-$isLuarTps,
-$tps,
-$idWilayah,
-$kecamatan,
-$validasiService,
-$isTerindikasiPalsu,
-&$fotoTersimpan,
-&$adaFotoBerulang,
-&$modeSimpan,
-&$laporanTujuanId
-) {
-$waktuLaporan = now();
-$bobotPrioritas = $validasiService->hitungBobotKategori($validated['kategori_kondisi']) + ($hasilUrgensi['skor_urgensi'] ?? 0);
-// 3. Cek duplikasi / laporan aktif di radius 30 meter
-$laporanTerdekat = null;
-if (filled($validated['latitude'] ?? null) && filled($validated['longitude'] ?? null)) {
-$laporanTerdekat = $validasiService->cariLaporanTerdekat(
-(float) $validated['latitude'],
-(float) $validated['longitude']
-);
-}
-$fotoPertamaPath = null;
-if ($laporanTerdekat) {
-// GABUNGKAN ke tiket laporan eksisting (misal beda sisi jalan kiri/kanan di titik sama)
-$modeSimpan = 'digabung';
-$laporan = $laporanTerdekat;
-$laporanTujuanId = $laporan->id;
-$laporan->increment('jumlah_keluhan');
-$laporan->increment('skor_prioritas', $bobotPrioritas);
-$laporan->riwayatStatuses()->create([
-'id_pengguna' => Auth::id(),
-'status_sebelumnya' => $laporan->status_laporan,
-'status_baru' => $laporan->status_laporan,
-'catatan' => 'Keluhan tambahan digabungkan dalam radius 30m (' . ($validated['sisi_jalan'] ?? 'lokasi sekitar') . '): ' . $validated['kategori_kondisi'],
-'waktu_perubahan' => $waktuLaporan,
-]);
-} else {
-// BUAT tiket laporan baru
-$laporan = Laporan::create([
-'id_pengguna' => Auth::id(),
-'jenis_laporan' => $jenisLaporan,
-'id_tps' => $isLuarTps ? null : $tps->id,
-'id_wilayah' => $idWilayah,
-'kecamatan' => $kecamatan,
-'id_supir' => null,
-'id_armada' => null,
-'tingkat_urgensi' => null,
-'target_waktu' => null,
-'instruksi_penanganan' => null,
-'waktu_mulai' => null,
-'kategori_kondisi' => $validated['kategori_kondisi'],
-'lokasi' => $validated['lokasi'] ?? null,
-'sisi_jalan' => $isLuarTps ? ($validated['sisi_jalan'] ?? null) : null,
-'patokan_lokasi' => $isLuarTps ? ($validated['patokan_lokasi'] ?? null) : null,
-'latitude' => $validated['latitude'] ?? null,
-'longitude' => $validated['longitude'] ?? null,
-'keterangan' => $validated['keterangan'],
-'waktu_pelaporan' => $waktuLaporan,
-'status_laporan' => 'menunggu',
-'jumlah_keluhan' => 1,
-'skor_prioritas' => $bobotPrioritas,
-'is_terindikasi_palsu' => $isTerindikasiPalsu,
-]);
-$laporanTujuanId = $laporan->id;
-$laporan->penilaianUrgensis()->create([
-'jenis_penilaian' => 'masyarakat',
-'id_penilai' => Auth::id(),
-...$nilai,
-'skor_urgensi' => $hasilUrgensi['skor_urgensi'],
-'rekomendasi_urgensi' => $hasilUrgensi['rekomendasi_urgensi'],
-'catatan' => null,
-]);
-$laporan->riwayatStatuses()->create([
-'id_pengguna' => Auth::id(),
-'status_sebelumnya' => null,
-'status_baru' => 'menunggu',
-'catatan' => 'Laporan baru dibuat oleh masyarakat dengan koordinat GPS dan menunggu pemeriksaan UPTD.',
-'waktu_perubahan' => $waktuLaporan,
-]);
-}
-// Simpan foto & cek hash SHA-256
-$laporanIdsFotoBerulang = [];
-$penggunaIdsFotoBerulang = [];
-foreach ($request->file('foto', []) as $index => $foto) {
-$hashFoto = hash_file('sha256', $foto->getRealPath());
-if (!$isLuarTps) {
-$fotoSebelumnya = FotoLaporan::where('hash_sha256', $hashFoto)
-->whereHas('laporan', function ($query) use ($tps, $laporan) {
-$query->where('id_tps', $tps->id)
-->where('id', '!=', $laporan->id);
-})
-->with('laporan:id,id_pengguna')
-->get();
-foreach ($fotoSebelumnya as $fotoLama) {
-if ($fotoLama->laporan) {
-$laporanIdsFotoBerulang[$fotoLama->laporan->id] = true;
-$penggunaIdsFotoBerulang[$fotoLama->laporan->id_pengguna] = true;
-}
-}
-}
-$path = $foto->store('foto-laporan', 'public');
-$fotoTersimpan[] = $path;
-if ($index === 0) {
-$fotoPertamaPath = $path;
-}
-$laporan->fotoLaporans()->create([
-'nama_file' => $foto->getClientOriginalName(),
-'path_foto' => $path,
-'hash_sha256' => $hashFoto,
-]);
-}
-// Catat rincian keluhan ke tabel laporan_keluhans (mendukung multi-keluhan di 1 titik)
-LaporanKeluhan::create([
-'id_laporan' => $laporan->id,
-'id_pengguna' => Auth::id(),
-'kategori_kondisi' => $validated['kategori_kondisi'],
-'sisi_jalan' => $isLuarTps ? ($validated['sisi_jalan'] ?? null) : null,
-'patokan_lokasi' => $isLuarTps ? ($validated['patokan_lokasi'] ?? null) : null,
-'keterangan' => $validated['keterangan'],
-'foto_bukti' => $fotoPertamaPath,
-'latitude' => $validated['latitude'] ?? null,
-'longitude' => $validated['longitude'] ?? null,
-'akurasi_gps' => $validated['akurasi_gps'] ?? null,
-]);
-if (!$isLuarTps && count($laporanIdsFotoBerulang) > 0) {
-$idPenggunaTerkait = array_keys($penggunaIdsFotoBerulang);
-$idPenggunaTerkait[] = (int) Auth::id();
-$periodeMulaiFoto = Laporan::whereIn('id', array_keys($laporanIdsFotoBerulang))->min('waktu_pelaporan');
-DeteksiSpam::create([
-'id_laporan' => $laporan->id,
-'id_tps' => $tps->id,
-'id_pengguna' => Auth::id(),
-'jenis_deteksi' => 'foto_berulang',
-'jumlah_laporan' => count($laporanIdsFotoBerulang) + 1,
-'jumlah_pengguna' => count(array_unique($idPenggunaTerkait)),
-'periode_mulai' => $periodeMulaiFoto ?? $waktuLaporan,
-'periode_selesai' => $waktuLaporan,
-'status_peninjauan' => 'perlu_ditinjau',
-]);
-$adaFotoBerulang = true;
-}
-if (!$isLuarTps) {
-$tps->last_reported_at = $waktuLaporan;
-if ($tps->status === 'bersih' && strtolower($validated['kategori_kondisi']) !== 'bersih') {
-$tps->status = 'terlapor';
-}
-$tps->save();
-}
-});
-} catch (\Throwable $e) {
-foreach ($fotoTersimpan as $path) {
-Storage::disk('public')->delete($path);
-}
-throw $e;
-}
-$pesanSukses = $modeSimpan === 'digabung'
-? 'Sudah ada laporan aktif di radius 30 meter dari titik ini. Keluhan Anda berhasil disatukan ke laporan #' . $laporanTujuanId . ' agar ditangani sekaligus.'
-: ($adaFotoBerulang
-? 'Laporan berhasil dikirim dan memerlukan pemeriksaan tambahan karena ditemukan foto identik.'
-: 'Laporan berhasil dikirim dengan koordinat GPS.');
-return redirect()
-->route('masyarakat.laporan.show', $laporanTujuanId)
-->with('success', $pesanSukses);
-}
-public function show(Laporan $laporan)
-{
-// Izinkan pelapor utama ATAU pelapor yang keluhannya tergabung dalam radius 30m
-$tergabung = $laporan->keluhans()->where('id_pengguna', auth()->id())->exists();
-abort_unless(
-(int) $laporan->id_pengguna === (int) auth()->id() || $tergabung,
-403
-);
-$laporan->load([
-'tps',
-'fotoLaporans',
-'riwayatStatuses',
-'buktiPenanganans.supir',
-'keluhans.pengguna',
-'bandings',
-]);
-return view('masyarakat.laporan.show', compact('laporan'));
-}
+            'foto' => ['required', 'array', 'min:1', 'max:5'],
+            'foto.*' => [
+                'required',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+            ],
+            'kepenuhan_tps' => ['required', 'integer', 'between:1,4'],
+            'sampah_meluber' => ['required', 'integer', 'between:1,4'],
+            'dampak_lingkungan' => ['required', 'integer', 'between:1,4'],
+            'bau_hama' => ['required', 'integer', 'between:1,4'],
+            'gangguan_masyarakat' => ['required', 'integer', 'between:1,4'],
+        ], [
+            'latitude.required_if' => 'Titik koordinat GPS pada peta wajib ditentukan agar petugas armada dapat menemukan lokasi dengan akurat.',
+            'longitude.required_if' => 'Titik koordinat GPS pada peta wajib ditentukan agar petugas armada dapat menemukan lokasi dengan akurat.',
+        ]);
+        $nilai = [
+            'kepenuhan_tps' => $validated['kepenuhan_tps'],
+            'sampah_meluber' => $validated['sampah_meluber'],
+            'dampak_lingkungan' => $validated['dampak_lingkungan'],
+            'bau_hama' => $validated['bau_hama'],
+            'gangguan_masyarakat' => $validated['gangguan_masyarakat'],
+        ];
+        $hasilUrgensi = app(\App\Services\UrgensiCalculator::class)->hitung($nilai);
+        $jenisLaporan = $validated['jenis_laporan'] ?? 'tps';
+        $isLuarTps = $jenisLaporan === 'luar_tps';
+        $tps = $isLuarTps ? null : Tps::findOrFail($validated['id_tps']);
+        if (!$isLuarTps) {
+            if (filled($tps->alamat)) {
+                $validated['lokasi'] = $tps->alamat;
+            }
+            if (is_numeric($tps->latitude) && is_numeric($tps->longitude)) {
+                $validated['latitude'] = (float) $tps->latitude;
+                $validated['longitude'] = (float) $tps->longitude;
+            }
+        }
+        // 2. Validasi Anti-Fake GPS (Geofencing Indramayu + Impossible Travel)
+        $isTerindikasiPalsu = false;
+        if (filled($validated['latitude'] ?? null) && filled($validated['longitude'] ?? null)) {
+            $cekGps = $validasiService->validasiKeaslianGps(
+                $user,
+                (float) $validated['latitude'],
+                (float) $validated['longitude'],
+                isset($validated['akurasi_gps']) ? (float) $validated['akurasi_gps'] : null
+            );
+            if (!$cekGps['valid']) {
+                return back()->withInput()->withErrors(['latitude' => $cekGps['pesan']]);
+            }
+            $isTerindikasiPalsu = $cekGps['mencurigakan'];
+        }
+        $pemetaanKecamatan = config('uptd.kecamatan', []);
+        $kecamatan = $isLuarTps ? $validated['kecamatan'] : null;
+        $idWilayah = $isLuarTps ? ($pemetaanKecamatan[$kecamatan] ?? null) : $tps->id_wilayah;
+        if (!$idWilayah) {
+            abort(422, 'Wilayah laporan tidak dapat ditentukan.');
+        }
+        $fotoTersimpan = [];
+        $adaFotoBerulang = false;
+        $modeSimpan = 'baru';
+        $laporanTujuanId = null;
+        try {
+            DB::transaction(function () use (
+                $validated,
+                $request,
+                $nilai,
+                $hasilUrgensi,
+                $jenisLaporan,
+                $isLuarTps,
+                $tps,
+                $idWilayah,
+                $kecamatan,
+                $validasiService,
+                $isTerindikasiPalsu,
+                &$fotoTersimpan,
+                &$adaFotoBerulang,
+                &$modeSimpan,
+                &$laporanTujuanId
+            ) {
+                $waktuLaporan = now();
+                $bobotPrioritas = $validasiService->hitungBobotKategori($validated['kategori_kondisi']) + ($hasilUrgensi['skor_urgensi'] ?? 0);
+                // 3. Cek duplikasi / laporan aktif di radius 30 meter
+                $laporanTerdekat = null;
+                if (filled($validated['latitude'] ?? null) && filled($validated['longitude'] ?? null)) {
+                    $laporanTerdekat = $validasiService->cariLaporanTerdekat(
+                        (float) $validated['latitude'],
+                        (float) $validated['longitude']
+                    );
+                }
+                $fotoPertamaPath = null;
+                if ($laporanTerdekat) {
+                    // GABUNGKAN ke tiket laporan eksisting (misal beda sisi jalan kiri/kanan di titik sama)
+                    $modeSimpan = 'digabung';
+                    $laporan = $laporanTerdekat;
+                    $laporanTujuanId = $laporan->id;
+                    $laporan->increment('jumlah_keluhan');
+                    $laporan->increment('skor_prioritas', $bobotPrioritas);
+                    $laporan->riwayatStatuses()->create([
+                        'id_pengguna' => Auth::id(),
+                        'status_sebelumnya' => $laporan->status_laporan,
+                        'status_baru' => $laporan->status_laporan,
+                        'catatan' => 'Keluhan tambahan digabungkan dalam radius 30m ('.($validated['sisi_jalan'] ?? 'lokasi sekitar').'): '.$validated['kategori_kondisi'],
+                        'waktu_perubahan' => $waktuLaporan,
+                    ]);
+                } else {
+                    // BUAT tiket laporan baru
+                    $laporan = Laporan::create([
+                        'id_pengguna' => Auth::id(),
+                        'jenis_laporan' => $jenisLaporan,
+                        'id_tps' => $isLuarTps ? null : $tps->id,
+                        'id_wilayah' => $idWilayah,
+                        'kecamatan' => $kecamatan,
+                        'id_supir' => null,
+                        'id_armada' => null,
+                        'tingkat_urgensi' => null,
+                        'target_waktu' => null,
+                        'instruksi_penanganan' => null,
+                        'waktu_mulai' => null,
+                        'kategori_kondisi' => $validated['kategori_kondisi'],
+                        'lokasi' => $validated['lokasi'] ?? null,
+                        'sisi_jalan' => $isLuarTps ? ($validated['sisi_jalan'] ?? null) : null,
+                        'patokan_lokasi' => $isLuarTps ? ($validated['patokan_lokasi'] ?? null) : null,
+                        'latitude' => $validated['latitude'] ?? null,
+                        'longitude' => $validated['longitude'] ?? null,
+                        'keterangan' => $validated['keterangan'],
+                        'waktu_pelaporan' => $waktuLaporan,
+                        'status_laporan' => 'menunggu',
+                        'jumlah_keluhan' => 1,
+                        'skor_prioritas' => $bobotPrioritas,
+                        'is_terindikasi_palsu' => $isTerindikasiPalsu,
+                    ]);
+                    $laporanTujuanId = $laporan->id;
+                    $laporan->penilaianUrgensis()->create([
+                        'jenis_penilaian' => 'masyarakat',
+                        'id_penilai' => Auth::id(),
+                        ...$nilai,
+                        'skor_urgensi' => $hasilUrgensi['skor_urgensi'],
+                        'rekomendasi_urgensi' => $hasilUrgensi['rekomendasi_urgensi'],
+                        'catatan' => null,
+                    ]);
+                    $laporan->riwayatStatuses()->create([
+                        'id_pengguna' => Auth::id(),
+                        'status_sebelumnya' => null,
+                        'status_baru' => 'menunggu',
+                        'catatan' => 'Laporan baru dibuat oleh masyarakat dengan koordinat GPS dan menunggu pemeriksaan UPTD.',
+                        'waktu_perubahan' => $waktuLaporan,
+                    ]);
+                }
+                // Simpan foto & cek hash SHA-256
+                $laporanIdsFotoBerulang = [];
+                $penggunaIdsFotoBerulang = [];
+                foreach ($request->file('foto', []) as $index => $foto) {
+                    $hashFoto = hash_file('sha256', $foto->getRealPath());
+                    if (!$isLuarTps) {
+                        $fotoSebelumnya = FotoLaporan::where('hash_sha256', $hashFoto)
+                        ->whereHas('laporan', function ($query) use ($tps, $laporan) {
+                            $query->where('id_tps', $tps->id)
+                            ->where('id', '!=', $laporan->id);
+                        })
+                        ->with('laporan:id,id_pengguna')
+                        ->get();
+                        foreach ($fotoSebelumnya as $fotoLama) {
+                            if ($fotoLama->laporan) {
+                                $laporanIdsFotoBerulang[$fotoLama->laporan->id] = true;
+                                $penggunaIdsFotoBerulang[$fotoLama->laporan->id_pengguna] = true;
+                            }
+                        }
+                    }
+                    $path = $foto->store('foto-laporan', 'public');
+                    $fotoTersimpan[] = $path;
+                    if ($index === 0) {
+                        $fotoPertamaPath = $path;
+                    }
+                    $laporan->fotoLaporans()->create([
+                        'nama_file' => $foto->getClientOriginalName(),
+                        'path_foto' => $path,
+                        'hash_sha256' => $hashFoto,
+                    ]);
+                }
+
+                LaporanKeluhan::create([
+                    'id_laporan' => $laporan->id,
+                    'id_pengguna' => Auth::id(),
+                    'kategori_kondisi' => $validated['kategori_kondisi'],
+                    'sisi_jalan' => $isLuarTps ? ($validated['sisi_jalan'] ?? null) : null,
+                    'patokan_lokasi' => $isLuarTps ? ($validated['patokan_lokasi'] ?? null) : null,
+                    'keterangan' => $validated['keterangan'],
+                    'foto_bukti' => $fotoPertamaPath,
+                    'latitude' => $validated['latitude'] ?? null,
+                    'longitude' => $validated['longitude'] ?? null,
+                    'akurasi_gps' => $validated['akurasi_gps'] ?? null,
+                ]);
+                if (!$isLuarTps && count($laporanIdsFotoBerulang) > 0) {
+                    $idPenggunaTerkait = array_keys($penggunaIdsFotoBerulang);
+                    $idPenggunaTerkait[] = (int) Auth::id();
+                    $periodeMulaiFoto = Laporan::whereIn('id', array_keys($laporanIdsFotoBerulang))->min('waktu_pelaporan');
+                    DeteksiSpam::create([
+                        'id_laporan' => $laporan->id,
+                        'id_tps' => $tps->id,
+                        'id_pengguna' => Auth::id(),
+                        'jenis_deteksi' => 'foto_berulang',
+                        'jumlah_laporan' => count($laporanIdsFotoBerulang) + 1,
+                        'jumlah_pengguna' => count(array_unique($idPenggunaTerkait)),
+                        'periode_mulai' => $periodeMulaiFoto ?? $waktuLaporan,
+                        'periode_selesai' => $waktuLaporan,
+                        'status_peninjauan' => 'perlu_ditinjau',
+                    ]);
+                    $adaFotoBerulang = true;
+                }
+                if (!$isLuarTps) {
+                    $tps->last_reported_at = $waktuLaporan;
+                    if ($tps->status === 'bersih' && strtolower($validated['kategori_kondisi']) !== 'bersih') {
+                        $tps->status = 'terlapor';
+                    }
+                    $tps->save();
+                }
+            });
+        } catch (\Throwable $e) {
+            foreach ($fotoTersimpan as $path) {
+                Storage::disk('public')->delete($path);
+            }
+            throw $e;
+        }
+        $pesanSukses = $modeSimpan === 'digabung'
+        ? 'Sudah ada laporan aktif di radius 30 meter dari titik ini. Keluhan Anda berhasil disatukan ke laporan #'.$laporanTujuanId.' agar ditangani sekaligus.'
+        : ($adaFotoBerulang
+        ? 'Laporan berhasil dikirim dan memerlukan pemeriksaan tambahan karena ditemukan foto identik.'
+        : 'Laporan berhasil dikirim dengan koordinat GPS.');
+
+        return redirect()
+        ->route('masyarakat.laporan.show', $laporanTujuanId)
+        ->with('success', $pesanSukses);
+    }
+
+    public function show(Laporan $laporan)
+    {
+        $tergabung = $laporan->keluhans()->where('id_pengguna', auth()->id())->exists();
+        abort_unless(
+            (int) $laporan->id_pengguna === (int) auth()->id() || $tergabung,
+            403
+        );
+        $laporan->load([
+            'tps',
+            'fotoLaporans',
+            'riwayatStatuses',
+            'buktiPenanganans.supir',
+            'keluhans.pengguna',
+            'bandings',
+        ]);
+
+        return view('masyarakat.laporan.show', compact('laporan'));
+    }
 }
