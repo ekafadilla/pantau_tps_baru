@@ -1030,4 +1030,76 @@ a:hover { color: var(--warna-utama-gelap); }
 }
 
 
+/* FIX HEADER MASYARAKAT MOBILE */
+@media (max-width: 600px) {
+    .app-header {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 6px !important;
+        padding: 10px 12px !important;
+        min-width: 0;
+    }
+
+    .app-header > div:first-child {
+        display: flex !important;
+        align-items: center !important;
+        flex: 1 1 auto !important;
+        min-width: 0;
+        gap: 8px !important;
+    }
+
+    .app-header-title {
+        font-size: 14px !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .app-header .theme-toggle {
+        flex: 0 0 36px !important;
+        width: 36px !important;
+        height: 36px !important;
+        padding: 0 !important;
+        justify-content: center;
+    }
+
+    .app-header .theme-label {
+        display: none !important;
+    }
+
+    .app-header #enable-push {
+        flex: 0 0 36px !important;
+        width: 36px !important;
+        height: 36px !important;
+        padding: 0 !important;
+        font-size: 0 !important;
+    }
+
+    .app-header #enable-push i {
+        font-size: 16px !important;
+    }
+
+    .app-header .app-user {
+        display: flex !important;
+        align-items: center !important;
+        flex: 0 0 38px !important;
+        width: 38px;
+        min-width: 38px !important;
+        gap: 0 !important;
+    }
+
+    .app-header .app-user > div:not(.app-avatar) {
+        display: none !important;
+    }
+
+    .app-header .app-avatar {
+        width: 36px !important;
+        height: 36px !important;
+        flex: 0 0 36px !important;
+    }
+}
+
+
 

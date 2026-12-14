@@ -630,6 +630,7 @@
         margin-left: 0 !important;
     }
 }
+
     </style>
     <link rel="stylesheet" href="{{ asset('css/ui-konsisten.css') }}">
     <link rel="stylesheet" href="{{ asset('css/tema-global.css') }}?v=3">
