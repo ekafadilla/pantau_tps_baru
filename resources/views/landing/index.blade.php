@@ -3224,11 +3224,25 @@ body footer.landing-footer .footer-bottom {
         
         <!-- Kolom 1: Profil & Deskripsi  -->
         <div class="footer-col brand-col">
-            <div class="footer-brand">
-                <i class="bi bi-recycle"></i>
-                <span>SI PANTAU TPS</span>
+            
+        <div class="footer-brand">
+            <img
+                src="{{ asset('images/logo-sipantau-tps.png') }}"
+                alt="Logo SI Pantau TPS"
+                style="width: 52px; height: 52px; object-fit: contain;"
+            >
+
+            <div style="display: flex; flex-direction: column; line-height: 1.3;">
+                <span style="font-weight: 800; font-size: 18px;">
+                    SI PANTAU TPS
+                </span>
+                <small style="font-size: 12px; color: #b9d1c4; font-weight: 600;">
+                    DLH Kabupaten Indramayu
+                </small>
             </div>
-            <p>{{ $pengaturanLanding['teks_footer'] }}</p>
+        </div>
+
+        <p>{{ $pengaturanLanding['teks_footer'] }}</p>
         </div>
 
         <!-- Kolom 2: Menu Navigasi -->
