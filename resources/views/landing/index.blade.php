@@ -2881,6 +2881,39 @@ body footer.landing-footer .footer-bottom {
         display: contents !important;
     }
 }
+
+@media (max-width: 650px) {
+    html[data-theme="dark"] .mobile-menu {
+        background: #173b2c !important;
+        border: 1px solid #37664d !important;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, .3);
+    }
+
+    html[data-theme="dark"] .mobile-menu .nav-links a {
+        color: #e5f1e8 !important;
+    }
+
+    html[data-theme="dark"] .mobile-menu .nav-links a:hover {
+        color: #c7ef65 !important;
+        background: rgba(199, 239, 101, .12) !important;
+    }
+
+    html[data-theme="dark"] .mobile-menu .nav-actions {
+        border-top-color: #37664d !important;
+    }
+
+    html[data-theme="dark"] .mobile-menu .btn-outline {
+        color: #e5f1e8 !important;
+        background: #234c38 !important;
+        border-color: #659477 !important;
+    }
+
+    html[data-theme="dark"] .mobile-menu .theme-toggle {
+        color: #e5f1e8 !important;
+        background: #234c38 !important;
+        border-color: #659477 !important;
+    }
+}
 </style>
 </head>
 
