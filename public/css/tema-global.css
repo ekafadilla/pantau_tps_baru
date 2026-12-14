@@ -3229,5 +3229,18 @@ html[data-theme="dark"] .form-text {
     color: #a7bcad;
 }
 
-/* AKHIR DROPDOWN SUPIR UPTD */
+/* Samakan warna tombol notifikasi dengan tombol tema */
+#enable-push {
+    color: inherit !important;
+    background: transparent !important;
+    border: 1px solid currentColor !important;
+}
+
+#enable-push i {
+    color: inherit !important;
+}
+
+#enable-push:hover {
+    background: rgba(128, 128, 128, 0.12) !important;
+}
 

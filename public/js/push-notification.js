@@ -5,7 +5,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
         if (button) {
             button.disabled = true;
-            button.textContent = 'Browser tidak mendukung notifikasi';
+            button.innerHTML = '<i class="bi bi-bell"></i>';
+            button.title = 'Browser tidak mendukung notifikasi';
         }
         return;
     }
@@ -18,11 +19,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         button.disabled = false;
 
         if (active) {
-            button.textContent = 'Nonaktifkan Notifikasi';
+            button.innerHTML = '<i class="bi bi-bell-fill"></i>';
+            button.title = 'Nonaktifkan Notifikasi';
+
             button.classList.remove('btn-outline-success');
             button.classList.add('btn-success');
         } else {
-            button.textContent = 'Aktifkan Notifikasi';
+            button.innerHTML = '<i class="bi bi-bell"></i>';
+            button.title = 'Aktifkan Notifikasi';
+
             button.classList.remove('btn-success');
             button.classList.add('btn-outline-success');
         }
