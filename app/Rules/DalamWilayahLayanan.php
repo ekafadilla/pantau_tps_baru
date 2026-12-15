@@ -2,33 +2,52 @@
 
 namespace App\Rules;
 
+use App\Services\WilayahIndramayuService;
 use Closure;
+use Illuminate\Contracts\Validation\DataAwareRule;
 use Illuminate\Contracts\Validation\ValidationRule;
 
-class DalamWilayahLayanan implements ValidationRule
+class DalamWilayahLayanan implements ValidationRule, DataAwareRule
 {
-    /**
-     * @param string $sumbu 'lat' atau 'lng'
-     */
+    private array $data = [];
+
     public function __construct(private string $sumbu)
     {
     }
 
+    public function setData(array $data)
+    {
+        $this->data = $data;
+
+        return $this;
+    }
+
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if ($value === null || $value === '') {
+        // Pemeriksaan koordinat cukup dilakukan satu kali.
+        if ($this->sumbu !== 'lat') {
             return;
         }
 
-        $batas = config('layanan.wilayah');
+        $lat = $this->data['latitude'] ?? null;
+        $lng = $this->data['longitude'] ?? null;
 
-        [$min, $max] = $this->sumbu === 'lat'
-            ? [$batas['lat_min'], $batas['lat_max']]
-            : [$batas['lng_min'], $batas['lng_max']];
+        if (
+            $lat === null || $lat === '' ||
+            $lng === null || $lng === '' ||
+            !is_numeric($lat) ||
+            !is_numeric($lng)
+        ) {
+            return;
+        }
 
-        if ((float) $value < $min || (float) $value > $max) {
-            $fail('Lokasi berada di luar wilayah layanan SI Pantau TPS ('
-                . config('layanan.nama') . ').');
+        $beradaDiWilayah = app(WilayahIndramayuService::class)
+            ->beradaDiIndramayu((float) $lat, (float) $lng);
+
+        if (!$beradaDiWilayah) {
+            $fail(
+                'Lokasi GPS berada di luar wilayah layanan Kabupaten Indramayu.'
+            );
         }
     }
 }

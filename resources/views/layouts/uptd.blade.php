@@ -429,8 +429,8 @@
             </a>
 
             {{-- PENUGASAN SUPIR --}}
-            <a href="{{ route('uptd.laporan.index', ['tab' => 'penugasan']) }}"
-               class="menu {{ request()->get('tab') === 'penugasan' ? 'active' : '' }}">
+            <a href="{{ route('uptd.penugasan.index') }}"
+               class="menu {{ request()->routeIs('uptd.penugasan.*') ? 'active' : '' }}">
                 <i class="bi bi-truck"></i>
                 <span>Penugasan Supir</span>
             </a>

@@ -61,8 +61,17 @@ class DashboardController extends Controller
                 'Akun UPTD belum memiliki wilayah kerja.'
             );
 
-            $query->whereHas('tps', function ($tps) use ($user) {
-                $tps->where('id_wilayah', $user->id_wilayah);
+            // UPTD dapat melihat laporan dari seluruh Kabupaten Indramayu.
+            $daftarWilayah = [1, 2, 3, 4, 5, 6, 7];
+
+            $query->where(function ($q) use ($daftarWilayah) {
+                $q->whereIn('id_wilayah', $daftarWilayah)
+                    ->orWhere(function ($legacy) use ($daftarWilayah) {
+                        $legacy->whereNull('id_wilayah')
+                            ->whereHas('tps', function ($tps) use ($daftarWilayah) {
+                                $tps->whereIn('id_wilayah', $daftarWilayah);
+                            });
+                    });
             });
         }
 

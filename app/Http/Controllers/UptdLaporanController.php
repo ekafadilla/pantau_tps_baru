@@ -13,6 +13,7 @@ use Illuminate\Support\Str;
 
 class UptdLaporanController extends Controller
 {
+    
     private function laporanWilayah()
     {
         $user = auth()->user();
@@ -23,19 +24,21 @@ class UptdLaporanController extends Controller
             'Akun UPTD belum memiliki wilayah.'
         );
 
-        $idWilayah = (int) $user->id_wilayah;
+        // UPTD dapat mengakses seluruh wilayah Kabupaten Indramayu.
+        $daftarWilayah = [1, 2, 3, 4, 5, 6, 7];
 
         return Laporan::query()
-            ->where(function ($query) use ($idWilayah) {
-                $query->where('id_wilayah', $idWilayah)
-                    ->orWhere(function ($legacy) use ($idWilayah) {
+            ->where(function ($query) use ($daftarWilayah) {
+                $query->whereIn('id_wilayah', $daftarWilayah)
+                    ->orWhere(function ($legacy) use ($daftarWilayah) {
                         $legacy->whereNull('id_wilayah')
-                            ->whereHas('tps', function ($tps) use ($idWilayah) {
-                                $tps->where('id_wilayah', $idWilayah);
+                            ->whereHas('tps', function ($tps) use ($daftarWilayah) {
+                                $tps->whereIn('id_wilayah', $daftarWilayah);
                             });
                     });
             });
     }
+
 
     private function pastikanDiWilayah(Laporan $laporan): void
     {
@@ -136,8 +139,13 @@ class UptdLaporanController extends Controller
             'bandings.pengguna',
         ]);
 
+        $daftarWilayah = [1, 2, 3, 4, 5, 6, 7];
+
         $supirList = User::where('role', 'supir')
-            ->where('id_wilayah', $user->id_wilayah)
+            ->where(function ($query) use ($daftarWilayah) {
+                $query->whereNull('id_wilayah')
+                    ->orWhereIn('id_wilayah', $daftarWilayah);
+            })
             ->withCount([
                 'tugasSupir as tugas_aktif_count' => function ($query) {
                     $query->whereIn('status_laporan', [
@@ -171,16 +179,15 @@ class UptdLaporanController extends Controller
                 }
             });
 
-        $armadaList = Armada::where('id_wilayah', $user->id_wilayah)
+        $armadaList = Armada::whereIn('id_wilayah', [1, 2, 3, 4, 5, 6, 7])
             ->where('status_armada', 'tersedia')
             ->orderBy('kode_armada')
             ->get();
-
-        $laporanTersediaUntukDigabung = Laporan::query()
+            
+        $laporanTersediaUntukDigabung = $this->laporanWilayah()
             ->with('pengguna')
             ->where('id_tps', $laporan->id_tps)
             ->whereNotNull('id_tps')
-            ->where('id_wilayah', $user->id_wilayah)
             ->where('status_laporan', 'diverifikasi')
             ->whereNull('id_supir')
             ->where('id', '!=', $laporan->id)
@@ -414,7 +421,10 @@ $supir = User::whereKey($validated['id_supir'])->lockForUpdate()->first();
 abort_unless(
 $supir
 && $supir->role === 'supir'
-&& (int) $supir->id_wilayah === (int) $user->id_wilayah
+&& (
+    is_null($supir->id_wilayah)
+    || in_array((int) $supir->id_wilayah, [1, 2, 3, 4, 5, 6, 7], true)
+)
 && $supir->status_kehadiran === 'tersedia'
 && !$supir->tugasSupir()
 ->whereIn('status_laporan', [
@@ -433,7 +443,7 @@ if (!empty($validated['id_armada'])) {
 $armada = Armada::whereKey($validated['id_armada'])->lockForUpdate()->first();
 abort_unless(
 $armada
-&& (int) $armada->id_wilayah === (int) $user->id_wilayah
+&& in_array((int) $armada->id_wilayah, [1, 2, 3, 4, 5, 6, 7], true)
 && $armada->status_armada === 'tersedia',
 422,
 'Armada tidak tersedia atau bukan dari wilayah Anda.'

@@ -296,7 +296,10 @@ class LaporanController extends Controller
                 if (filled($validated['latitude'] ?? null) && filled($validated['longitude'] ?? null)) {
                     $laporanTerdekat = $validasiService->cariLaporanTerdekat(
                         (float) $validated['latitude'],
-                        (float) $validated['longitude']
+                        (float) $validated['longitude'],
+                        \App\Services\LaporanValidasiService::RADIUS_DUPLIKASI_METER,
+                        $jenisLaporan,
+                        $isLuarTps ? null : $tps->id
                     );
                 }
                 $fotoPertamaPath = null;

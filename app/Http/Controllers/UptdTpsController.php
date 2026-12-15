@@ -11,10 +11,13 @@ class UptdTpsController extends Controller
     {
         $user = auth()->user();
 
-        abort_unless($user && $user->role === 'uptd', 403);
-        abort_if(!$user->id_wilayah, 403, 'Akun UPTD belum memiliki wilayah.');
+        abort_unless(
+            $user && $user->role === 'uptd' && $user->id_wilayah,
+            403,
+            'Akun UPTD belum memiliki wilayah.'
+        );
 
-        return Tps::where('id_wilayah', $user->id_wilayah);
+        return Tps::whereIn('id_wilayah', [1, 2, 3, 4, 5, 6, 7]);
     }
 
     public function index(Request $request)
@@ -50,11 +53,17 @@ class UptdTpsController extends Controller
             ->orderBy('nama_tps')
             ->get();
 
-        // Data laporan berkoordinat dari wilayah UPTD yang sama
-        $user = auth()->user();
-
-        $laporanPeta = \App\Models\Laporan::whereHas('tps', function ($query) use ($user) {
-                $query->where('id_wilayah', $user->id_wilayah);
+        // Data laporan berkoordinat dari seluruh Kabupaten Indramayu,
+        // termasuk laporan di luar TPS.
+        $laporanPeta = \App\Models\Laporan::query()
+            ->where(function ($query) {
+                $query->whereIn('id_wilayah', [1, 2, 3, 4, 5, 6, 7])
+                    ->orWhere(function ($legacy) {
+                        $legacy->whereNull('id_wilayah')
+                            ->whereHas('tps', function ($tps) {
+                                $tps->whereIn('id_wilayah', [1, 2, 3, 4, 5, 6, 7]);
+                            });
+                    });
             })
             ->whereNotNull('latitude')
             ->whereNotNull('longitude')

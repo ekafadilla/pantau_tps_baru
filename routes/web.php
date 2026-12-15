@@ -10,6 +10,7 @@ use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\LokasiSupirController;
 use App\Http\Controllers\SupirTugasController;
 use App\Http\Controllers\UptdLaporanController;
+use App\Http\Controllers\UptdPenugasanController;
 use App\Http\Controllers\UptdPengaturanController;
 use Illuminate\Support\Facades\Route;
 
@@ -66,6 +67,9 @@ Route::middleware('auth')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/uptd/laporan', [UptdLaporanController::class, 'index'])
         ->name('uptd.laporan.index');
+
+    Route::get('/uptd/penugasan', [UptdPenugasanController::class, 'index'])
+        ->name('uptd.penugasan.index');
     Route::get('/uptd/laporan/{laporan}', [UptdLaporanController::class, 'show'])
         ->whereNumber('laporan')
         ->name('uptd.laporan.show');

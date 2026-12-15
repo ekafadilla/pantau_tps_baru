@@ -56,8 +56,8 @@ class LaporanValidasiService
      */
     public function cekDalamWilayahIndramayu(float $lat, float $lng): bool
     {
-        return ($lat >= self::INDRAMAYU_MIN_LAT && $lat <= self::INDRAMAYU_MAX_LAT)
-            && ($lng >= self::INDRAMAYU_MIN_LNG && $lng <= self::INDRAMAYU_MAX_LNG);
+        return app(WilayahIndramayuService::class)
+            ->beradaDiIndramayu($lat, $lng);
     }
 
     /**
@@ -132,8 +132,15 @@ class LaporanValidasiService
     /**
      * 5. Cari laporan aktif terdekat dalam radius 30 meter
      */
-    public function cariLaporanTerdekat(float $lat, float $lng, int $radiusMeter = self::RADIUS_DUPLIKASI_METER): ?Laporan
-    {
+    
+    
+    public function cariLaporanTerdekat(
+        float $lat,
+        float $lng,
+        int $radiusMeter = self::RADIUS_DUPLIKASI_METER,
+        ?string $jenisLaporan = null,
+        ?int $idTps = null
+    ): ?Laporan {
         return Laporan::selectRaw("
                 *,
                 (6371000 * acos(
@@ -145,10 +152,18 @@ class LaporanValidasiService
             ->whereNotIn('status_laporan', ['selesai', 'ditolak'])
             ->whereNotNull('latitude')
             ->whereNotNull('longitude')
+            ->when($jenisLaporan !== null, function ($query) use ($jenisLaporan) {
+                $query->where('jenis_laporan', $jenisLaporan);
+            })
+            ->when($jenisLaporan === 'tps' && $idTps !== null, function ($query) use ($idTps) {
+                $query->where('id_tps', $idTps);
+            })
             ->having('jarak_meter', '<=', $radiusMeter)
             ->orderBy('jarak_meter', 'asc')
             ->first();
     }
+
+
 
     /**
      * 6. Hitung bobot skor prioritas berdasarkan kategori kondisi
