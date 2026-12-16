@@ -58,6 +58,21 @@
 
     </div>
 
+    <div class="d-flex gap-2 mb-3">
+    <a href="{{ route('admin.rekap.export.excel', request()->query()) }}"
+       class="btn btn-success">
+        <i class="bi bi-file-earmark-excel"></i>
+        Export Excel
+    </a>
+
+    <a href="{{ route('admin.rekap.export.pdf', request()->query()) }}"
+       target="_blank"
+       class="btn btn-danger">
+        <i class="bi bi-file-earmark-pdf"></i>
+        Export PDF
+    </a>
+</div>
+
     {{-- Filter --}}
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-body">
