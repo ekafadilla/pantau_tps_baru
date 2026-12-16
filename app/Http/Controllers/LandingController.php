@@ -64,6 +64,7 @@ class LandingController extends Controller
                 'id' => $tps->id,
                 'nama' => $tps->nama_tps,
                 'alamat' => $tps->alamat,
+                'kecamatan' => $tps->kecamatan,
                 'wilayah' => $tps->wilayah?->nama_wilayah,
                 'status' => $tps->status,
                 'latitude' => $tps->latitude,
@@ -99,9 +100,11 @@ class LandingController extends Controller
                     'lng' => (float) $tps['longitude'],
                     'title' => $tps['nama'],
                     'wilayah' => $tps['wilayah'],
+                    'kecamatan' => $tps['kecamatan'],
                     'status' => $tps['status'],
-                    'subtitle' => ($tps['alamat'] ?: 'Alamat belum tersedia')
-                        . ' | ' . ($tps['wilayah'] ?: 'Wilayah belum tersedia')
+                    'subtitle' => 'Kecamatan: ' . ($tps['kecamatan'] ?: '-')
+                        . ' | UPTD: ' . ($tps['wilayah'] ?: '-')
+                        . ' | Alamat: ' . ($tps['alamat'] ?: 'Belum tersedia')
                         . ' | Status: ' . $tps['status'],
                 ])
                 ->values(),

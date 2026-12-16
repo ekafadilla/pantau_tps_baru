@@ -17,12 +17,13 @@ class UptdTpsController extends Controller
             'Akun UPTD belum memiliki wilayah.'
         );
 
-        return Tps::whereIn('id_wilayah', [1, 2, 3, 4, 5, 6, 7]);
+        return Tps::where('id_wilayah', (int) $user->id_wilayah);
     }
 
     public function index(Request $request)
     {
         $query = $this->tpsWilayah();
+        $wilayahAktif = (int) auth()->user()->id_wilayah;
 
         if ($request->filled('cari')) {
             $cari = $request->cari;
@@ -48,6 +49,7 @@ class UptdTpsController extends Controller
 
         // Data seluruh TPS berkoordinat untuk peta
         $tpsPeta = $this->tpsWilayah()
+            ->with('wilayah:id,nama_wilayah')
             ->whereNotNull('latitude')
             ->whereNotNull('longitude')
             ->orderBy('nama_tps')
@@ -56,15 +58,7 @@ class UptdTpsController extends Controller
         // Data laporan berkoordinat dari seluruh Kabupaten Indramayu,
         // termasuk laporan di luar TPS.
         $laporanPeta = \App\Models\Laporan::query()
-            ->where(function ($query) {
-                $query->whereIn('id_wilayah', [1, 2, 3, 4, 5, 6, 7])
-                    ->orWhere(function ($legacy) {
-                        $legacy->whereNull('id_wilayah')
-                            ->whereHas('tps', function ($tps) {
-                                $tps->whereIn('id_wilayah', [1, 2, 3, 4, 5, 6, 7]);
-                            });
-                    });
-            })
+            ->where('id_wilayah', $wilayahAktif)
             ->whereNotNull('latitude')
             ->whereNotNull('longitude')
             ->with('tps:id,nama_tps')

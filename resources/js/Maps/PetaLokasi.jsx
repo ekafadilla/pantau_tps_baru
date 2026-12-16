@@ -382,6 +382,10 @@ export default function PetaLokasi({
 
             if (mode !== 'picker' || !geocode || !reverseGeocodeUrl) return;
 
+            // Alamat TPS terdaftar harus tetap memakai data TPS.
+            const jenisLaporanAktif = document.getElementById('jenis_laporan')?.value;
+            if (jenisLaporanAktif === 'tps') return;
+
             const requestId = ++geocodeRef.current;
             setStatus('Sedang mendeteksi alamat dan kecamatan...');
 
@@ -404,7 +408,7 @@ export default function PetaLokasi({
                     const inKecamatan = document.getElementById(kecamatanInput);
 
                     if (data.alamat && inLokasi) {
-                        inLokasi.value = data.alamat;
+                        inLokasi.value = String(data.alamat).slice(0, 255);
                     }
 
                     if (!response.ok || !data.success || !data.kecamatan) {

@@ -1,4 +1,4 @@
-@extends('layouts.masyarakat')
+﻿@extends('layouts.masyarakat')
 
 @section('header', 'Buat Laporan')
 
@@ -116,7 +116,7 @@
                             <option
                                 value="{{ $item->id_tps ?? $item->id }}"
                                 data-kecamatan="{{ $item->kecamatan }}"
-                                data-alamat="{{ $item->alamat }}"
+                                data-alamat="{{ filled($item->alamat) ? $item->alamat : $item->lokasi }}"
                                 data-latitude="{{ $item->latitude }}"
                                 data-longitude="{{ $item->longitude }}"
                                 @selected(old('id_tps') == ($item->id_tps ?? $item->id))
@@ -131,41 +131,6 @@
                     @enderror
                 </div>
 
-                <div class="form-group">
-                    <label for="kategori_kondisi">
-                        Kategori Kondisi <span class="required-mark">*</span>
-                    </label>
-
-                    <select name="kategori_kondisi"
-                            id="kategori_kondisi"
-                            required>
-                        <option value="">-- Pilih Kategori --</option>
-
-                        <option value="sampah_menumpuk"
-                            @selected(old('kategori_kondisi') === 'sampah_menumpuk')>
-                            Sampah Menumpuk
-                        </option>
-
-                        <option value="tps_penuh"
-                            @selected(old('kategori_kondisi') === 'tps_penuh')>
-                            TPS Penuh
-                        </option>
-
-                        <option value="sampah_berserakan"
-                            @selected(old('kategori_kondisi') === 'sampah_berserakan')>
-                            Sampah Berserakan
-                        </option>
-
-                        <option value="lainnya"
-                            @selected(old('kategori_kondisi') === 'lainnya')>
-                            Lainnya
-                        </option>
-                    </select>
-
-                    @error('kategori_kondisi')
-                        <small class="field-error">{{ $message }}</small>
-                    @enderror
-                </div>
 
                 <div class="form-group">
                     <label for="lokasi">
@@ -181,7 +146,8 @@
                         name="lokasi"
                         id="lokasi"
                         rows="3"
-                        placeholder="Tuliskan alamat atau lokasi yang mudah ditemukan..."
+                        maxlength="255"
+                        placeholder="Alamat terisi otomatis dari lokasi yang dipilih..."
                         required>{{ old('lokasi') }}</textarea>
 
                     @error('lokasi')
@@ -210,7 +176,7 @@
                         @enderror
 
                         <label for="patokan_lokasi" style="margin-top: 12px;">
-                            Patokan Lokasi (Opsional)
+                            Patokan Lokasi
                         </label>
 
                         <input
@@ -299,9 +265,9 @@
             </div>
 
             <div class="form-section">
-                <h4 class="form-section-title">Penilaian Awal Kondisi TPS</h4>
+                <h4 class="form-section-title">Penilaian</h4>
                 <p class="form-section-description">
-                    Pilih kondisi yang paling sesuai dengan keadaan TPS saat Anda membuat laporan.
+                    Pilih kondisi yang paling sesuai dengan keadaan sampah di lokasi laporan.
                     Penilaian ini digunakan sistem untuk memberikan rekomendasi tingkat urgensi awal.
                 </p>
 
@@ -476,6 +442,13 @@
                             lokasi.value = pilihan.dataset.alamat || '';
                             latitude.value = pilihan.dataset.latitude || '';
                             longitude.value = pilihan.dataset.longitude || '';
+
+                            // Sinkronkan marker peta dengan koordinat TPS.
+                            [latitude, longitude].forEach(input => {
+                                input.dispatchEvent(new Event('change', {
+                                    bubbles: true
+                                }));
+                            });
                         }
 
                         function filterTpsByKecamatan() {
@@ -1078,7 +1051,7 @@
                 akurasi.value = pos.coords.accuracy;
 
                 status.textContent = 'Lokasi perangkat: ' + lat.value + ', ' + lng.value +
-                    ' (akurasi ±' + Math.round(pos.coords.accuracy) + ' m)';
+                    ' (akurasi Â±' + Math.round(pos.coords.accuracy) + ' m)';
             }, function (err) {
                 status.textContent = 'Lokasi gagal diambil: ' + err.message;
             }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
