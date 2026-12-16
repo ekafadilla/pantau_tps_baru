@@ -421,12 +421,17 @@
                 :poll-url="route('peta.supir')"
                 :markers="collect()
                 ->merge($tpsPeta->map(fn ($t) => [
-                    'id' => 'tps-' . ($t->id_tps ?? $t->id),
+                    'id' => 'tps-' . $t->id,
                     'type' => 'tps',
                     'lat' => (float) $t->latitude,
                     'lng' => (float) $t->longitude,
                     'title' => $t->nama_tps,
-                    'subtitle' => $t->alamat,
+                    'wilayah' => $t->wilayah?->nama_wilayah,
+                    'status' => $t->status,
+                    'subtitle' => 'Kecamatan: ' . ($t->kecamatan ?: '-')
+                        . ' | UPTD: ' . ($t->wilayah?->nama_wilayah ?: '-')
+                        . ' | Alamat: ' . ($t->alamat ?: 'Belum tersedia')
+                        . ' | Status: ' . ($t->status ?: '-'),
                 ]))
                 ->merge($laporanPeta->map(fn ($l) => [
                     'id' => 'laporan-' . $l->id,

@@ -89,7 +89,7 @@ class LaporanController extends Controller
                 ])
                     ->acceptJson()
                     ->timeout(12)
-                    ->get('https://openstreetmap.org', [
+                    ->get('https://nominatim.openstreetmap.org/reverse', [
                         'format' => 'jsonv2',
                         'lat' => $lat,
                         'lon' => $lon,
@@ -190,7 +190,6 @@ class LaporanController extends Controller
                 'required_if:jenis_laporan,luar_tps',
                 Rule::in(array_keys(config('uptd.kecamatan', []))),
             ],
-            'kategori_kondisi' => ['required', 'string', 'max:100'],
             'lokasi' => ['required', 'string', 'max:255'],
             'sisi_jalan' => [
                 'nullable',
@@ -238,6 +237,30 @@ class LaporanController extends Controller
             'gangguan_masyarakat' => $validated['gangguan_masyarakat'],
         ];
         $hasilUrgensi = app(\App\Services\UrgensiCalculator::class)->hitung($nilai);
+
+        // Kategori internal ditentukan otomatis dari penilaian urgensi.
+        // Nilai ini tetap disimpan agar kompatibel dengan laporan lama.
+        $kepenuhan = (int) $nilai['kepenuhan_tps'];
+        $meluber = (int) $nilai['sampah_meluber'];
+        $dampak = (int) $nilai['dampak_lingkungan'];
+        $bau = (int) $nilai['bau_hama'];
+        $gangguan = (int) $nilai['gangguan_masyarakat'];
+
+        if ($kepenuhan >= 3) {
+            $kategoriOtomatis = 'tps_penuh';
+        } elseif ($meluber >= 3) {
+            $kategoriOtomatis = 'sampah_berserakan';
+        } elseif (
+            $dampak >= 3 ||
+            $bau >= 3 ||
+            $gangguan >= 3
+        ) {
+            $kategoriOtomatis = 'sampah_menumpuk';
+        } else {
+            $kategoriOtomatis = 'lainnya';
+        }
+
+        $validated['kategori_kondisi'] = $kategoriOtomatis;
         $jenisLaporan = $validated['jenis_laporan'] ?? 'tps';
         $isLuarTps = $jenisLaporan === 'luar_tps';
         $tps = $isLuarTps ? null : Tps::findOrFail($validated['id_tps']);
@@ -346,7 +369,7 @@ class LaporanController extends Controller
                         'patokan_lokasi' => $isLuarTps ? ($validated['patokan_lokasi'] ?? null) : null,
                         'latitude' => $validated['latitude'] ?? null,
                         'longitude' => $validated['longitude'] ?? null,
-                        'keterangan' => $validated['keterangan'],
+                        'keterangan' => $validated['keterangan'] ?? '',
                         'waktu_pelaporan' => $waktuLaporan,
                         'status_laporan' => 'menunggu',
                         'jumlah_keluhan' => 1,
@@ -408,7 +431,7 @@ class LaporanController extends Controller
                     'kategori_kondisi' => $validated['kategori_kondisi'],
                     'sisi_jalan' => $isLuarTps ? ($validated['sisi_jalan'] ?? null) : null,
                     'patokan_lokasi' => $isLuarTps ? ($validated['patokan_lokasi'] ?? null) : null,
-                    'keterangan' => $validated['keterangan'],
+                    'keterangan' => $validated['keterangan'] ?? '',
                     'foto_bukti' => $fotoPertamaPath,
                     'latitude' => $validated['latitude'] ?? null,
                     'longitude' => $validated['longitude'] ?? null,
