@@ -209,8 +209,8 @@
                             $classStatus = match ($status) {
                                 'selesai' => 'selesai',
                                 'ditolak' => 'ditolak',
-                                'diproses', 'ditangani', 'ditugaskan', 'sedang_dikerjakan' => 'diproses',
-                                'diverifikasi' => 'diverifikasi',
+                                'diproses', 'ditangani', 'ditugaskan', 'sedang_dikerjakan', 'menunggu_pemeriksaan' => 'diproses',
+                                'diverifikasi', 'perlu_perbaikan' => 'diverifikasi',
                                 default => 'menunggu',
                             };
                         @endphp
@@ -220,9 +220,9 @@
                                 <div class="fw-semibold">{{ $laporan->pengguna->name ?? '-' }}</div>
                                 <small class="text-secondary">{{ $laporan->pengguna->email ?? '' }}</small>
                             </td>
-                            <td>{{ $laporan->tps->wilayah->nama_wilayah ?? '-' }}</td>
+                            <td>{{ $laporan->wilayah->nama_wilayah ?? $laporan->tps->wilayah->nama_wilayah ?? '-' }}</td>
                             <td>{{ $laporan->tps->nama_tps ?? $laporan->lokasi ?? '-' }}</td>
-                            <td>{{ $laporan->kategori_kondisi }}</td>
+                            <td>{{ ucfirst(str_replace('_', ' ', $laporan->kategori_kondisi ?? '-')) }}</td>
                             <td>{{ $laporan->waktu_pelaporan?->format('d-m-Y H:i') ?? '-' }}</td>
                             <td>
                                 <span class="status {{ $classStatus }}">

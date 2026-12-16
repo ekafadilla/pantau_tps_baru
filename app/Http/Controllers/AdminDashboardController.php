@@ -13,7 +13,7 @@ class AdminDashboardController extends Controller
 {
     public function index()
     {
-        abort_unless(auth()->user()->role === 'admin', 403);
+        abort_unless(auth()->user()?->role === 'admin', 403);
         $totalPengguna = User::count();
         $totalMasyarakat = User::where('role', 'masyarakat')->count();
         $totalUptd = User::where('role', 'uptd')->count();
@@ -30,7 +30,15 @@ class AdminDashboardController extends Controller
 
         $laporanDiproses = Laporan::whereIn(
             'status_laporan',
-            ['diproses', 'ditangani', 'ditugaskan', 'sedang_dikerjakan']
+            [
+                'diverifikasi',
+                'diproses',
+                'ditangani',
+                'ditugaskan',
+                'sedang_dikerjakan',
+                'menunggu_pemeriksaan',
+                'perlu_perbaikan',
+            ]
         )->count();
 
         $laporanSelesai = Laporan::where('status_laporan', 'selesai')->count();
@@ -58,7 +66,7 @@ class AdminDashboardController extends Controller
 
             $jumlahBulanan->push(
                 $dataLaporanBulanan->filter(function ($laporan) use ($bulan) {
-                    return $laporan->waktu_pelaporan->format('Y-m')
+                    return $laporan->waktu_pelaporan?->format('Y-m')
                         === $bulan->format('Y-m');
                 })->count()
             );
@@ -81,8 +89,8 @@ class AdminDashboardController extends Controller
 
         // Grafik laporan berdasarkan wilayah
         $rekapWilayah = DB::table('laporans')
-            ->join('tps', 'laporans.id_tps', '=', 'tps.id')
-            ->join('wilayahs', 'tps.id_wilayah', '=', 'wilayahs.id')
+            ->leftJoin('tps', 'laporans.id_tps', '=', 'tps.id')
+            ->join('wilayahs', DB::raw('COALESCE(laporans.id_wilayah, tps.id_wilayah)'), '=', 'wilayahs.id')
             ->select(
                 'wilayahs.nama_wilayah',
                 DB::raw('COUNT(laporans.id) as total')
@@ -99,7 +107,7 @@ class AdminDashboardController extends Controller
             ->pluck('total')
             ->values();
 
-        $laporanTerbaru = Laporan::with(['pengguna', 'tps.wilayah'])
+        $laporanTerbaru = Laporan::with(['pengguna', 'wilayah', 'tps.wilayah'])
             ->latest('waktu_pelaporan')
             ->take(5)
             ->get();
