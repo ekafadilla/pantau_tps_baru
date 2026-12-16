@@ -93,16 +93,17 @@ class LaporanValidasiService
 
         // B. Cek lompatan lokasi tidak masuk akal (Impossible Travel)
         $keluhanTerakhir = LaporanKeluhan::where('id_pengguna', $user->id)
-            ->whereNotNull('latitude')
-            ->whereNotNull('longitude')
+            ->whereNotNull('gps_latitude')
+            ->whereNotNull('gps_longitude')
             ->latest('created_at')
             ->first();
 
         if ($keluhanTerakhir) {
             $selisihDetik = max(1, Carbon::now()->diffInSeconds($keluhanTerakhir->created_at));
+
             $jarakMeter = $this->hitungJarakMeter(
-                (float) $keluhanTerakhir->latitude,
-                (float) $keluhanTerakhir->longitude,
+                (float) $keluhanTerakhir->gps_latitude,
+                (float) $keluhanTerakhir->gps_longitude,
                 $lat,
                 $lng
             );
