@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Response;
 use App\Models\Laporan;
 use App\Models\Wilayah;
 use Illuminate\Http\Request;
@@ -139,4 +140,86 @@ class AdminRekapController extends Controller
             'idWilayah'
         ));
     }
+    private function ambilDataExport(Request $request)
+{
+    abort_unless(auth()->check() && auth()->user()->role === 'admin', 403);
+
+    $request->validate([
+        'tanggal_mulai' => ['nullable', 'date'],
+        'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
+        'id_wilayah' => ['nullable', 'integer', 'exists:wilayahs,id'],
+    ]);
+
+    $query = Laporan::with(['wilayah', 'tps.wilayah']);
+
+    if ($request->filled('tanggal_mulai')) {
+        $query->whereDate('waktu_pelaporan', '>=', $request->tanggal_mulai);
+    }
+
+    if ($request->filled('tanggal_selesai')) {
+        $query->whereDate('waktu_pelaporan', '<=', $request->tanggal_selesai);
+    }
+
+    if ($request->filled('id_wilayah')) {
+        $idWilayah = $request->id_wilayah;
+
+        $query->where(function ($q) use ($idWilayah) {
+            $q->where('id_wilayah', $idWilayah)
+                ->orWhereHas('tps', function ($tps) use ($idWilayah) {
+                    $tps->where('id_wilayah', $idWilayah);
+                });
+        });
+    }
+
+    return $query->orderByDesc('waktu_pelaporan')->get();
+}
+
+public function exportExcel(Request $request)
+{
+    $laporan = $this->ambilDataExport($request);
+
+    $namaFile = 'rekap-laporan-' . now()->format('Ymd-His') . '.csv';
+
+    return response()->streamDownload(function () use ($laporan) {
+        $handle = fopen('php://output', 'w');
+
+        // BOM agar karakter UTF-8 terbaca baik oleh Excel
+        fwrite($handle, "\xEF\xBB\xBF");
+
+        fputcsv($handle, [
+            'No',
+            'Tanggal',
+            'Wilayah',
+            'Lokasi',
+            'Kategori',
+            'Status',
+            'Keterangan',
+        ], ';');
+
+        foreach ($laporan as $index => $item) {
+            fputcsv($handle, [
+                $index + 1,
+                $item->waktu_pelaporan?->format('d-m-Y H:i'),
+                $item->wilayah?->nama_wilayah
+                    ?? $item->tps?->wilayah?->nama_wilayah
+                    ?? 'Tidak diketahui',
+                $item->lokasi,
+                $item->kategori_kondisi,
+                $item->status_laporan,
+                $item->keterangan,
+            ], ';');
+        }
+
+        fclose($handle);
+    }, $namaFile, [
+        'Content-Type' => 'text/csv; charset=UTF-8',
+    ]);
+}
+
+public function exportPdf(Request $request)
+{
+    $laporan = $this->ambilDataExport($request);
+
+    return view('admin.rekap.cetak', compact('laporan'));
+}
 }

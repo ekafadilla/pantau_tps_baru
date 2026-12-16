@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminAktivitasController;
 use App\Http\Controllers\AdminSpamController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GoogleAuthController;
@@ -273,6 +274,24 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
         App\Http\Controllers\AdminRekapController::class,
         'index',
     ])->name('rekap.index');
+
+    Route::get('/rekap/export-excel', [
+        App\Http\Controllers\AdminRekapController::class,
+        'exportExcel',
+    ])->name('rekap.export.excel');
+
+    Route::get('/rekap/export-pdf', [
+        App\Http\Controllers\AdminRekapController::class,
+        'exportPdf',
+    ])->name('rekap.export.pdf');
+});
+
+// Riwayat Aktivitas Admin
+Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/aktivitas', [
+        AdminAktivitasController::class,
+        'index',
+    ])->name('aktivitas.index');
 });
 
 // Aksi UPTD (verifikasi, tugaskan, tolak)
