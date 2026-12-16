@@ -55,7 +55,7 @@
                                 </td>
 
                                 <td>
-                                    {{ $item->created_at->format('d-m-Y H:i') }}
+                                    {{ $item->created_at?->format('d-m-Y H:i') ?? '-' }}
                                 </td>
                             </tr>
                         @empty
