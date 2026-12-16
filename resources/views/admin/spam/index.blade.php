@@ -32,28 +32,77 @@
 
 <div class="row g-3 mb-4">
     <div class="col-6 col-xl-3">
-        <div class="stat-card">
+        <a href="{{ route('admin.spam.index') }}" class="stat-card clickable text-decoration-none text-dark">
             <div class="stat-label">Total Deteksi</div>
             <div class="stat-number">{{ $totalDeteksi }}</div>
-        </div>
+        </a>
     </div>
     <div class="col-6 col-xl-3">
-        <div class="stat-card">
+        <a href="{{ route('admin.spam.index', ['status_peninjauan' => 'perlu_ditinjau']) }}" class="stat-card clickable text-decoration-none text-dark">
             <div class="stat-label">Perlu Ditinjau</div>
-            <div class="stat-number">{{ $totalPerluDitinjau }}</div>
-        </div>
+            <div class="stat-number text-warning">{{ $totalPerluDitinjau }}</div>
+        </a>
     </div>
     <div class="col-6 col-xl-3">
-        <div class="stat-card">
+        <a href="{{ route('admin.spam.index', ['status_peninjauan' => 'terkonfirmasi']) }}" class="stat-card clickable text-decoration-none text-dark">
             <div class="stat-label">Terkonfirmasi</div>
-            <div class="stat-number">{{ $totalTerkonfirmasi }}</div>
-        </div>
+            <div class="stat-number text-success">{{ $totalTerkonfirmasi }}</div>
+        </a>
     </div>
     <div class="col-6 col-xl-3">
-        <div class="stat-card">
+        <a href="{{ route('admin.spam.index', ['status_peninjauan' => 'bukan_spam']) }}" class="stat-card clickable text-decoration-none text-dark">
             <div class="stat-label">Bukan Spam</div>
-            <div class="stat-number">{{ $totalBukanSpam }}</div>
-        </div>
+            <div class="stat-number text-secondary">{{ $totalBukanSpam }}</div>
+        </a>
+    </div>
+</div>
+
+<!-- FILTER DETEKSI SPAM -->
+<div class="panel mb-4">
+    <div class="p-3">
+        <form method="GET" action="{{ route('admin.spam.index') }}">
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-lg-5">
+                    <label for="cari" class="form-label fw-semibold">Cari Deteksi</label>
+                    <input
+                        type="text"
+                        id="cari"
+                        name="cari"
+                        class="form-control"
+                        value="{{ $cari ?? '' }}"
+                        placeholder="Nama TPS, pelapor, atau catatan..."
+                    >
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label for="status_peninjauan" class="form-label fw-semibold">Status Peninjauan</label>
+                    <select id="status_peninjauan" name="status_peninjauan" class="form-select">
+                        <option value="">Semua Status</option>
+                        <option value="perlu_ditinjau" @selected(($statusPeninjauan ?? '') === 'perlu_ditinjau')>Perlu Ditinjau</option>
+                        <option value="terkonfirmasi" @selected(($statusPeninjauan ?? '') === 'terkonfirmasi')>Terkonfirmasi</option>
+                        <option value="bukan_spam" @selected(($statusPeninjauan ?? '') === 'bukan_spam')>Bukan Spam</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-2">
+                    <label for="jenis_deteksi" class="form-label fw-semibold">Jenis Deteksi</label>
+                    <select id="jenis_deteksi" name="jenis_deteksi" class="form-select">
+                        <option value="">Semua Jenis</option>
+                        <option value="laporan_berulang" @selected(($jenisDeteksi ?? '') === 'laporan_berulang')>Laporan Berulang</option>
+                        <option value="lonjakan_laporan_tps" @selected(($jenisDeteksi ?? '') === 'lonjakan_laporan_tps')>Lonjakan TPS</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-lg-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-success flex-fill">
+                        <i class="bi bi-search me-1"></i> Cari
+                    </button>
+                    <a href="{{ route('admin.spam.index') }}" class="btn btn-outline-secondary" title="Reset filter">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </a>
+                </div>
+            </div>
+        </form>
     </div>
 </div>
 
@@ -71,7 +120,7 @@
                 <tr>
                     <th>No.</th>
                     <th>Jenis Deteksi</th>
-                    <th>Informasi TPS</th>
+                    <th>Informasi TPS &amp; Pelapor</th>
                     <th>Aktivitas Laporan</th>
                     <th>Periode</th>
                     <th>Status Peninjauan</th>
@@ -94,12 +143,6 @@
                                 <div class="small text-secondary mt-1">
                                     Banyak pengguna pada TPS yang sama
                                 </div>
-                            @elseif ($item->jenis_deteksi === 'foto_berulang')
-                                <span class="badge text-bg-danger">Foto Identik</span>
-                                <div class="small text-secondary mt-1">
-                                    Foto memiliki hash SHA-256 yang sama dengan laporan lain pada TPS ini.
-                                    Perlu pemeriksaan manual.
-                                </div>
                             @else
                                 <span class="badge text-bg-secondary">
                                     {{ ucfirst(str_replace('_', ' ', $item->jenis_deteksi)) }}
@@ -113,9 +156,25 @@
                                 ID TPS: {{ $item->id_tps }}
                             </div>
                             @if ($item->pengguna)
-                                <div class="small text-secondary">
-                                    Pelapor: {{ $item->pengguna->name }}
+                                <div class="small text-secondary mt-1">
+                                    Pelapor: <strong>{{ $item->pengguna->name }}</strong>
+                                    @if ($item->pengguna->is_spammer)
+                                        <span class="badge text-bg-danger ms-1">Spammer</span>
+                                    @elseif (($item->pengguna->spam_score ?? 0) > 0)
+                                        <span class="badge text-bg-warning ms-1">Skor: {{ $item->pengguna->spam_score }}</span>
+                                    @endif
                                 </div>
+                                @if ($item->pengguna->is_spammer || ($item->pengguna->spam_score ?? 0) > 0)
+                                    <form method="POST"
+                                          action="{{ route('admin.spam.reset', $item->pengguna->id) }}"
+                                          class="mt-2"
+                                          onsubmit="return confirm('Reset status dan skor spam pengguna ini?')">
+                                        @csrf
+                                        <button type="submit" class="btn btn-xs btn-outline-primary py-0 px-2 small">
+                                            <i class="bi bi-arrow-counterclockwise me-1"></i>Reset Status Spam
+                                        </button>
+                                    </form>
+                                @endif
                             @endif
                         </td>
 
@@ -125,8 +184,10 @@
                                 {{ $item->jumlah_pengguna }} pengguna berbeda
                             </div>
                             @if ($item->id_laporan)
-                                <div class="small text-secondary">
-                                    ID laporan: #{{ $item->id_laporan }}
+                                <div class="small mt-1">
+                                    <a href="{{ route('admin.laporan.show', $item->id_laporan) }}" class="text-success text-decoration-none">
+                                        Lihat Laporan #{{ $item->id_laporan }} &rarr;
+                                    </a>
                                 </div>
                             @endif
                         </td>

@@ -19,17 +19,50 @@ class AdminSpamController extends Controller
         );
     }
 
-    public function index()
+    public function index(Request $request)
     {
         $this->pastikanAdmin();
 
-        $deteksi = DeteksiSpam::with([
+        $cari = trim((string) $request->query('cari', ''));
+        $statusPeninjauan = $request->query('status_peninjauan', '');
+        $jenisDeteksi = $request->query('jenis_deteksi', '');
+
+        $query = DeteksiSpam::with([
             'tps',
             'pengguna',
             'laporan',
-        ])
+        ]);
+
+        if ($cari !== '') {
+            $query->where(function ($q) use ($cari) {
+                $q->where('catatan_admin', 'like', "%{$cari}%")
+                    ->orWhere('catatan_uptd', 'like', "%{$cari}%")
+                    ->orWhereHas('tps', function ($tps) use ($cari) {
+                        $tps->where('nama_tps', 'like', "%{$cari}%");
+                    })
+                    ->orWhereHas('pengguna', function ($pengguna) use ($cari) {
+                        $pengguna->where('name', 'like', "%{$cari}%")
+                            ->orWhere('email', 'like', "%{$cari}%");
+                    });
+            });
+        }
+
+        if (in_array($statusPeninjauan, ['perlu_ditinjau', 'terkonfirmasi', 'bukan_spam'], true)) {
+            $query->where('status_peninjauan', $statusPeninjauan);
+        } else {
+            $statusPeninjauan = '';
+        }
+
+        if (in_array($jenisDeteksi, ['laporan_berulang', 'lonjakan_laporan_tps'], true)) {
+            $query->where('jenis_deteksi', $jenisDeteksi);
+        } else {
+            $jenisDeteksi = '';
+        }
+
+        $deteksi = $query
             ->orderByDesc('created_at')
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString();
 
         $totalDeteksi = DeteksiSpam::count();
 
@@ -53,7 +86,10 @@ class AdminSpamController extends Controller
             'totalDeteksi',
             'totalPerluDitinjau',
             'totalTerkonfirmasi',
-            'totalBukanSpam'
+            'totalBukanSpam',
+            'cari',
+            'statusPeninjauan',
+            'jenisDeteksi'
         ));
     }
 

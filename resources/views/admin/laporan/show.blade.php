@@ -285,6 +285,30 @@
         }
     }
 
+    foreach ($laporan->keluhans ?? [] as $keluhan) {
+        $catatanMasyarakat->push([
+            'label' => 'Keluhan Gabungan (' . ($keluhan->pengguna->name ?? 'Warga') . ')',
+            'waktu' => $keluhan->created_at,
+            'isi' => $keluhan->keterangan,
+        ]);
+    }
+
+    foreach ($laporan->bandings ?? [] as $banding) {
+        $catatanMasyarakat->push([
+            'label' => 'Pengajuan Banding (' . ucfirst(str_replace('_', ' ', $banding->jenis_banding)) . ')',
+            'waktu' => $banding->created_at,
+            'isi' => $banding->alasan_banding,
+        ]);
+
+        if (!empty($banding->tanggapan_admin)) {
+            $catatanUptd->push([
+                'label' => 'Tanggapan Banding (' . ucfirst($banding->status_banding) . ')',
+                'waktu' => $banding->waktu_tinjau ?? $banding->updated_at,
+                'isi' => $banding->tanggapan_admin,
+            ]);
+        }
+    }
+
     $timelineAktivitas = collect();
     if ($laporan->waktu_pelaporan) {
         $timelineAktivitas->push([
@@ -341,6 +365,28 @@
             'catatan' => 'Status peninjauan: ' . ucfirst(str_replace('_', ' ', $spam->status_peninjauan))
                 . ($spam->catatan_uptd ? "\nCatatan UPTD: " . $spam->catatan_uptd : '')
                 . ($spam->catatan_admin ? "\nCatatan Admin: " . $spam->catatan_admin : ''),
+        ]);
+    }
+
+    foreach ($laporan->keluhans ?? [] as $keluhan) {
+        $timelineAktivitas->push([
+            'waktu' => $keluhan->created_at,
+            'judul' => 'Keluhan Tambahan Warga Digabungkan (Radius 30m)',
+            'aktor' => $keluhan->pengguna->name ?? 'Masyarakat',
+            'peran' => 'Masyarakat',
+            'kelas' => 'menunggu',
+            'catatan' => $keluhan->keterangan,
+        ]);
+    }
+
+    foreach ($laporan->bandings ?? [] as $banding) {
+        $timelineAktivitas->push([
+            'waktu' => $banding->created_at,
+            'judul' => 'Pengajuan Banding: ' . ucfirst(str_replace('_', ' ', $banding->jenis_banding)),
+            'aktor' => $banding->pengguna->name ?? 'Masyarakat',
+            'peran' => 'Masyarakat',
+            'kelas' => 'menunggu',
+            'catatan' => $banding->alasan_banding . ($banding->tanggapan_admin ? "\nTanggapan: " . $banding->tanggapan_admin : ''),
         ]);
     }
 
@@ -492,6 +538,26 @@
                     <i class="bi bi-shield-exclamation me-1"></i>Tercatat Deteksi Spam ({{ $deteksiSpams->count() }})
                 </span>
             @endif
+            @if ($laporan->is_terindikasi_palsu)
+                <span class="badge text-bg-danger">
+                    <i class="bi bi-exclamation-octagon me-1"></i>Terindikasi Palsu
+                </span>
+            @endif
+            @if (($laporan->jumlah_keluhan ?? 1) > 1)
+                <span class="badge text-bg-info">
+                    <i class="bi bi-people-fill me-1"></i>{{ $laporan->jumlah_keluhan }} Keluhan Warga
+                </span>
+            @endif
+            @if (($laporan->jumlah_followup ?? 0) > 0)
+                <span class="badge text-bg-primary">
+                    <i class="bi bi-bell-fill me-1"></i>Follow-up: {{ $laporan->jumlah_followup }}x
+                </span>
+            @endif
+            @if ($laporan->skor_prioritas !== null)
+                <span class="badge text-bg-light border text-dark">
+                    Skor Prioritas: {{ $laporan->skor_prioritas }}
+                </span>
+            @endif
         </div>
         <p class="text-secondary mb-0">
             Pemantauan menyeluruh perjalanan laporan dari pelapor, verifikasi UPTD, penugasan supir &amp; armada, hingga penyelesaian.
@@ -613,26 +679,46 @@
             <div class="p-4">
                 <div class="row g-3">
                     <div class="col-sm-6">
-                        <div class="info-caption">Nama TPS</div>
-                        <div class="fw-bold text-success">{{ $laporan->tps->nama_tps ?? '-' }}</div>
+                        <div class="info-caption">Nama TPS / Jenis Laporan</div>
+                        <div class="fw-bold text-success">{{ $laporan->tps->nama_tps ?? 'Non-TPS / Sampah Liar' }}</div>
+                        @if ($laporan->jenis_laporan)
+                            <span class="badge text-bg-light border text-dark mt-1">
+                                Jenis: {{ strtoupper(str_replace('_', ' ', $laporan->jenis_laporan)) }}
+                            </span>
+                        @endif
                         @if ($laporan->tps)
-                            <a href="{{ route('admin.tps.show', $laporan->tps->id) }}"
-                               class="small text-success text-decoration-none btn-no-print">
-                                Lihat Profil TPS &rarr;
-                            </a>
+                            <div>
+                                <a href="{{ route('admin.tps.show', $laporan->tps->id) }}"
+                                   class="small text-success text-decoration-none btn-no-print">
+                                    Lihat Profil TPS &rarr;
+                                </a>
+                            </div>
                         @endif
                     </div>
                     <div class="col-sm-6">
                         <div class="info-caption">Wilayah UPTD</div>
-                        <div class="fw-semibold">{{ $laporan->tps->wilayah->nama_wilayah ?? '-' }}</div>
+                        <div class="fw-semibold">{{ $laporan->wilayah->nama_wilayah ?? $laporan->tps->wilayah->nama_wilayah ?? '-' }}</div>
                     </div>
                     <div class="col-12">
                         <div class="info-caption">Alamat TPS</div>
                         <div>{{ $laporan->tps->alamat ?? ($laporan->tps->lokasi ?? '-') }}</div>
                     </div>
                     <div class="col-12">
-                        <div class="info-caption">Detail Lokasi / Patokan dari Pelapor</div>
+                        <div class="info-caption">Detail Lokasi / Sisi Jalan / Patokan dari Pelapor</div>
                         <div>{{ $laporan->lokasi ?: '-' }}</div>
+                        @if ($laporan->sisi_jalan || $laporan->patokan_lokasi)
+                            <div class="small text-secondary mt-1">
+                                @if ($laporan->sisi_jalan)
+                                    Sisi Jalan: <strong>{{ ucfirst($laporan->sisi_jalan) }}</strong>
+                                @endif
+                                @if ($laporan->sisi_jalan && $laporan->patokan_lokasi)
+                                    &bull;
+                                @endif
+                                @if ($laporan->patokan_lokasi)
+                                    Patokan: <strong>{{ $laporan->patokan_lokasi }}</strong>
+                                @endif
+                            </div>
+                        @endif
                     </div>
                     <div class="col-sm-6">
                         <div class="info-caption">Koordinat Titik Laporan</div>
@@ -1111,6 +1197,124 @@
         </div>
     </div>
 </div>
+
+<!-- 6B. KELUHAN GABUNGAN WARGA & PENGAJUAN BANDING -->
+@if (($laporan->keluhans && $laporan->keluhans->isNotEmpty()) || ($laporan->bandings && $laporan->bandings->isNotEmpty()) || ($laporan->jumlah_followup ?? 0) > 0)
+<div class="row g-4 mb-4">
+    <div class="col-12 col-lg-6">
+        <div class="panel h-100">
+            <div class="panel-heading d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <span><i class="bi bi-people me-2 text-success"></i>Keluhan Tambahan Warga (Auto-Merge)</span>
+                <span class="badge text-bg-light border">
+                    Total Keluhan: {{ $laporan->jumlah_keluhan ?? 1 }}
+                </span>
+            </div>
+            <div class="p-4">
+                @if ($laporan->keluhans && $laporan->keluhans->isNotEmpty())
+                    @foreach ($laporan->keluhans as $keluhan)
+                        <div class="border rounded p-3 mb-3 bg-light">
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-1">
+                                <strong>{{ $keluhan->pengguna->name ?? 'Warga' }}</strong>
+                                <small class="text-secondary">
+                                    {{ $keluhan->created_at?->format('d-m-Y H:i') ?? '-' }} WIB
+                                </small>
+                            </div>
+                            <div class="small text-secondary mb-1">
+                                Kategori: {{ ucfirst(str_replace('_', ' ', $keluhan->kategori_kondisi ?? '-')) }}
+                                @if ($keluhan->sisi_jalan || $keluhan->patokan_lokasi)
+                                    &bull; {{ $keluhan->sisi_jalan ? ucfirst($keluhan->sisi_jalan) : '' }}
+                                    {{ $keluhan->patokan_lokasi ? '(' . $keluhan->patokan_lokasi . ')' : '' }}
+                                @endif
+                            </div>
+                            <div class="small text-dark" style="white-space: pre-line;">{{ $keluhan->keterangan }}</div>
+                            @if ($keluhan->foto_bukti)
+                                <div class="mt-2">
+                                    <a href="{{ \Illuminate\Support\Facades\Storage::url($keluhan->foto_bukti) }}"
+                                       target="_blank" rel="noopener"
+                                       class="btn btn-xs btn-outline-success py-0 px-2 small">
+                                        <i class="bi bi-image me-1"></i>Lihat Foto Keluhan
+                                    </a>
+                                </div>
+                            @endif
+                        </div>
+                    @endforeach
+                @else
+                    <p class="text-secondary small mb-0">Tidak ada keluhan warga tambahan yang digabungkan ke laporan ini.</p>
+                @endif
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <div class="panel h-100">
+            <div class="panel-heading d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <span><i class="bi bi-arrow-repeat me-2 text-success"></i>Pengajuan Follow-Up &amp; Banding Masyarakat</span>
+                <span class="badge text-bg-light border">
+                    Follow-up: {{ $laporan->jumlah_followup ?? 0 }}x
+                </span>
+            </div>
+            <div class="p-4">
+                @if (($laporan->jumlah_followup ?? 0) > 0)
+                    <div class="alert alert-info small py-2 mb-3">
+                        <i class="bi bi-bell me-1"></i>
+                        Pelapor telah mengirim pengingat follow-up sebanyak <strong>{{ $laporan->jumlah_followup }} kali</strong>
+                        @if ($laporan->terakhir_followup_at)
+                            (terakhir: {{ $laporan->terakhir_followup_at->format('d-m-Y H:i') }} WIB).
+                        @endif
+                    </div>
+                @endif
+
+                @if ($laporan->bandings && $laporan->bandings->isNotEmpty())
+                    @foreach ($laporan->bandings as $banding)
+                        @php
+                            $badgeBanding = match ($banding->status_banding) {
+                                'diterima' => 'text-bg-success',
+                                'ditolak' => 'text-bg-danger',
+                                default => 'text-bg-warning',
+                            };
+                        @endphp
+                        <div class="border rounded p-3 mb-3 bg-light">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                                <div>
+                                    <strong class="small">Banding {{ ucfirst(str_replace('_', ' ', $banding->jenis_banding)) }}</strong>
+                                    <span class="text-secondary small d-block">
+                                        Oleh: {{ $banding->pengguna->name ?? 'Pelapor' }} &bull;
+                                        {{ $banding->created_at?->format('d-m-Y H:i') ?? '-' }} WIB
+                                    </span>
+                                </div>
+                                <span class="badge {{ $badgeBanding }}">{{ ucfirst($banding->status_banding) }}</span>
+                            </div>
+
+                            <div class="small text-dark mb-2" style="white-space: pre-line;">{{ $banding->alasan_banding }}</div>
+
+                            @if ($banding->foto_bukti_banding)
+                                <div class="mb-2">
+                                    <a href="{{ \Illuminate\Support\Facades\Storage::url($banding->foto_bukti_banding) }}"
+                                       target="_blank" rel="noopener"
+                                       class="btn btn-xs btn-outline-success py-0 px-2 small">
+                                        <i class="bi bi-image me-1"></i>Lihat Bukti Banding
+                                    </a>
+                                </div>
+                            @endif
+
+                            @if ($banding->tanggapan_admin)
+                                <div class="small border-top pt-2 text-secondary" style="white-space: pre-line;">
+                                    <strong>Tanggapan UPTD/Admin:</strong> {{ $banding->tanggapan_admin }}
+                                    @if ($banding->waktu_tinjau)
+                                        <span class="d-block mt-1">Ditinjau: {{ $banding->waktu_tinjau->format('d-m-Y H:i') }} WIB</span>
+                                    @endif
+                                </div>
+                            @endif
+                        </div>
+                    @endforeach
+                @else
+                    <p class="text-secondary small mb-0">Belum ada pengajuan banding pada laporan ini.</p>
+                @endif
+            </div>
+        </div>
+    </div>
+</div>
+@endif
 
 <!-- 7. CATATAN AKTIVITAS SETIAP PIHAK -->
 <div class="panel mb-4">

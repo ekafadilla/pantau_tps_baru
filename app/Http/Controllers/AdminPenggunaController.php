@@ -88,10 +88,19 @@ class AdminPenggunaController extends Controller
 
         $pengguna = $query->paginate(10)->withQueryString();
 
+        $ringkasanPengguna = [
+            'total' => User::count(),
+            'terverifikasi' => User::whereNotNull('email_verified_at')->count(),
+            'uptd' => User::where('role', 'uptd')->count(),
+            'supir' => User::where('role', 'supir')->count(),
+            'masyarakat' => User::where('role', 'masyarakat')->count(),
+        ];
+
         return view('admin.pengguna.index', [
             'pengguna' => $pengguna,
             'wilayah' => Wilayah::orderBy('nama_wilayah')->get(),
             'urutkan' => $urutkan,
+            'ringkasanPengguna' => $ringkasanPengguna,
         ]);
     }
 public function create()

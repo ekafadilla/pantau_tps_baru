@@ -47,6 +47,41 @@
         </div>
     @endif
 
+    @if (!empty($ringkasanPengguna))
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg">
+                <div class="stat-card">
+                    <div class="stat-label">Total Akun</div>
+                    <div class="stat-number">{{ $ringkasanPengguna['total'] }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg">
+                <div class="stat-card">
+                    <div class="stat-label">Email Terverifikasi</div>
+                    <div class="stat-number text-success">{{ $ringkasanPengguna['terverifikasi'] }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg">
+                <div class="stat-card">
+                    <div class="stat-label">Petugas UPTD</div>
+                    <div class="stat-number text-primary">{{ $ringkasanPengguna['uptd'] }}</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg">
+                <div class="stat-card">
+                    <div class="stat-label">Supir</div>
+                    <div class="stat-number text-warning">{{ $ringkasanPengguna['supir'] }}</div>
+                </div>
+            </div>
+            <div class="col-12 col-lg">
+                <div class="stat-card">
+                    <div class="stat-label">Masyarakat</div>
+                    <div class="stat-number">{{ $ringkasanPengguna['masyarakat'] }}</div>
+                </div>
+            </div>
+        </div>
+    @endif
+
     <section class="panel mb-4">
         <div class="p-3">
             <div class="mb-3">
@@ -131,6 +166,7 @@
                         <th>Email</th>
                         <th>Role</th>
                         <th>Wilayah</th>
+                        <th>Status Akun</th>
                         <th style="min-width:120px">Aksi</th>
                     </tr>
                 </thead>
@@ -154,6 +190,29 @@
                                 </span>
                             </td>
                             <td>{{ $item->wilayah->nama_wilayah ?? '-' }}</td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-1">
+                                    @if ($item->email_verified_at)
+                                        <span class="badge text-bg-success-subtle text-success-emphasis border border-success-subtle">
+                                            Terverifikasi
+                                        </span>
+                                    @else
+                                        <span class="badge text-bg-warning">Belum Verifikasi</span>
+                                    @endif
+
+                                    @if ($item->is_spammer)
+                                        <span class="badge text-bg-danger">Spammer</span>
+                                    @elseif (($item->spam_score ?? 0) > 0)
+                                        <span class="badge text-bg-warning">Skor Spam: {{ $item->spam_score }}</span>
+                                    @endif
+
+                                    @if (isset($item->skor_kredibilitas) && $item->skor_kredibilitas < 100)
+                                        <span class="badge text-bg-light border text-dark">
+                                            Kredibilitas: {{ $item->skor_kredibilitas }}
+                                        </span>
+                                    @endif
+                                </div>
+                            </td>
                             <td>
                                 <div class="d-flex gap-2">
                                     <a
@@ -184,7 +243,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center text-secondary py-5">
+                            <td colspan="7" class="text-center text-secondary py-5">
                                 <i class="bi bi-people fs-3 d-block mb-2"></i>
                                 Tidak ada pengguna yang sesuai dengan filter.
                             </td>
