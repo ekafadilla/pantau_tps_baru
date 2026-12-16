@@ -746,6 +746,12 @@
                 <span>Deteksi Spam</span>
             </a>
 
+            <a href="{{ route('admin.aktivitas.index') }}"
+               class="menu {{ request()->routeIs('admin.aktivitas.*') ? 'active' : '' }}">
+                <i class="bi bi-clock-history"></i>
+                <span>Riwayat Aktivitas</span>
+            </a>
+
         </div>
 
         <!-- PENGATURAN -->
