@@ -90,6 +90,11 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:30,1')
         ->name('masyarakat.reverse-geocode');
 
+    // Validasi GPS perangkat terhadap batas wilayah Indramayu.
+    Route::get('/masyarakat/validasi-gps', [LaporanController::class, 'validasiGpsPerangkat'])
+        ->middleware(['verified', 'throttle:30,1'])
+        ->name('masyarakat.validasi-gps');
+
     // Buat laporan masyarakat
     Route::get('/masyarakat/laporan/buat', [LaporanController::class, 'create'])
         ->middleware('verified')->name('masyarakat.laporan.create');
@@ -296,12 +301,13 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
 
 // Aksi UPTD (verifikasi, tugaskan, tolak)
 Route::middleware('auth')->prefix('uptd')->name('uptd.')->group(function () {
-    Route::post('/laporan/{laporan}/verifikasi', [UptdLaporanController::class, 'verifikasi'])->whereNumber('laporan')->name('laporan.verifikasi');
-    Route::post('/laporan/{laporan}/verifikasi-urgensi', [UptdLaporanController::class, 'verifikasiUrgensi'])->whereNumber('laporan')->name('laporan.verifikasi-urgensi');
-    Route::post('/laporan/{laporan}/tugaskan', [UptdLaporanController::class, 'tugaskan'])->whereNumber('laporan')->name('laporan.tugaskan');
-    Route::post('/laporan/{laporan}/tolak', [UptdLaporanController::class, 'tolak'])->whereNumber('laporan')->name('laporan.tolak');
-    Route::post('/laporan/{laporan}/setujui-bukti', [UptdLaporanController::class, 'setujuiBukti'])->whereNumber('laporan')->name('laporan.setujui-bukti');
-    Route::post('/laporan/{laporan}/minta-perbaikan-bukti', [UptdLaporanController::class, 'mintaPerbaikanBukti'])->whereNumber('laporan')->name('laporan.minta-perbaikan-bukti');
+    // Informasi armada khusus wilayah UPTD, hanya baca.
+    Route::get('/armada', [\App\Http\Controllers\UptdInformasiController::class, 'armada'])
+        ->name('armada.index');
+
+    // Informasi supir khusus wilayah UPTD, hanya baca.
+    Route::get('/informasi-supir', [\App\Http\Controllers\UptdInformasiController::class, 'supir'])
+        ->name('informasi-supir.index');
 });
 
 // Pengaturan akun UPTD
@@ -422,26 +428,13 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
 });
 
 Route::middleware('auth')->prefix('uptd')->name('uptd.')->group(function () {
-    Route::get('/armada', [\App\Http\Controllers\ArmadaController::class, 'index'])
+    // Informasi armada khusus wilayah UPTD, hanya baca.
+    Route::get('/armada', [\App\Http\Controllers\UptdInformasiController::class, 'armada'])
         ->name('armada.index');
 
-    Route::get('/armada/tambah', [\App\Http\Controllers\ArmadaController::class, 'create'])
-        ->name('armada.create');
-
-    Route::post('/armada', [\App\Http\Controllers\ArmadaController::class, 'store'])
-        ->name('armada.store');
-
-    Route::get('/armada/{id}/edit', [\App\Http\Controllers\ArmadaController::class, 'edit'])
-        ->whereNumber('id')
-        ->name('armada.edit');
-
-    Route::put('/armada/{id}', [\App\Http\Controllers\ArmadaController::class, 'update'])
-        ->whereNumber('id')
-        ->name('armada.update');
-
-    Route::delete('/armada/{id}', [\App\Http\Controllers\ArmadaController::class, 'destroy'])
-        ->whereNumber('id')
-        ->name('armada.destroy');
+    // Informasi supir khusus wilayah UPTD, hanya baca.
+    Route::get('/informasi-supir', [\App\Http\Controllers\UptdInformasiController::class, 'supir'])
+        ->name('informasi-supir.index');
 });
 
 
@@ -498,3 +491,4 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('banding')
         ->name('uptd.banding.keputusan');
 });
+

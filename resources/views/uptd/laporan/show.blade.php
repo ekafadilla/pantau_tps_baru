@@ -225,7 +225,7 @@
     }
 </style>
 
-<div class="container-fluid">
+<div class="container-fluid uptd-detail-laporan-page">
 
     {{-- HEADER --}}
     <div class="detail-header">

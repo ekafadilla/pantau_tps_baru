@@ -3244,3 +3244,497 @@ html[data-theme="dark"] .form-text {
     background: rgba(128, 128, 128, 0.12) !important;
 }
 
+
+
+/* DARK MODE UPTD LAPORAN DAN PENUGASAN */
+
+/* PENUGASAN SUPIR */
+html[data-theme="dark"] .penugasan-page {
+    color: #e5eee8;
+}
+
+html[data-theme="dark"] .penugasan-page .page-heading h2,
+html[data-theme="dark"] .penugasan-page .table-header h5,
+html[data-theme="dark"] .penugasan-page .summary-value {
+    color: #e5eee8 !important;
+}
+
+html[data-theme="dark"] .penugasan-page .page-heading p,
+html[data-theme="dark"] .penugasan-page .summary-label,
+html[data-theme="dark"] .penugasan-page .empty-state {
+    color: #a7bcad !important;
+}
+
+html[data-theme="dark"] .penugasan-page .summary-card,
+html[data-theme="dark"] .penugasan-page .table-container {
+    background: #17291f !important;
+    border: 1px solid #344d3c !important;
+    color: #e5eee8 !important;
+}
+
+html[data-theme="dark"] .penugasan-page .filter-form input,
+html[data-theme="dark"] .penugasan-page .filter-form select {
+    background: #102219 !important;
+    color: #e5eee8 !important;
+    border-color: #405b49 !important;
+}
+
+html[data-theme="dark"] .penugasan-page .filter-form input::placeholder {
+    color: #91a99a !important;
+}
+
+html[data-theme="dark"] .penugasan-page .table {
+    --bs-table-bg: #17291f;
+    --bs-table-color: #e5eee8;
+    --bs-table-border-color: #344d3c;
+    --bs-table-hover-bg: #20382a;
+    --bs-table-hover-color: #ffffff;
+    color: #e5eee8 !important;
+    border-color: #344d3c !important;
+}
+
+html[data-theme="dark"] .penugasan-page .table thead th {
+    background: #20382a !important;
+    color: #dcebe1 !important;
+    border-color: #405b49 !important;
+}
+
+html[data-theme="dark"] .penugasan-page .table tbody td {
+    background: #17291f !important;
+    color: #dcebe1 !important;
+    border-color: #344d3c !important;
+}
+
+html[data-theme="dark"] .penugasan-page .table tbody tr:hover td {
+    background: #20382a !important;
+}
+
+html[data-theme="dark"] .penugasan-page .text-muted {
+    color: #a7bcad !important;
+}
+
+/* DATA LAPORAN */
+html[data-theme="dark"] .uptd-laporan-page {
+    color: #e5eee8;
+}
+
+html[data-theme="dark"] .uptd-laporan-page h4 {
+    color: #e5eee8 !important;
+}
+
+html[data-theme="dark"] .uptd-laporan-page .card {
+    background: #17291f !important;
+    border: 1px solid #344d3c !important;
+    color: #e5eee8 !important;
+}
+
+html[data-theme="dark"] .uptd-laporan-page .summary-label {
+    color: #a7bcad !important;
+}
+
+html[data-theme="dark"] .uptd-laporan-page .summary-number {
+    color: #e5eee8 !important;
+}
+
+html[data-theme="dark"] .uptd-laporan-page .form-control,
+html[data-theme="dark"] .uptd-laporan-page .form-select {
+    background-color: #102219 !important;
+    color: #e5eee8 !important;
+    border-color: #405b49 !important;
+}
+
+html[data-theme="dark"] .uptd-laporan-page .form-control::placeholder {
+    color: #91a99a !important;
+}
+
+html[data-theme="dark"] .uptd-laporan-page .table {
+    --bs-table-bg: #17291f;
+    --bs-table-color: #e5eee8;
+    --bs-table-border-color: #344d3c;
+    --bs-table-hover-bg: #20382a;
+    --bs-table-hover-color: #ffffff;
+    color: #e5eee8 !important;
+    border-color: #344d3c !important;
+}
+
+html[data-theme="dark"] .uptd-laporan-page .table thead th,
+html[data-theme="dark"] .uptd-laporan-page .table thead.table-light th {
+    background: #20382a !important;
+    color: #dcebe1 !important;
+    border-color: #405b49 !important;
+}
+
+html[data-theme="dark"] .uptd-laporan-page .table tbody td {
+    background: #17291f !important;
+    color: #dcebe1 !important;
+    border-color: #344d3c !important;
+}
+
+html[data-theme="dark"] .uptd-laporan-page .table tbody tr:hover td {
+    background: #20382a !important;
+}
+
+html[data-theme="dark"] .uptd-laporan-page .text-muted {
+    color: #a7bcad !important;
+}
+
+html[data-theme="dark"] .uptd-laporan-page .btn-outline-secondary {
+    color: #dcebe1 !important;
+    border-color: #587461 !important;
+}
+
+html[data-theme="dark"] .uptd-laporan-page .btn-outline-secondary:hover {
+    background: #294333 !important;
+}
+
+/* DETAIL LAPORAN */
+html[data-theme="dark"] .uptd-detail-laporan-page {
+    color: #e5eee8;
+}
+
+html[data-theme="dark"] .uptd-detail-laporan-page .detail-card {
+    background: #17291f !important;
+    border-color: #344d3c !important;
+    color: #e5eee8 !important;
+}
+
+html[data-theme="dark"] .uptd-detail-laporan-page .detail-card h5,
+html[data-theme="dark"] .uptd-detail-laporan-page .detail-value,
+html[data-theme="dark"] .uptd-detail-laporan-page .timeline-title {
+    color: #e5eee8 !important;
+}
+
+html[data-theme="dark"] .uptd-detail-laporan-page .detail-label,
+html[data-theme="dark"] .uptd-detail-laporan-page .timeline-date,
+html[data-theme="dark"] .uptd-detail-laporan-page .timeline-note {
+    color: #a7bcad !important;
+}
+
+html[data-theme="dark"] .uptd-detail-laporan-page .foto-item {
+    background: #102219 !important;
+    border-color: #405b49 !important;
+    color: #e5eee8 !important;
+}
+
+html[data-theme="dark"] .uptd-detail-laporan-page .timeline {
+    border-left-color: #405b49 !important;
+}
+
+html[data-theme="dark"] .uptd-detail-laporan-page .timeline-item::before {
+    border-color: #17291f !important;
+}
+
+html[data-theme="dark"] .uptd-detail-laporan-page .form-section {
+    border-top-color: #405b49 !important;
+}
+
+html[data-theme="dark"] .uptd-detail-laporan-page .info-note {
+    background: #20382a !important;
+    border-color: #405b49 !important;
+    color: #dcebe1 !important;
+}
+
+html[data-theme="dark"] .uptd-detail-laporan-page .text-muted {
+    color: #a7bcad !important;
+}
+
+/* DARK MODE KARTU RINCIAN KELUHAN MASYARAKAT */
+html[data-theme="dark"] .keluhan-item {
+    background: #1b3025 !important;
+    border-color: #405b49 !important;
+    color: #e5eee8 !important;
+}
+
+html[data-theme="dark"] .keluhan-item strong,
+html[data-theme="dark"] .keluhan-item p,
+html[data-theme="dark"] .keluhan-item span,
+html[data-theme="dark"] .keluhan-item div {
+    color: #dce9df !important;
+}
+
+html[data-theme="dark"] .keluhan-item small {
+    color: #a7bcad !important;
+}
+
+html[data-theme="dark"] .keluhan-item a {
+    color: #8ed6a8 !important;
+}
+
+
+/* FINAL ADMIN DARK MODE FIX 2026 */
+html[data-theme="dark"] .admin-dashboard {
+    color: #e5eee8 !important;
+}
+
+/* Kartu statistik dan seluruh panel dashboard */
+html[data-theme="dark"] .admin-dashboard .stat-card,
+html[data-theme="dark"] .admin-dashboard .panel,
+html[data-theme="dark"] .admin-dashboard .chart-card,
+html[data-theme="dark"] .admin-dashboard .simple-card,
+html[data-theme="dark"] .admin-dashboard .card {
+    background: #19271f !important;
+    color: #e5eee8 !important;
+    border-color: #35483b !important;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, .16) !important;
+}
+
+/* Header panel */
+html[data-theme="dark"] .admin-dashboard .panel-heading,
+html[data-theme="dark"] .admin-dashboard .card-header {
+    background: #203128 !important;
+    color: #e5eee8 !important;
+    border-color: #35483b !important;
+}
+
+/* Area isi panel dan grafik */
+html[data-theme="dark"] .admin-dashboard .panel-body,
+html[data-theme="dark"] .admin-dashboard .card-body,
+html[data-theme="dark"] .admin-dashboard .chart-container,
+html[data-theme="dark"] .admin-dashboard .chart-wrapper {
+    background: #19271f !important;
+    color: #e5eee8 !important;
+    border-color: #35483b !important;
+}
+
+/* Tabel laporan terbaru */
+html[data-theme="dark"] .admin-dashboard .table-responsive {
+    background: #19271f !important;
+}
+
+html[data-theme="dark"] .admin-dashboard table,
+html[data-theme="dark"] .admin-dashboard .table {
+    --bs-table-bg: #19271f !important;
+    --bs-table-color: #dce8df !important;
+    --bs-table-border-color: #35483b !important;
+    --bs-table-striped-bg: #203128 !important;
+    --bs-table-striped-color: #e5eee8 !important;
+    --bs-table-hover-bg: #263a2e !important;
+    --bs-table-hover-color: #ffffff !important;
+    background: #19271f !important;
+    color: #dce8df !important;
+}
+
+html[data-theme="dark"] .admin-dashboard table thead th,
+html[data-theme="dark"] .admin-dashboard .table thead th {
+    background: #263a2e !important;
+    color: #e5eee8 !important;
+    border-color: #405647 !important;
+}
+
+html[data-theme="dark"] .admin-dashboard table tbody td,
+html[data-theme="dark"] .admin-dashboard .table tbody td {
+    background: #19271f !important;
+    color: #dce8df !important;
+    border-color: #35483b !important;
+}
+
+html[data-theme="dark"] .admin-dashboard table tbody tr:hover td,
+html[data-theme="dark"] .admin-dashboard .table tbody tr:hover td {
+    background: #263a2e !important;
+}
+
+/* Teks dan keterangan */
+html[data-theme="dark"] .admin-dashboard h1,
+html[data-theme="dark"] .admin-dashboard h2,
+html[data-theme="dark"] .admin-dashboard h3,
+html[data-theme="dark"] .admin-dashboard h4,
+html[data-theme="dark"] .admin-dashboard h5,
+html[data-theme="dark"] .admin-dashboard strong,
+html[data-theme="dark"] .admin-dashboard .fw-semibold {
+    color: #edf5ef !important;
+}
+
+html[data-theme="dark"] .admin-dashboard p,
+html[data-theme="dark"] .admin-dashboard small,
+html[data-theme="dark"] .admin-dashboard .text-muted,
+html[data-theme="dark"] .admin-dashboard .text-secondary {
+    color: #a9b9ae !important;
+}
+
+/* Input, pencarian, dan pilihan */
+html[data-theme="dark"] .admin-dashboard input,
+html[data-theme="dark"] .admin-dashboard select,
+html[data-theme="dark"] .admin-dashboard textarea,
+html[data-theme="dark"] .admin-dashboard .form-control,
+html[data-theme="dark"] .admin-dashboard .form-select {
+    background-color: #17251d !important;
+    color: #e5eee8 !important;
+    border-color: #405647 !important;
+}
+
+html[data-theme="dark"] .admin-dashboard input::placeholder,
+html[data-theme="dark"] .admin-dashboard textarea::placeholder {
+    color: #91a596 !important;
+}
+
+/* Dropdown dan pagination */
+html[data-theme="dark"] .admin-dashboard .dropdown-menu {
+    background: #203128 !important;
+    border-color: #405647 !important;
+}
+
+html[data-theme="dark"] .admin-dashboard .dropdown-item {
+    color: #e5eee8 !important;
+}
+
+html[data-theme="dark"] .admin-dashboard .dropdown-item:hover {
+    background: #2b4334 !important;
+}
+
+html[data-theme="dark"] .admin-dashboard .pagination .page-link {
+    background: #203128 !important;
+    color: #dce8df !important;
+    border-color: #405647 !important;
+}
+
+/* Ikon statistik */
+html[data-theme="dark"] .admin-dashboard .stat-icon {
+    background: #294b35 !important;
+    color: #a2e3b6 !important;
+    border-color: #405d49 !important;
+}
+
+/* Badge dan status */
+html[data-theme="dark"] .admin-dashboard .badge {
+    border-color: #405647;
+}
+
+/* Tombol outline */
+html[data-theme="dark"] .admin-dashboard .btn-outline-secondary,
+html[data-theme="dark"] .admin-dashboard .btn-outline-dark {
+    color: #dce8df !important;
+    border-color: #607568 !important;
+}
+
+html[data-theme="dark"] .admin-dashboard .btn-outline-secondary:hover,
+html[data-theme="dark"] .admin-dashboard .btn-outline-dark:hover {
+    background: #304638 !important;
+    color: #ffffff !important;
+}
+
+/* ==========================================================
+   ADMIN ANALYTICS DARK MODE PATCH V1
+   ========================================================== */
+
+html[data-theme="dark"] .admin-dashboard .admin-analytics .analytics-card {
+    background: #19271f !important;
+    color: #e5eee8 !important;
+    border: 1px solid #35483b !important;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, .16) !important;
+}
+
+html[data-theme="dark"] .admin-dashboard .admin-analytics .analytics-card-heading h6,
+html[data-theme="dark"] .admin-dashboard .admin-analytics .analytics-doughnut-center strong {
+    color: #edf5ef !important;
+}
+
+html[data-theme="dark"] .admin-dashboard .admin-analytics .analytics-card-heading small,
+html[data-theme="dark"] .admin-dashboard .admin-analytics .analytics-doughnut-center span,
+html[data-theme="dark"] .admin-dashboard .admin-analytics .analytics-doughnut-center small,
+html[data-theme="dark"] .admin-dashboard .admin-analytics .analytics-footnote {
+    color: #a9b9ae !important;
+}
+
+html[data-theme="dark"] .admin-dashboard .admin-analytics .analytics-eyebrow,
+html[data-theme="dark"] .admin-dashboard .admin-analytics .analytics-kicker {
+    color: #8bd6a7 !important;
+}
+
+html[data-theme="dark"] .admin-dashboard .admin-analytics .analytics-live {
+    background: #203b2c !important;
+    border-color: #3b6249 !important;
+    color: #a6e2b8 !important;
+}
+
+html[data-theme="dark"] .admin-dashboard .admin-analytics .analytics-legend-item {
+    color: #dce8df !important;
+}
+
+html[data-theme="dark"] .admin-dashboard .admin-analytics .analytics-legend-item:hover {
+    background: #263a2e !important;
+}
+
+html[data-theme="dark"] .admin-dashboard .admin-analytics .analytics-select {
+    background-color: #17251d !important;
+    color: #e5eee8 !important;
+    border-color: #405647 !important;
+}
+
+html[data-theme="dark"] .admin-dashboard .admin-analytics .analytics-select option {
+    background: #19271f;
+    color: #e5eee8;
+}
+
+html[data-theme="dark"] .admin-dashboard .admin-analytics .btn-outline-success {
+    color: #9cdbb0 !important;
+    border-color: #527c61 !important;
+}
+
+html[data-theme="dark"] .admin-dashboard .admin-analytics .btn-outline-success:hover {
+    background: #294b35 !important;
+    color: #ffffff !important;
+}
+
+
+/* ==========================================================
+   ADMIN ANALYTICS DARK MODE PATCH V2
+   Selector langsung sesuai struktur dashboard aktual
+   ========================================================== */
+
+html[data-theme="dark"] .admin-analytics .analytics-card {
+    background: #19271f !important;
+    color: #e5eee8 !important;
+    border: 1px solid #35483b !important;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, .16) !important;
+}
+
+html[data-theme="dark"] .admin-analytics .analytics-card-heading,
+html[data-theme="dark"] .admin-analytics .analytics-card-heading h6,
+html[data-theme="dark"] .admin-analytics .analytics-doughnut-center strong {
+    color: #edf5ef !important;
+}
+
+html[data-theme="dark"] .admin-analytics .analytics-card-heading small,
+html[data-theme="dark"] .admin-analytics .analytics-doughnut-center span,
+html[data-theme="dark"] .admin-analytics .analytics-doughnut-center small,
+html[data-theme="dark"] .admin-analytics .analytics-footnote,
+html[data-theme="dark"] .admin-analytics p {
+    color: #a9b9ae !important;
+}
+
+html[data-theme="dark"] .admin-analytics .analytics-live {
+    background: #203a2b !important;
+    color: #bce8c9 !important;
+    border-color: #365b42 !important;
+}
+
+html[data-theme="dark"] .admin-analytics .analytics-select {
+    background-color: #1d2b22 !important;
+    color: #e5eee8 !important;
+    border-color: #435849 !important;
+}
+
+html[data-theme="dark"] .admin-analytics .analytics-select option {
+    background: #1d2b22 !important;
+    color: #e5eee8 !important;
+}
+
+html[data-theme="dark"] .admin-analytics .analytics-legend-item,
+html[data-theme="dark"] .admin-analytics .analytics-status-legend {
+    color: #d3e0d7 !important;
+}
+
+html[data-theme="dark"] .admin-analytics .analytics-heading h5 {
+    color: #edf5ef !important;
+}
+
+html[data-theme="dark"] .admin-analytics .analytics-heading .text-secondary {
+    color: #a9b9ae !important;
+}
+
+html[data-theme="dark"] .admin-analytics .analytics-chart-wrap,
+html[data-theme="dark"] .admin-analytics .analytics-trend-wrap,
+html[data-theme="dark"] .admin-analytics .analytics-status-wrap,
+html[data-theme="dark"] .admin-analytics .analytics-region-wrap {
+    color: #e5eee8 !important;
+}

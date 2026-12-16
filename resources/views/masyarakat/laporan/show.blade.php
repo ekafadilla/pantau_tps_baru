@@ -93,7 +93,7 @@
                     <div class="detail-value">
                         @if ($laporan->latitude && $laporan->longitude)
                             <code>{{ $laporan->latitude }}, {{ $laporan->longitude }}</code>
-                            <a href="https://google.com{{ $laporan->latitude }},{{ $laporan->longitude }}" target="_blank" rel="noopener noreferrer" style="display:inline-block; margin-left:10px; padding:4px 10px; background:#176b43; color:#fff; border-radius:6px; font-size:12px; text-decoration:none;">Buka di Google Maps</a>
+                            <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($laporan->latitude . ',' . $laporan->longitude) }}" target="_blank" rel="noopener noreferrer" style="display:inline-block; margin-left:10px; padding:4px 10px; background:#176b43; color:#fff; border-radius:6px; font-size:12px; text-decoration:none;">Buka di Google Maps</a>
                         @else
                             <span style="color:#b42318;">Koordinat GPS tidak tersedia</span>
                         @endif
@@ -115,7 +115,7 @@
                 </div>
                 <div class="detail-body" style="display:flex; flex-direction:column; gap:12px;">
                     @foreach ($laporan->keluhans as $idx => $keluhan)
-                        <div style="padding:14px; border:1px solid #dce8df; border-radius:8px; background:#f8fbf8;">
+                        <div class="keluhan-item" style="padding:14px; border:1px solid #dce8df; border-radius:8px; background:#f8fbf8;">
                             <div style="display:flex; justify-content:space-between; font-size:12px; color:#52685a; margin-bottom:6px;">
                                 <strong>#{{ $idx + 1 }} - {{ ucfirst(str_replace('_', ' ', $keluhan->kategori_kondisi)) }}</strong>
                                 <span>{{ $keluhan->created_at?->format('d M Y, H:i') }}</span>

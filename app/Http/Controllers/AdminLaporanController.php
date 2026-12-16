@@ -58,8 +58,11 @@ class AdminLaporanController extends Controller
         }
 
         if ($idWilayah !== null && $idWilayah !== '') {
-            $query->whereHas('tps', function ($tps) use ($idWilayah) {
-                $tps->where('id_wilayah', $idWilayah);
+            $query->where(function ($q) use ($idWilayah) {
+                $q->where('id_wilayah', $idWilayah)
+                    ->orWhereHas('tps', function ($tps) use ($idWilayah) {
+                        $tps->where('id_wilayah', $idWilayah);
+                    });
             });
         }
 

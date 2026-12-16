@@ -3015,8 +3015,8 @@ body footer.landing-footer .footer-bottom {
                 <div class="hero-collage">
                     <div class="collage-main">
                         <img
-                            src="https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=1000&q=85"
-                            alt="Ilustrasi pengelolaan sampah"
+                            src="{{ asset('images/hero-dlh-indramayu.jpg') }}"
+                            alt="Dokumentasi kegiatan DLH Kabupaten Indramayu"
                         >
                     </div>
 

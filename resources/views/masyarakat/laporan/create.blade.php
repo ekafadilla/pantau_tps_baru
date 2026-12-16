@@ -1,9 +1,9 @@
-﻿@extends('layouts.masyarakat')
+@extends('layouts.masyarakat')
 
 @section('header', 'Buat Laporan')
 
 @section('content')
-<div class="page-heading">
+<div class="page-heading masyarakat-buat-laporan-page">
     <div>
         <h1 class="page-title">Buat Laporan</h1>
         <p class="page-description">
@@ -17,7 +17,7 @@
 </div>
 
 @if ($errors->any())
-    <div class="form-alert form-alert-error">
+    <div class="form-alert form-alert-error masyarakat-buat-laporan-page">
         <strong>Laporan belum dapat dikirim.</strong>
         <p>Periksa kembali isian berikut:</p>
         <ul>
@@ -29,14 +29,14 @@
 @endif
 
 @if (session('success'))
-    <div class="form-alert form-alert-success">
+    <div class="form-alert form-alert-success masyarakat-buat-laporan-page">
         {{ session('success') }}
     </div>
 @endif
 
-<div class="report-layout">
-    <div class="app-panel report-form-panel">
-        <div class="app-panel-header">
+<div class="report-layout masyarakat-buat-laporan-page">
+    <div class="app-panel report-form-panel masyarakat-buat-laporan-page">
+        <div class="app-panel-header masyarakat-buat-laporan-page">
             <div>
                 <h3 class="app-panel-title">Formulir Pengaduan</h3>
                 <p class="panel-description">
@@ -51,13 +51,13 @@
               class="report-form">
             @csrf
 
-            <div class="form-section">
+            <div class="form-section masyarakat-buat-laporan-page">
                 <h4 class="form-section-title">Informasi Laporan</h4>
                 <p class="form-section-description">
                     Isi informasi dasar mengenai kondisi yang ditemukan.
                 </p>
 
-                <div class="form-group">
+                <div class="form-group masyarakat-buat-laporan-page">
                     <label for="jenis_laporan">
                         Jenis Laporan <span class="required-mark">*</span>
                     </label>
@@ -83,7 +83,7 @@
                     @enderror
                 </div>
 
-                <div class="form-group" id="kecamatan-tps-field">
+                <div class="form-group masyarakat-buat-laporan-page" id="kecamatan-tps-field">
                     <label for="kecamatan-tps">
                         Pilih Kecamatan <span class="required-mark">*</span>
                     </label>
@@ -104,7 +104,7 @@
                     </small>
                 </div>
 
-                <div class="form-group" id="tps-field">
+                <div class="form-group masyarakat-buat-laporan-page" id="tps-field">
                     <label for="id_tps">
                         Pilih TPS <span class="required-mark">*</span>
                     </label>
@@ -132,7 +132,7 @@
                 </div>
 
 
-                <div class="form-group">
+                <div class="form-group masyarakat-buat-laporan-page">
                     <label for="lokasi">
                         Alamat atau Lokasi Kejadian
                         <span class="required-mark">*</span>
@@ -154,7 +154,7 @@
                         <small class="field-error">{{ $message }}</small>
                     @enderror
 
-                    <div class="form-group" id="sisi-jalan-field" style="display: none;">
+                    <div class="form-group masyarakat-buat-laporan-page" id="sisi-jalan-field" style="display: none;">
                         <label for="sisi_jalan">
                             Posisi Sisi Jalan <span class="required-mark">*</span>
                         </label>
@@ -199,7 +199,7 @@
                     <input type="hidden" name="gps_longitude" id="gps_longitude" value="{{ old('gps_longitude') }}">
                     <input type="hidden" name="akurasi_gps" id="akurasi_gps" value="{{ old('akurasi_gps') }}">
 
-                    <div class="form-group" id="kecamatan-field" style="display: none;">
+                    <div class="form-group masyarakat-buat-laporan-page" id="kecamatan-field" style="display: none;">
                         <label for="kecamatan">
                             Kecamatan <span class="required-mark">*</span>
                         </label>
@@ -242,7 +242,7 @@
                     @enderror
                 </div>
 
-                <div class="form-group">
+                <div class="form-group masyarakat-buat-laporan-page">
                     <label for="keterangan">
                         Deskripsi Laporan <span class="text-muted">(Opsional)</span>
                     </label>
@@ -264,14 +264,14 @@
                 </div>
             </div>
 
-            <div class="form-section">
+            <div class="form-section masyarakat-buat-laporan-page">
                 <h4 class="form-section-title">Penilaian</h4>
                 <p class="form-section-description">
                     Pilih kondisi yang paling sesuai dengan keadaan sampah di lokasi laporan.
                     Penilaian ini digunakan sistem untuk memberikan rekomendasi tingkat urgensi awal.
                 </p>
 
-                <div class="form-group">
+                <div class="form-group masyarakat-buat-laporan-page">
                     <label for="kepenuhan_tps">1. Tingkat Kepenuhan TPS <span class="required-mark">*</span></label>
                     <select name="kepenuhan_tps" id="kepenuhan_tps" required>
                         <option value="">-- Pilih kondisi --</option>
@@ -285,7 +285,7 @@
                     @enderror
                 </div>
 
-                <div class="form-group">
+                <div class="form-group masyarakat-buat-laporan-page">
                     <label for="sampah_meluber">2. Kondisi Sampah Meluber <span class="required-mark">*</span></label>
                     <select name="sampah_meluber" id="sampah_meluber" required>
                         <option value="">-- Pilih kondisi --</option>
@@ -299,7 +299,7 @@
                     @enderror
                 </div>
 
-                <div class="form-group">
+                <div class="form-group masyarakat-buat-laporan-page">
                     <label for="dampak_lingkungan">3. Dampak terhadap Lingkungan <span class="required-mark">*</span></label>
                     <select name="dampak_lingkungan" id="dampak_lingkungan" required>
                         <option value="">-- Pilih kondisi --</option>
@@ -313,7 +313,7 @@
                     @enderror
                 </div>
 
-                <div class="form-group">
+                <div class="form-group masyarakat-buat-laporan-page">
                     <label for="bau_hama">4. Bau Tidak Sedap dan Hama <span class="required-mark">*</span></label>
                     <select name="bau_hama" id="bau_hama" required>
                         <option value="">-- Pilih kondisi --</option>
@@ -327,7 +327,7 @@
                     @enderror
                 </div>
 
-                <div class="form-group">
+                <div class="form-group masyarakat-buat-laporan-page">
                     <label for="gangguan_masyarakat">5. Gangguan terhadap Aktivitas Masyarakat <span class="required-mark">*</span></label>
                     <select name="gangguan_masyarakat" id="gangguan_masyarakat" required>
                         <option value="">-- Pilih kondisi --</option>
@@ -346,19 +346,19 @@
                     Pilih berdasarkan keadaan yang benar-benar terlihat.
                 </small>
             </div>
-            <div class="form-section">
+            <div class="form-section masyarakat-buat-laporan-page">
                 <h4 class="form-section-title">Foto Pendukung</h4>
                 <p class="form-section-description">
                     Tambahkan foto sebagai bukti kondisi di lokasi.
                 </p>
 
-                <div class="form-group">
+                <div class="form-group masyarakat-buat-laporan-page">
                     <label for="foto">
                         Unggah Foto <span class="required-mark">*</span>
                     </label>
 
-                    <div class="upload-box">
-                        <div class="upload-icon">+</div>
+                    <div class="upload-box masyarakat-buat-laporan-page">
+                        <div class="upload-icon masyarakat-buat-laporan-page">+</div>
 
                         <strong>Pilih foto dari perangkat</strong>
 
@@ -392,7 +392,7 @@
                 </div>
             </div>
 
-            <div class="form-note">
+            <div class="form-note masyarakat-buat-laporan-page">
                 <strong>Perhatian</strong>
                 <p>
                     Pastikan informasi yang dimasukkan benar. Setelah dikirim,
@@ -400,17 +400,17 @@
                 </p>
             </div>
 
-            <div class="report-location-status" id="status-gps" style="margin-bottom: 16px;">
+            <div class="report-location-status masyarakat-buat-laporan-page" id="status-gps" style="margin-bottom: 16px;">
                 Mengambil lokasi perangkat...
             </div>
 
-            <div class="form-footer">
+            <div class="form-footer masyarakat-buat-laporan-page">
                 <a href="{{ route('masyarakat.laporan.index') }}"
                    class="btn-app-outline">
                     Batal
                 </a>
 
-                <button type="submit" class="btn-app-primary">
+                <button type="submit" class="btn-app-primary" id="btn-kirim-laporan" disabled aria-disabled="true">
                     Kirim Laporan
                 </button>
             </div>
@@ -543,37 +543,37 @@
     </div>
 
     <aside class="app-panel instruction-panel">
-        <div class="app-panel-header">
+        <div class="app-panel-header masyarakat-buat-laporan-page">
             <h3 class="app-panel-title">Panduan Pelaporan</h3>
         </div>
 
-        <div class="instruction-list">
-            <div class="instruction-item">
-                <div class="instruction-number">1</div>
+        <div class="instruction-list masyarakat-buat-laporan-page">
+            <div class="instruction-item masyarakat-buat-laporan-page">
+                <div class="instruction-number masyarakat-buat-laporan-page">1</div>
                 <div>
                     <strong>Pilih TPS</strong>
                     <p>Pilih TPS yang berkaitan dengan lokasi kejadian.</p>
                 </div>
             </div>
 
-            <div class="instruction-item">
-                <div class="instruction-number">2</div>
+            <div class="instruction-item masyarakat-buat-laporan-page">
+                <div class="instruction-number masyarakat-buat-laporan-page">2</div>
                 <div>
                     <strong>Isi informasi</strong>
                     <p>Jelaskan lokasi dan kondisi sampah dengan jelas.</p>
                 </div>
             </div>
 
-            <div class="instruction-item">
-                <div class="instruction-number">3</div>
+            <div class="instruction-item masyarakat-buat-laporan-page">
+                <div class="instruction-number masyarakat-buat-laporan-page">3</div>
                 <div>
                     <strong>Tambahkan foto</strong>
                     <p>Gunakan foto yang sesuai dengan kondisi sebenarnya.</p>
                 </div>
             </div>
 
-            <div class="instruction-item">
-                <div class="instruction-number">4</div>
+            <div class="instruction-item masyarakat-buat-laporan-page">
+                <div class="instruction-number masyarakat-buat-laporan-page">4</div>
                 <div>
                     <strong>Kirim laporan</strong>
                     <p>Pantau perkembangan laporan melalui menu Laporan Saya.</p>
@@ -993,6 +993,209 @@
     html[data-theme="dark"] .field-hint {
         color: #a8cbb2 !important;
     }
+
+    /* FIX FINAL DARK MODE FORM MASYARAKAT */
+
+    html[data-theme="dark"] .masyarakat-buat-laporan-page {
+        color: #e5eee8 !important;
+    }
+
+    html[data-theme="dark"] .report-layout {
+        color: #e5eee8 !important;
+    }
+
+    html[data-theme="dark"] .report-form-panel,
+    html[data-theme="dark"] .instruction-panel,
+    html[data-theme="dark"] .app-panel {
+        background: #192a21 !important;
+        border-color: #354c3d !important;
+        color: #e5eee8 !important;
+    }
+
+    html[data-theme="dark"] .app-panel-header,
+    html[data-theme="dark"] .form-section {
+        background: #1d3227 !important;
+        border-color: #354c3d !important;
+        color: #e5eee8 !important;
+    }
+
+    html[data-theme="dark"] .app-panel-title,
+    html[data-theme="dark"] .form-section-title,
+    html[data-theme="dark"] .page-title,
+    html[data-theme="dark"] .form-group label,
+    html[data-theme="dark"] .form-group strong {
+        color: #e5eee8 !important;
+    }
+
+    html[data-theme="dark"] .panel-description,
+    html[data-theme="dark"] .page-description,
+    html[data-theme="dark"] .form-section-description,
+    html[data-theme="dark"] .field-hint,
+    html[data-theme="dark"] .text-muted {
+        color: #a9c0b0 !important;
+    }
+
+    /* INPUT, SELECT, TEXTAREA */
+    html[data-theme="dark"] .masyarakat-buat-laporan-page input:not([type="checkbox"]):not([type="radio"]),
+    html[data-theme="dark"] .masyarakat-buat-laporan-page select,
+    html[data-theme="dark"] .masyarakat-buat-laporan-page textarea {
+        background-color: #243b2e !important;
+        color: #e5eee8 !important;
+        border-color: #496653 !important;
+        color-scheme: dark;
+    }
+
+    html[data-theme="dark"] .masyarakat-buat-laporan-page select option {
+        background: #243b2e !important;
+        color: #e5eee8 !important;
+    }
+
+    html[data-theme="dark"] .masyarakat-buat-laporan-page input::placeholder,
+    html[data-theme="dark"] .masyarakat-buat-laporan-page textarea::placeholder {
+        color: #a8bdad !important;
+        opacity: 1;
+    }
+
+    html[data-theme="dark"] .masyarakat-buat-laporan-page input:focus,
+    html[data-theme="dark"] .masyarakat-buat-laporan-page select:focus,
+    html[data-theme="dark"] .masyarakat-buat-laporan-page textarea:focus {
+        border-color: #63b982 !important;
+        box-shadow: 0 0 0 3px rgba(99,185,130,.16) !important;
+    }
+
+    /* UPLOAD FOTO */
+    html[data-theme="dark"] .upload-box {
+        background: #243b2e !important;
+        border-color: #587761 !important;
+        color: #e5eee8 !important;
+    }
+
+    html[data-theme="dark"] .upload-box strong,
+    html[data-theme="dark"] .upload-box p,
+    html[data-theme="dark"] .upload-box label {
+        color: #e5eee8 !important;
+    }
+
+    html[data-theme="dark"] .upload-icon {
+        background: #315440 !important;
+        color: #b8edc9 !important;
+    }
+
+    /* KOTAK PERHATIAN DAN GPS */
+    html[data-theme="dark"] .form-note,
+    html[data-theme="dark"] .report-location-status {
+        background: #243b2e !important;
+        border-color: #496653 !important;
+        color: #dce9df !important;
+    }
+
+    html[data-theme="dark"] .form-note strong,
+    html[data-theme="dark"] .form-note p,
+    html[data-theme="dark"] .report-location-status {
+        color: #dce9df !important;
+    }
+
+    /* PANDUAN PELAPORAN */
+    html[data-theme="dark"] .instruction-list {
+        background: #192a21 !important;
+        color: #e5eee8 !important;
+    }
+
+    html[data-theme="dark"] .instruction-item {
+        background: #1d3227 !important;
+        border-color: #354c3d !important;
+        color: #e5eee8 !important;
+    }
+
+    html[data-theme="dark"] .instruction-item strong,
+    html[data-theme="dark"] .instruction-item p {
+        color: #dce9df !important;
+    }
+
+    html[data-theme="dark"] .instruction-number {
+        background: #315440 !important;
+        color: #c4f0d1 !important;
+    }
+
+    /* ALERT */
+    html[data-theme="dark"] .form-alert-success {
+        background: #1d3829 !important;
+        border-color: #426c50 !important;
+        color: #bce8c9 !important;
+    }
+
+    html[data-theme="dark"] .form-alert-error {
+        background: #3a2424 !important;
+        border-color: #754747 !important;
+        color: #ffcaca !important;
+    }
+
+    /* TOMBOL */
+    html[data-theme="dark"] .form-footer .btn-app-outline,
+    html[data-theme="dark"] .page-heading .btn-app-outline {
+        background: #243b2e !important;
+        border-color: #496653 !important;
+        color: #e5eee8 !important;
+    }
+
+    html[data-theme="dark"] .form-footer .btn-app-outline:hover,
+    html[data-theme="dark"] .page-heading .btn-app-outline:hover {
+        background: #315440 !important;
+        color: #ffffff !important;
+    }
+
+    html[data-theme="dark"] .required-mark {
+        color: #ff9292 !important;
+    }
+
+    html[data-theme="dark"] .masyarakat-buat-laporan-page input[type="file"] {
+        background: transparent !important;
+        color: #dce9df !important;
+    }
+
+    @media (max-width: 768px) {
+        html[data-theme="dark"] .report-layout {
+            gap: 16px;
+        }
+
+        html[data-theme="dark"] .report-form-panel,
+        html[data-theme="dark"] .instruction-panel {
+            border-radius: 10px;
+        }
+    }
+
+    /* FIX KONTRAS FINAL PANDUAN MASYARAKAT */
+
+    html[data-theme="dark"] .instruction-panel .instruction-list {
+        background: #192a21 !important;
+        border-color: #354c3d !important;
+        color: #e5eee8 !important;
+    }
+
+    html[data-theme="dark"] .instruction-panel .instruction-item {
+        background: #243b2e !important;
+        border: 1px solid #496653 !important;
+        color: #e5eee8 !important;
+    }
+
+    html[data-theme="dark"] .instruction-panel .instruction-item strong {
+        color: #e5eee8 !important;
+    }
+
+    html[data-theme="dark"] .instruction-panel .instruction-item p {
+        color: #c2d5c8 !important;
+    }
+
+    html[data-theme="dark"] .instruction-panel .instruction-number {
+        background: #315440 !important;
+        color: #ffffff !important;
+    }
+
+    html[data-theme="dark"] .instruction-panel h2,
+    html[data-theme="dark"] .instruction-panel h3,
+    html[data-theme="dark"] .instruction-panel .app-panel-title {
+        color: #e5eee8 !important;
+    }
 </style>
 
 <script>
@@ -1029,42 +1232,141 @@
 </script>
 
 <script>
-    // Mengisi koordinat GPS perangkat sebelum laporan dikirim
+    // Mengambil dan memvalidasi GPS perangkat melalui server.
     document.addEventListener('DOMContentLoaded', function () {
         const form = document.querySelector('.report-form');
         const lat = document.getElementById('gps_latitude');
         const lng = document.getElementById('gps_longitude');
         const akurasi = document.getElementById('akurasi_gps');
         const status = document.getElementById('status-gps');
+        const tombol = document.getElementById('btn-kirim-laporan');
+        const urlValidasi = @json(route('masyarakat.validasi-gps'));
+
+        if (!form || !lat || !lng || !akurasi || !status || !tombol) {
+            return;
+        }
+
+        let gpsTerverifikasi = false;
+        let sedangMemeriksa = false;
+
+        function kunciTombol() {
+            gpsTerverifikasi = false;
+            tombol.disabled = true;
+            tombol.setAttribute('aria-disabled', 'true');
+        }
+
+        function bukaTombol() {
+            gpsTerverifikasi = true;
+            tombol.disabled = false;
+            tombol.setAttribute('aria-disabled', 'false');
+        }
+
+        function gagalGps(pesan) {
+            lat.value = '';
+            lng.value = '';
+            akurasi.value = '';
+            kunciTombol();
+            status.textContent = pesan;
+        }
+
+        async function periksaKeServer(latitude, longitude) {
+            const params = new URLSearchParams({
+                lat: latitude,
+                lng: longitude
+            });
+
+            const response = await fetch(urlValidasi + '?' + params.toString(), {
+                method: 'GET',
+                credentials: 'same-origin',
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('Server gagal memeriksa lokasi perangkat.');
+            }
+
+            return await response.json();
+        }
 
         function ambilGps() {
-            status.textContent = 'Mengambil lokasi perangkat...';
+            kunciTombol();
+            status.textContent = 'Sedang mengambil dan memeriksa lokasi perangkat...';
 
-            if (!navigator.geolocation) {
-                status.textContent = 'Browser tidak mendukung lokasi.';
+            if (!window.isSecureContext) {
+                gagalGps('Akses GPS membutuhkan HTTPS atau localhost. Tombol kirim dikunci.');
                 return;
             }
 
-            navigator.geolocation.getCurrentPosition(function (pos) {
-                lat.value = pos.coords.latitude;
-                lng.value = pos.coords.longitude;
+            if (!navigator.geolocation) {
+                gagalGps('Browser tidak mendukung GPS. Tombol kirim dikunci.');
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(async function (pos) {
+                if (sedangMemeriksa) {
+                    return;
+                }
+
+                sedangMemeriksa = true;
+
+                const latitude = pos.coords.latitude;
+                const longitude = pos.coords.longitude;
+
+                lat.value = latitude;
+                lng.value = longitude;
                 akurasi.value = pos.coords.accuracy;
 
-                status.textContent = 'Lokasi perangkat: ' + lat.value + ', ' + lng.value +
-                    ' (akurasi Â±' + Math.round(pos.coords.accuracy) + ' m)';
-            }, function (err) {
-                status.textContent = 'Lokasi gagal diambil: ' + err.message;
-            }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+                status.textContent = 'GPS diperoleh. Memeriksa batas wilayah Indramayu...';
+
+                try {
+                    const hasil = await periksaKeServer(latitude, longitude);
+
+                    if (hasil.valid !== true) {
+                        gagalGps(hasil.pesan || 'Perangkat berada di luar Indramayu. Laporan tidak dapat dikirim.');
+                        return;
+                    }
+
+                    status.textContent =
+                        hasil.pesan + ' Akurasi GPS ±' +
+                        Math.round(pos.coords.accuracy) + ' meter.';
+
+                    bukaTombol();
+                } catch (error) {
+                    gagalGps('Validasi lokasi gagal. Periksa koneksi internet, lalu muat ulang halaman.');
+                } finally {
+                    sedangMemeriksa = false;
+                }
+            }, function (error) {
+                let pesan = 'GPS gagal diperoleh.';
+
+                if (error.code === 1) {
+                    pesan = 'Izin lokasi ditolak. Aktifkan izin lokasi browser untuk mengirim laporan.';
+                } else if (error.code === 2) {
+                    pesan = 'Lokasi perangkat tidak tersedia. Periksa pengaturan GPS HP.';
+                } else if (error.code === 3) {
+                    pesan = 'Pengambilan GPS melewati batas waktu. Silakan muat ulang halaman.';
+                }
+
+                gagalGps(pesan + ' Tombol kirim tetap dikunci.');
+            }, {
+                enableHighAccuracy: true,
+                timeout: 20000,
+                maximumAge: 0
+            });
         }
 
-        form.addEventListener('submit', function (e) {
-            if (!lat.value || !lng.value) {
-                e.preventDefault();
-                alert('Lokasi perangkat belum terbaca. Izinkan akses lokasi, lalu coba lagi.');
-                ambilGps();
+        form.addEventListener('submit', function (event) {
+            if (!gpsTerverifikasi || tombol.disabled || !lat.value || !lng.value) {
+                event.preventDefault();
+                kunciTombol();
+                status.textContent = 'Lokasi perangkat belum berhasil diverifikasi. Laporan tidak dapat dikirim.';
             }
         });
 
+        // Selalu mulai dalam kondisi terkunci.
+        kunciTombol();
         ambilGps();
     });
 </script>

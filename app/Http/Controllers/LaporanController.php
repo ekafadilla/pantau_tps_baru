@@ -160,6 +160,30 @@ class LaporanController extends Controller
         }
     }
 
+
+    /**
+     * Memeriksa apakah GPS perangkat berada di wilayah Kabupaten Indramayu.
+     */
+    public function validasiGpsPerangkat(Request $request)
+    {
+        $validated = $request->validate([
+            'lat' => ['required', 'numeric', 'between:-90,90'],
+            'lng' => ['required', 'numeric', 'between:-180,180'],
+        ]);
+
+        $beradaDiIndramayu = app(\App\Services\WilayahIndramayuService::class)
+            ->beradaDiIndramayu(
+                (float) $validated['lat'],
+                (float) $validated['lng']
+            );
+
+        return response()->json([
+            'valid' => $beradaDiIndramayu,
+            'pesan' => $beradaDiIndramayu
+                ? 'Lokasi perangkat terverifikasi berada di Kabupaten Indramayu.'
+                : 'Lokasi perangkat berada di luar wilayah layanan Kabupaten Indramayu. Anda tidak dapat mengirim laporan.',
+        ]);
+    }
     public function create()
     {
         $tps = Tps::orderBy('nama_tps')->get();

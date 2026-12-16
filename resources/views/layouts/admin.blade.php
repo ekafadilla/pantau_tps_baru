@@ -5,8 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-sipantau-tps.png') }}?v=1">
 
-    <title>@yield('title', 'Dashboard Admin') | SI PANTAU TPS</title>
+    <title>@hasSection('title')@yield('title')@else @yield('page-title', 'Dashboard')@endif | SI Pantau TPS</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
@@ -632,7 +633,7 @@
     </style>
 
     <link rel="stylesheet" href="{{ asset('css/ui-konsisten.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/tema-global.css') }}?v=3">
+    <link rel="stylesheet" href="{{ asset('css/tema-global.css') }}?v=4">
 
     <!-- Override akhir agar header admin tetap sejajar -->
     <style>

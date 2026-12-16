@@ -1,4 +1,4 @@
-﻿@extends('layouts.uptd')
+@extends('layouts.uptd')
 
 @section('title', 'Dashboard UPTD')
 @section('page-title', 'Dashboard')
@@ -341,7 +341,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (typeof Chart === 'undefined') return;
 
+    Chart.defaults.font.family = "'Inter', 'Segoe UI', sans-serif";
+    Chart.defaults.color = '#7b8981';
+
+    // GRAFIK TREN LAPORAN
     if (trenCanvas) {
+        const ctx = trenCanvas.getContext('2d');
+
+        const gradient = ctx.createLinearGradient(0, 0, 0, 260);
+        gradient.addColorStop(0, '#23875a');
+        gradient.addColorStop(1, '#a8d8bc');
+
         new Chart(trenCanvas, {
             type: 'bar',
             data: {
@@ -349,29 +359,76 @@ document.addEventListener('DOMContentLoaded', function () {
                 datasets: [{
                     label: 'Jumlah Laporan',
                     data: @json($grafikTrenData),
-                    backgroundColor: '#2c8058',
-                    borderRadius: 5,
-                    maxBarThickness: 35
+                    backgroundColor: gradient,
+                    borderRadius: 10,
+                    borderSkipped: false,
+                    maxBarThickness: 38,
+                    barPercentage: 0.58,
+                    categoryPercentage: 0.72,
+                    hoverBackgroundColor: '#176b43'
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                animation: {
+                    duration: 1000,
+                    easing: 'easeOutQuart'
+                },
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                },
                 plugins: {
-                    legend: { display: false }
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: '#173f2d',
+                        titleColor: '#ffffff',
+                        bodyColor: '#e1f1e7',
+                        padding: 12,
+                        cornerRadius: 10,
+                        displayColors: false,
+                        callbacks: {
+                            label: function (context) {
+                                return ' ' + context.parsed.y + ' laporan';
+                            }
+                        }
+                    }
                 },
                 scales: {
                     y: {
                         beginAtZero: true,
-                        ticks: { precision: 0 },
-                        grid: { color: '#edf1ee' }
+                        ticks: {
+                            precision: 0,
+                            padding: 10
+                        },
+                        border: {
+                            display: false
+                        },
+                        grid: {
+                            color: 'rgba(130, 150, 138, 0.13)',
+                            drawTicks: false
+                        }
                     },
-                    x: { grid: { display: false } }
+                    x: {
+                        border: {
+                            display: false
+                        },
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            padding: 8
+                        }
+                    }
                 }
             }
         });
     }
 
+    // GRAFIK STATUS LAPORAN
     if (statusCanvas) {
         new Chart(statusCanvas, {
             type: 'doughnut',
@@ -379,25 +436,50 @@ document.addEventListener('DOMContentLoaded', function () {
                 labels: ['Menunggu', 'Diproses', 'Selesai'],
                 datasets: [{
                     data: @json($grafikStatus),
-                    backgroundColor: ['#b7d9c3', '#2c8058', '#176b43'],
-                    borderWidth: 2,
-                    borderColor: '#ffffff',
-                    hoverOffset: 5
+                    backgroundColor: [
+                        '#b7d9c3',
+                        '#2c8058',
+                        '#176b43'
+                    ],
+                    borderWidth: 0,
+                    spacing: 3,
+                    borderRadius: 5,
+                    hoverOffset: 9
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                cutout: '68%',
+                cutout: '72%',
+                animation: {
+                    animateRotate: true,
+                    animateScale: true,
+                    duration: 1100,
+                    easing: 'easeOutQuart'
+                },
                 plugins: {
                     legend: {
                         position: 'bottom',
                         labels: {
                             usePointStyle: true,
-                            boxWidth: 7,
-                            padding: 15,
-                            font: { size: 11 }
+                            pointStyle: 'circle',
+                            boxWidth: 8,
+                            boxHeight: 8,
+                            padding: 20,
+                            color: '#718078',
+                            font: {
+                                size: 11,
+                                weight: '500'
+                            }
                         }
+                    },
+                    tooltip: {
+                        backgroundColor: '#173f2d',
+                        titleColor: '#ffffff',
+                        bodyColor: '#e1f1e7',
+                        padding: 12,
+                        cornerRadius: 10,
+                        displayColors: true
                     }
                 }
             }
