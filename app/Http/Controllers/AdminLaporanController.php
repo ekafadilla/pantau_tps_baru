@@ -39,6 +39,7 @@ class AdminLaporanController extends Controller
 
         $query = Laporan::with([
             'pengguna',
+            'wilayah',
             'tps.wilayah',
         ]);
 
@@ -46,6 +47,7 @@ class AdminLaporanController extends Controller
             $query->where(function ($q) use ($cari) {
                 $q->where('kategori_kondisi', 'like', "%{$cari}%")
                     ->orWhere('lokasi', 'like', "%{$cari}%")
+                    ->orWhere('patokan_lokasi', 'like', "%{$cari}%")
                     ->orWhere('keterangan', 'like', "%{$cari}%")
                     ->orWhereHas('pengguna', function ($pengguna) use ($cari) {
                         $pengguna->where('name', 'like', "%{$cari}%")
@@ -110,6 +112,7 @@ class AdminLaporanController extends Controller
 
         $laporan->load([
             'pengguna' => fn ($q) => $q->withCount('laporans'),
+            'wilayah',
             'tps.wilayah',
             'tps.supirs',
             'fotoLaporans',
@@ -118,6 +121,8 @@ class AdminLaporanController extends Controller
             'armada',
             'buktiPenanganans.supir',
             'penilaianUrgensis.penilai',
+            'keluhans.pengguna',
+            'bandings.pengguna',
         ]);
 
         $deteksiSpams = DeteksiSpam::with(['tps', 'pengguna'])

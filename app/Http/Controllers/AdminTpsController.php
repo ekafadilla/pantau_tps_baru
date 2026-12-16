@@ -212,16 +212,27 @@ class AdminTpsController extends Controller
 
     public function show(\App\Models\Tps $tps)
     {
-        abort_unless(
-            \Illuminate\Support\Facades\Auth::check()
-                && \Illuminate\Support\Facades\Auth::user()->role === 'admin',
-            403
-        );
+        $this->pastikanAdmin();
 
         $tps->load([
             'wilayah',
-            'laporans' => fn($q) => $q->with('pengguna')->latest()->take(10),
+            'supirs',
+            'laporans' => fn($q) => $q->with('pengguna')->latest('waktu_pelaporan')->take(15),
         ]);
 
-        return view('admin.tps.show', compact('tps'));
+        $statistikTps = [
+            'total' => $tps->laporans()->count(),
+            'menunggu' => $tps->laporans()->where('status_laporan', 'menunggu')->count(),
+            'diproses' => $tps->laporans()->whereIn('status_laporan', [
+                'diverifikasi',
+                'diproses',
+                'ditangani',
+                'menunggu_pemeriksaan',
+                'perlu_perbaikan',
+            ])->count(),
+            'selesai' => $tps->laporans()->where('status_laporan', 'selesai')->count(),
+            'ditolak' => $tps->laporans()->where('status_laporan', 'ditolak')->count(),
+        ];
+
+        return view('admin.tps.show', compact('tps', 'statistikTps'));
     }}

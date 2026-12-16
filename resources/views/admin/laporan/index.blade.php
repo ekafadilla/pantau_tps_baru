@@ -135,13 +135,16 @@
                         </td>
                         <td>
                             <div class="fw-semibold">
-                                {{ $item->tps->nama_tps ?? 'TPS tidak tersedia' }}
+                                {{ $item->tps->nama_tps ?? 'Non-TPS / Umum' }}
+                                @if (($item->jumlah_keluhan ?? 1) > 1)
+                                    <span class="badge text-bg-info ms-1">{{ $item->jumlah_keluhan }} Keluhan</span>
+                                @endif
                             </div>
                             <small class="text-secondary">
                                 {{ $item->lokasi ?: ($item->tps->alamat ?? '-') }}
                             </small>
                         </td>
-                        <td>{{ $item->tps->wilayah->nama_wilayah ?? '-' }}</td>
+                        <td>{{ $item->wilayah->nama_wilayah ?? $item->tps->wilayah->nama_wilayah ?? '-' }}</td>
                         <td>{{ ucfirst($item->kategori_kondisi) }}</td>
                         <td>
                             {{ $item->waktu_pelaporan
