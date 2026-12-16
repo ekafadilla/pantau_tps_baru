@@ -13,6 +13,7 @@ class Tps extends Model
     protected $fillable = [
         'id_wilayah',
         'nama_tps',
+        'kecamatan',
         'alamat',
         'latitude',
         'longitude',

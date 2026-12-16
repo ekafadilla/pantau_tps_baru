@@ -108,6 +108,9 @@ export default function PetaLokasi({
     tombolSaya = false,
     latInput = 'latitude',
     lngInput = 'longitude',
+    gpsLatInput = 'gps_latitude',
+    gpsLngInput = 'gps_longitude',
+    accuracyInput = 'akurasi_gps',
     lokasiInput = 'lokasi',
     kecamatanInput = 'kecamatan',
     reverseGeocodeUrl = null,
@@ -475,9 +478,18 @@ export default function PetaLokasi({
 
         navigator.geolocation.getCurrentPosition(
             (p) => {
+                const gpsLat = document.getElementById(gpsLatInput);
+                const gpsLng = document.getElementById(gpsLngInput);
+                const accuracy = document.getElementById(accuracyInput);
+
+                if (gpsLat) gpsLat.value = p.coords.latitude.toFixed(7);
+                if (gpsLng) gpsLng.value = p.coords.longitude.toFixed(7);
+                if (accuracy) accuracy.value = Number(p.coords.accuracy).toFixed(2);
+
                 setPilihan(p.coords.latitude, p.coords.longitude, {
                     pesan: `Lokasi ditemukan. Akurasi sekitar ${Math.round(p.coords.accuracy)} meter. Geser pin bila perlu.`,
                 });
+
                 setSibuk(false);
             },
             (e) => {

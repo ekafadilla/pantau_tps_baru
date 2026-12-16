@@ -163,8 +163,9 @@ class LaporanController extends Controller
     public function create()
     {
         $tps = Tps::orderBy('nama_tps')->get();
+        $daftarKecamatan = config('uptd.daftar_kecamatan', []);
 
-        return view('masyarakat.laporan.create', compact('tps'));
+        return view('masyarakat.laporan.create', compact('tps', 'daftarKecamatan'));
     }
 
     public function store(Request $request, LaporanValidasiService $validasiService)
@@ -209,8 +210,10 @@ class LaporanController extends Controller
                 'numeric',
                 new \App\Rules\DalamWilayahLayanan('lng'),
             ],
-            'akurasi_gps' => ['nullable', 'numeric'],
-            'keterangan' => ['required', 'string', 'max:2000'],
+            'gps_latitude' => ['required', 'numeric', 'between:-90,90'],
+            'gps_longitude' => ['required', 'numeric', 'between:-180,180'],
+            'akurasi_gps' => ['nullable', 'numeric', 'min:0'],
+            'keterangan' => ['nullable', 'string', 'max:2000'],
             'foto' => ['required', 'array', 'min:1', 'max:5'],
             'foto.*' => [
                 'required',
@@ -247,20 +250,26 @@ class LaporanController extends Controller
                 $validated['longitude'] = (float) $tps->longitude;
             }
         }
-        // 2. Validasi Anti-Fake GPS (Geofencing Indramayu + Impossible Travel)
-        $isTerindikasiPalsu = false;
-        if (filled($validated['latitude'] ?? null) && filled($validated['longitude'] ?? null)) {
+        // 2. Validasi Anti-Fake GPS
+            $isTerindikasiPalsu = false;
+
             $cekGps = $validasiService->validasiKeaslianGps(
                 $user,
-                (float) $validated['latitude'],
-                (float) $validated['longitude'],
-                isset($validated['akurasi_gps']) ? (float) $validated['akurasi_gps'] : null
+                (float) $validated['gps_latitude'],
+                (float) $validated['gps_longitude'],
+                isset($validated['akurasi_gps'])
+                    ? (float) $validated['akurasi_gps']
+                    : null
             );
+
             if (!$cekGps['valid']) {
-                return back()->withInput()->withErrors(['latitude' => $cekGps['pesan']]);
+                return back()->withInput()->withErrors([
+                    'latitude' => $cekGps['pesan']
+                ]);
             }
+
             $isTerindikasiPalsu = $cekGps['mencurigakan'];
-        }
+    
         $pemetaanKecamatan = config('uptd.kecamatan', []);
         $kecamatan = $isLuarTps ? $validated['kecamatan'] : null;
         $idWilayah = $isLuarTps ? ($pemetaanKecamatan[$kecamatan] ?? null) : $tps->id_wilayah;
@@ -404,6 +413,8 @@ class LaporanController extends Controller
                     'latitude' => $validated['latitude'] ?? null,
                     'longitude' => $validated['longitude'] ?? null,
                     'akurasi_gps' => $validated['akurasi_gps'] ?? null,
+                    'gps_latitude' => $validated['gps_latitude'] ?? null,
+                    'gps_longitude' => $validated['gps_longitude'] ?? null,
                 ]);
                 if (!$isLuarTps && count($laporanIdsFotoBerulang) > 0) {
                     $idPenggunaTerkait = array_keys($penggunaIdsFotoBerulang);

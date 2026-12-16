@@ -22,6 +22,8 @@ class LaporanKeluhan extends Model
         'latitude',
         'longitude',
         'akurasi_gps',
+        'gps_latitude',
+        'gps_longitude',
     ];
 
     public function laporan()
