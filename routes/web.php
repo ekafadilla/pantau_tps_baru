@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminAktivitasController;
@@ -74,6 +74,26 @@ Route::middleware('auth')->group(function () {
     Route::get('/uptd/laporan/{laporan}', [UptdLaporanController::class, 'show'])
         ->whereNumber('laporan')
         ->name('uptd.laporan.show');
+
+    Route::post('/uptd/laporan/{laporan}/verifikasi', [UptdLaporanController::class, 'verifikasi'])
+        ->whereNumber('laporan')
+        ->name('uptd.laporan.verifikasi');
+
+    Route::post('/uptd/laporan/{laporan}/tolak', [UptdLaporanController::class, 'tolak'])
+        ->whereNumber('laporan')
+        ->name('uptd.laporan.tolak');
+
+    Route::post('/uptd/laporan/{laporan}/verifikasi-urgensi', [UptdLaporanController::class, 'verifikasiUrgensi'])
+        ->whereNumber('laporan')
+        ->name('uptd.laporan.verifikasi-urgensi');
+
+    Route::post('/uptd/laporan/{laporan}/tugaskan', [UptdLaporanController::class, 'tugaskan'])
+        ->whereNumber('laporan')
+        ->name('uptd.laporan.tugaskan');
+
+    Route::post('/uptd/laporan/{laporan}/setujui-bukti', [UptdLaporanController::class, 'setujuiBukti'])
+        ->whereNumber('laporan')
+        ->name('uptd.laporan.setujui-bukti');
 
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
@@ -491,4 +511,9 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('banding')
         ->name('uptd.banding.keputusan');
 });
+
+
+
+
+
 
