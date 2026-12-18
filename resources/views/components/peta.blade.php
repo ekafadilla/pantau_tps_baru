@@ -20,7 +20,7 @@
 @php
     $konfigPeta = [
         'mode' => $mode,
-        'markers' => array_values((array) $markers),
+        'markers' => collect($markers)->values()->all(),
         'filterable' => (bool) $filterable,
         'height' => (int) $height,
         'tombolSaya' => (bool) $tombolSaya,
