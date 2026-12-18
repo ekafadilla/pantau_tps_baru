@@ -3356,7 +3356,7 @@ body footer.landing-footer .footer-bottom {
     </div>
 
     <div class="footer-bottom">
-        <p>&copy; 2026 SI Pantau TPS Ã¢â‚¬â€ Dinas Lingkungan Hidup Kabupaten Indramayu</p>
+        <p>&copy; 2026 SI Pantau TPS - Dinas Lingkungan Hidup Kabupaten Indramayu</p>
     </div>
 </footer>
     
