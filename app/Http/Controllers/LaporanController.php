@@ -160,7 +160,6 @@ class LaporanController extends Controller
         }
     }
 
-
     /**
      * Memeriksa apakah GPS perangkat berada di wilayah Kabupaten Indramayu.
      */
@@ -184,6 +183,7 @@ class LaporanController extends Controller
                 : 'Lokasi perangkat berada di luar wilayah layanan Kabupaten Indramayu. Anda tidak dapat mengirim laporan.',
         ]);
     }
+
     public function create()
     {
         $tps = Tps::orderBy('nama_tps')->get();
@@ -275,9 +275,9 @@ class LaporanController extends Controller
         } elseif ($meluber >= 3) {
             $kategoriOtomatis = 'sampah_berserakan';
         } elseif (
-            $dampak >= 3 ||
-            $bau >= 3 ||
-            $gangguan >= 3
+            $dampak >= 3
+            || $bau >= 3
+            || $gangguan >= 3
         ) {
             $kategoriOtomatis = 'sampah_menumpuk';
         } else {
@@ -298,25 +298,25 @@ class LaporanController extends Controller
             }
         }
         // 2. Validasi Anti-Fake GPS
-            $isTerindikasiPalsu = false;
+        $isTerindikasiPalsu = false;
 
-            $cekGps = $validasiService->validasiKeaslianGps(
-                $user,
-                (float) $validated['gps_latitude'],
-                (float) $validated['gps_longitude'],
-                isset($validated['akurasi_gps'])
-                    ? (float) $validated['akurasi_gps']
-                    : null
-            );
+        $cekGps = $validasiService->validasiKeaslianGps(
+            $user,
+            (float) $validated['gps_latitude'],
+            (float) $validated['gps_longitude'],
+            isset($validated['akurasi_gps'])
+                ? (float) $validated['akurasi_gps']
+                : null
+        );
 
-            if (!$cekGps['valid']) {
-                return back()->withInput()->withErrors([
-                    'latitude' => $cekGps['pesan']
-                ]);
-            }
+        if (!$cekGps['valid']) {
+            return back()->withInput()->withErrors([
+                'latitude' => $cekGps['pesan'],
+            ]);
+        }
 
-            $isTerindikasiPalsu = $cekGps['mencurigakan'];
-    
+        $isTerindikasiPalsu = $cekGps['mencurigakan'];
+
         $pemetaanKecamatan = config('uptd.kecamatan', []);
         $kecamatan = $isLuarTps ? $validated['kecamatan'] : null;
         $idWilayah = $isLuarTps ? ($pemetaanKecamatan[$kecamatan] ?? null) : $tps->id_wilayah;
@@ -353,7 +353,7 @@ class LaporanController extends Controller
                     $laporanTerdekat = $validasiService->cariLaporanTerdekat(
                         (float) $validated['latitude'],
                         (float) $validated['longitude'],
-                        \App\Services\LaporanValidasiService::RADIUS_DUPLIKASI_METER,
+                        LaporanValidasiService::RADIUS_DUPLIKASI_METER,
                         $jenisLaporan,
                         $isLuarTps ? null : $tps->id
                     );
@@ -501,8 +501,8 @@ class LaporanController extends Controller
         : 'Laporan berhasil dikirim dengan koordinat GPS.');
 
         return redirect()
-        ->route('masyarakat.laporan.show', $laporanTujuanId)
-        ->with('success', $pesanSukses);
+            ->route('masyarakat.laporan.index')
+            ->with('success', $pesanSukses);
     }
 
     public function show(Laporan $laporan)

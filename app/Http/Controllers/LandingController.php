@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Laporan;
 use App\Models\PengaturanLandingPage;
 use App\Models\Tps;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 
 class LandingController extends Controller
 {
@@ -54,11 +54,9 @@ class LandingController extends Controller
         $daftarTps = Tps::query()
             ->with('wilayah:id,nama_wilayah')
             ->withCount([
-                'laporans as laporan_berjalan' => fn ($q) =>
-                    $q->whereIn('status_laporan', self::STATUS_BERJALAN),
+                'laporans as laporan_berjalan' => fn ($q) => $q->whereIn('status_laporan', self::STATUS_BERJALAN),
             ])
             ->orderBy('nama_tps')
-            ->limit(200)
             ->get()
             ->map(fn (Tps $tps) => [
                 'id' => $tps->id,
@@ -69,7 +67,7 @@ class LandingController extends Controller
                 'status' => $tps->status,
                 'latitude' => $tps->latitude,
                 'longitude' => $tps->longitude,
-                'foto' => $tps->foto ? asset('storage/' . $tps->foto) : null,
+                'foto' => $tps->foto ? asset('storage/'.$tps->foto) : null,
                 'laporan_berjalan' => (int) $tps->laporan_berjalan,
             ])
             ->values();
@@ -85,13 +83,12 @@ class LandingController extends Controller
             ],
             'tps' => $daftarTps,
             'map_markers' => $daftarTps
-                ->filter(fn ($tps) =>
-                    $tps['latitude'] !== null &&
-                    $tps['longitude'] !== null &&
-                    is_numeric($tps['latitude']) &&
-                    is_numeric($tps['longitude']) &&
-                    abs((float) $tps['latitude']) <= 90 &&
-                    abs((float) $tps['longitude']) <= 180
+                ->filter(fn ($tps) => $tps['latitude'] !== null
+                    && $tps['longitude'] !== null
+                    && is_numeric($tps['latitude'])
+                    && is_numeric($tps['longitude'])
+                    && abs((float) $tps['latitude']) <= 90
+                    && abs((float) $tps['longitude']) <= 180
                 )
                 ->map(fn ($tps) => [
                     'id' => $tps['id'],
@@ -102,10 +99,10 @@ class LandingController extends Controller
                     'wilayah' => $tps['wilayah'],
                     'kecamatan' => $tps['kecamatan'],
                     'status' => $tps['status'],
-                    'subtitle' => 'Kecamatan: ' . ($tps['kecamatan'] ?: '-')
-                        . ' | UPTD: ' . ($tps['wilayah'] ?: '-')
-                        . ' | Alamat: ' . ($tps['alamat'] ?: 'Belum tersedia')
-                        . ' | Status: ' . $tps['status'],
+                    'subtitle' => 'Kecamatan: '.($tps['kecamatan'] ?: '-')
+                        .' | UPTD: '.($tps['wilayah'] ?: '-')
+                        .' | Alamat: '.($tps['alamat'] ?: 'Belum tersedia')
+                        .' | Status: '.$tps['status'],
                 ])
                 ->values(),
             'updated_at' => now()->toIso8601String(),

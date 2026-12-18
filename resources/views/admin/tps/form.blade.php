@@ -56,6 +56,20 @@
                 </div>
 
                 <div class="mb-3">
+                    <label for="kecamatan" class="form-label">Kecamatan</label>
+                    <select name="kecamatan" id="kecamatan" class="form-select" required>
+                        <option value="">-- Pilih Kecamatan --</option>
+                        @foreach (config('uptd.daftar_kecamatan', []) as $nama)
+                            <option value="{{ $nama }}"
+                                @selected(old('kecamatan', $tps->kecamatan ?? '') === $nama)>
+                                {{ $nama }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('kecamatan')
+                        <div class="text-danger small">{{ $message }}</div>
+                    @enderror
+
                     <label for="nama_tps" class="form-label">Nama TPS</label>
                     <input type="text" name="nama_tps" id="nama_tps"
                         class="form-control @error('nama_tps') is-invalid @enderror"

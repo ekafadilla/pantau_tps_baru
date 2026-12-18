@@ -1287,7 +1287,9 @@
                 throw new Error('Server gagal memeriksa lokasi perangkat.');
             }
 
-            return await response.json();
+            const raw = await response.text();
+const bersih = raw.replace(/^\uFEFF/, '').trim();
+return JSON.parse(bersih);
         }
 
         function ambilGps() {
