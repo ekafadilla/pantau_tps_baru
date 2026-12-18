@@ -15,15 +15,18 @@ class AdminDashboardController extends Controller
     {
         abort_unless(auth()->user()?->role === 'admin', 403);
 
+        // Statistik pengguna
         $totalPengguna = User::count();
         $totalMasyarakat = User::where('role', 'masyarakat')->count();
         $totalUptd = User::where('role', 'uptd')->count();
         $totalSupir = User::where('role', 'supir')->count();
 
+        // Statistik wilayah, TPS, dan laporan
         $totalWilayah = Wilayah::count();
         $totalTps = Tps::count();
         $totalLaporan = Laporan::count();
 
+        // Statistik status laporan
         $laporanMenunggu = Laporan::whereIn(
             'status_laporan',
             ['menunggu', 'menunggu_verifikasi']
@@ -42,8 +45,15 @@ class AdminDashboardController extends Controller
             ]
         )->count();
 
-        $laporanSelesai = Laporan::where('status_laporan', 'selesai')->count();
-        $laporanDitolak = Laporan::where('status_laporan', 'ditolak')->count();
+        $laporanSelesai = Laporan::where(
+            'status_laporan',
+            'selesai'
+        )->count();
+
+        $laporanDitolak = Laporan::where(
+            'status_laporan',
+            'ditolak'
+        )->count();
 
         /*
          * Grafik bulanan: 12 bulan terakhir.
@@ -100,8 +110,7 @@ class AdminDashboardController extends Controller
         }
 
         /*
-         * Grafik status: setiap status dibuat sebagai kategori
-         * tersendiri agar klik grafik dapat memakai filter yang valid.
+         * Grafik status laporan.
          */
         $statusGrafik = [
             'menunggu' => 'Menunggu',
@@ -118,22 +127,20 @@ class AdminDashboardController extends Controller
         $kodeStatus = array_keys($statusGrafik);
 
         $jumlahStatus = collect($kodeStatus)
-            ->map(fn ($status) => Laporan::where('status_laporan', $status)->count())
+            ->map(fn ($status) => Laporan::where(
+                'status_laporan',
+                $status
+            )->count())
             ->values();
 
         /*
          * Rekap laporan berdasarkan wilayah.
-         * COALESCE mengambil wilayah laporan terlebih dahulu,
-         * lalu menggunakan wilayah TPS jika wilayah laporan kosong.
+         * Wilayah diambil melalui relasi TPS karena
+         * tabel laporans tidak memiliki kolom id_wilayah.
          */
         $rekapWilayah = DB::table('laporans')
             ->leftJoin('tps', 'laporans.id_tps', '=', 'tps.id')
-            ->join(
-                'wilayahs',
-                DB::raw('COALESCE(laporans.id_wilayah, tps.id_wilayah)'),
-                '=',
-                'wilayahs.id'
-            )
+            ->join('wilayahs', 'tps.id_wilayah', '=', 'wilayahs.id')
             ->select(
                 'wilayahs.id as id_wilayah',
                 'wilayahs.nama_wilayah',
@@ -143,10 +150,21 @@ class AdminDashboardController extends Controller
             ->orderByDesc('total')
             ->get();
 
-        $labelsWilayah = $rekapWilayah->pluck('nama_wilayah')->values();
-        $jumlahWilayah = $rekapWilayah->pluck('total')->values();
-        $idWilayahGrafik = $rekapWilayah->pluck('id_wilayah')->values();
+        $labelsWilayah = $rekapWilayah
+            ->pluck('nama_wilayah')
+            ->values();
 
+        $jumlahWilayah = $rekapWilayah
+            ->pluck('total')
+            ->values();
+
+        $idWilayahGrafik = $rekapWilayah
+            ->pluck('id_wilayah')
+            ->values();
+
+        /*
+         * Lima laporan terbaru.
+         */
         $laporanTerbaru = Laporan::with([
             'pengguna',
             'wilayah',
