@@ -4,6 +4,17 @@
 @section('header', 'Laporan Saya')
 
 @section('content')
+@if (session('success'))
+    <script>
+        try {
+            const kunciDraf = @json('sipantau-tps:laporan-draft:v1:'.auth()->id());
+            if (sessionStorage.getItem(kunciDraf + ':pending') === '1') {
+                sessionStorage.removeItem(kunciDraf);
+                sessionStorage.removeItem(kunciDraf + ':pending');
+            }
+        } catch (_) {}
+    </script>
+@endif
 <div class="page-heading">
     <div>
         <h1 class="page-title">Laporan Saya</h1>

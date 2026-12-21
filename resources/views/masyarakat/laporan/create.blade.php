@@ -83,6 +83,17 @@
                     @enderror
                 </div>
 
+                @php
+                    $normalisasiKecamatan = static fn ($nama) => preg_replace('/\s+/u', '', mb_strtolower(trim((string) $nama)));
+                    $namaKecamatanResmi = collect($daftarKecamatan)->keyBy($normalisasiKecamatan);
+                    $kecamatanPerTps = $tps->mapWithKeys(function ($item) use ($namaKecamatanResmi, $normalisasiKecamatan) {
+                        $nama = $namaKecamatanResmi->get($normalisasiKecamatan($item->kecamatan ?? ''));
+                        if (!$nama && preg_match('/\bKec(?:amatan)?\.?\s+([^,]+)/iu', (string) $item->alamat, $m)) {
+                            $nama = $namaKecamatanResmi->get($normalisasiKecamatan($m[1]));
+                        }
+                        return [($item->id_tps ?? $item->id) => $nama ?? ''];
+                    });
+                @endphp
                 <div class="form-group masyarakat-buat-laporan-page" id="kecamatan-tps-field">
                     <label for="kecamatan-tps">
                         Pilih Kecamatan <span class="required-mark">*</span>
@@ -93,7 +104,7 @@
 
                         @foreach ($daftarKecamatan as $namaKecamatan)
                             <option value="{{ $namaKecamatan }}"
-                                @selected(old('id_tps') && $tps->firstWhere('id', old('id_tps'))?->kecamatan === $namaKecamatan)>
+                                @selected(old('id_tps') && $kecamatanPerTps->get(old('id_tps')) === $namaKecamatan)>
                                 {{ $namaKecamatan }}
                             </option>
                         @endforeach
@@ -115,7 +126,7 @@
                         @foreach ($tps as $item)
                             <option
                                 value="{{ $item->id_tps ?? $item->id }}"
-                                data-kecamatan="{{ $item->kecamatan }}"
+                                data-kecamatan="{{ $kecamatanPerTps->get($item->id_tps ?? $item->id, '') }}"
                                 data-alamat="{{ filled($item->alamat) ? $item->alamat : $item->lokasi }}"
                                 data-latitude="{{ $item->latitude }}"
                                 data-longitude="{{ $item->longitude }}"
@@ -404,6 +415,12 @@
                 Mengambil lokasi perangkat...
             </div>
 
+            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
+                <button type="button" id="btn-ulangi-gps" class="btn-app-outline">Coba ulang GPS</button>
+                <button type="button" id="btn-hapus-draf" class="btn-app-outline">Hapus draf</button>
+                <small id="status-draf" class="field-hint" role="status">Isian disimpan di tab ini saat Anda mengisi formulir. Foto perlu dipilih ulang setelah refresh.</small>
+            </div>
+
             <div class="form-footer masyarakat-buat-laporan-page">
                 <a href="{{ route('masyarakat.laporan.index') }}"
                    class="btn-app-outline">
@@ -416,7 +433,7 @@
             </div>
 
             <script>
-                    document.addEventListener('DOMContentLoaded', function () {
+                    (function () {
                         const jenisLaporan = document.getElementById('jenis_laporan');
                         const tpsField = document.getElementById('tps-field');
                         const idTps = document.getElementById('id_tps');
@@ -535,8 +552,131 @@
 
                         jenisLaporan.addEventListener('change', updateJenisLaporan);
 
-                        updateJenisLaporan();
-                    });
+                        // Draf hanya untuk akun dan tab ini. GPS perangkat harus diambil ulang;
+                        // token CSRF dan foto tidak pernah disimpan dalam draf.
+                        const form = jenisLaporan.closest('form');
+                        const kunciDraf = @json('sipantau-tps:laporan-draft:v1:'.auth()->id());
+                        const kunciPending = kunciDraf + ':pending';
+                        const statusDraf = document.getElementById('status-draf');
+                        const hapusDraf = document.getElementById('btn-hapus-draf');
+                        const serverPunyaIsian = @json(session()->hasOldInput());
+                        const idDraf = [
+                            'jenis_laporan', 'kecamatan-tps', 'id_tps', 'lokasi',
+                            'latitude', 'longitude', 'sisi_jalan', 'patokan_lokasi',
+                            'kecamatan', 'keterangan', 'kepenuhan_tps', 'sampah_meluber',
+                            'dampak_lingkungan', 'bau_hama', 'gangguan_masyarakat'
+                        ];
+                        function snapshotDraf() {
+                            const data = {};
+                            idDraf.forEach(id => {
+                                const el = document.getElementById(id);
+                                if (el) data[id] = el.value;
+                            });
+                            return data;
+                        }
+                        const awal = snapshotDraf();
+                        let tersimpan = null;
+                        let aktif = false;
+                        try {
+                            const raw = sessionStorage.getItem(kunciDraf);
+                            const data = raw ? JSON.parse(raw) : null;
+                            if (data && typeof data === 'object' && data.values &&
+                                Date.now() - data.savedAt < 24 * 60 * 60 * 1000) {
+                                tersimpan = data.values;
+                            } else if (raw) {
+                                sessionStorage.removeItem(kunciDraf);
+                            }
+                            sessionStorage.removeItem(kunciPending);
+                        } catch (_) {
+                            statusDraf.textContent = 'Penyimpanan draf browser tidak tersedia; isian mungkin hilang setelah refresh.';
+                        }
+
+                        function pulihkan(data) {
+                            const atur = id => {
+                                const el = document.getElementById(id);
+                                if (!el || typeof data[id] !== 'string') return;
+                                if (el.tagName === 'SELECT' && !Array.from(el.options).some(o => o.value === data[id])) return;
+                                el.value = data[id];
+                            };
+                            atur('jenis_laporan');
+                            updateJenisLaporan();
+                            if (jenisLaporan.value === 'tps') {
+                                atur('kecamatan-tps');
+                                filterTpsByKecamatan();
+                                atur('id_tps');
+                                isiLokasiDariTps();
+                            }
+                            // Pertahankan lokasi kejadian yang telah dipilih dan nilai penilaian.
+                            // Saat TPS tidak valid lagi, jangan pulihkan koordinat TPS yang sudah hilang.
+                            idDraf.filter(id => !['jenis_laporan','kecamatan-tps','id_tps'].includes(id))
+                                .forEach(id => {
+                                    if (jenisLaporan.value === 'tps' && !idTps.value &&
+                                        ['lokasi','latitude','longitude'].includes(id)) return;
+                                    atur(id);
+                                });
+                        }
+
+                        if (serverPunyaIsian) {
+                            pulihkan(awal);
+                            aktif = true;
+                        } else if (tersimpan) {
+                            pulihkan(tersimpan);
+                            aktif = true;
+                            statusDraf.textContent = 'Draf sebelumnya dipulihkan. Pilih kembali foto dan tunggu pemeriksaan GPS.';
+                        } else {
+                            updateJenisLaporan();
+                        }
+                        if (!aktif) Object.assign(awal, snapshotDraf());
+
+                        function simpanDraf(tampilkan = true) {
+                            if (!aktif) return;
+                            try {
+                                sessionStorage.setItem(kunciDraf, JSON.stringify({
+                                    savedAt: Date.now(), values: snapshotDraf()
+                                }));
+                                if (tampilkan) statusDraf.textContent = 'Draf tersimpan di tab ini. Foto harus dipilih ulang setelah refresh.';
+                            } catch (_) {
+                                statusDraf.textContent = 'Draf tidak berhasil disimpan di browser.';
+                            }
+                        }
+                        function saatIsi(e) {
+                            if (!e.target || !idDraf.includes(e.target.id)) return;
+                            aktif = true;
+                            simpanDraf();
+                        }
+                        form.addEventListener('input', saatIsi);
+                        form.addEventListener('change', saatIsi);
+                        // Beberapa perubahan titik peta dilakukan langsung oleh Leaflet.
+                        // Pagehide menyimpan nilai terkini sebelum refresh/navigasi.
+                        window.addEventListener('pagehide', () => {
+                            if (!aktif && JSON.stringify(snapshotDraf()) !== JSON.stringify(awal)) aktif = true;
+                            simpanDraf(false);
+                        });
+                        hapusDraf.addEventListener('click', () => {
+                            if (!window.confirm('Hapus draf laporan dan kosongkan isian?')) return;
+                            aktif = false;
+                            try {
+                                sessionStorage.removeItem(kunciDraf);
+                                sessionStorage.removeItem(kunciPending);
+                            } catch (_) {}
+                            const gpsKini = ['gps_latitude','gps_longitude','akurasi_gps'].map(id => document.getElementById(id).value);
+                            form.reset();
+                            jenisLaporan.value = 'tps';
+                            idDraf.forEach(id => {
+                                const el = document.getElementById(id);
+                                if (!el || id === 'jenis_laporan') return;
+                                el.value = '';
+                            });
+                            updateJenisLaporan();
+                            ['gps_latitude','gps_longitude','akurasi_gps'].forEach((id,i) => {
+                                document.getElementById(id).value = gpsKini[i];
+                            });
+                            document.getElementById('preview-foto').innerHTML = '';
+                            // Jangan simpan formulir yang baru saja dikosongkan pada pagehide.
+                            Object.assign(awal, snapshotDraf());
+                            statusDraf.textContent = 'Draf telah dihapus. Mulai isi laporan baru.';
+                        });
+                    })();
 
             </script>
         </form>
@@ -1240,7 +1380,8 @@
         const akurasi = document.getElementById('akurasi_gps');
         const status = document.getElementById('status-gps');
         const tombol = document.getElementById('btn-kirim-laporan');
-        const urlValidasi = @json(route('masyarakat.validasi-gps'));
+        const urlValidasi = @json(route('masyarakat.validasi-gps', [], false));
+        const ulangi = document.getElementById('btn-ulangi-gps');
 
         if (!form || !lat || !lng || !akurasi || !status || !tombol) {
             return;
@@ -1248,6 +1389,7 @@
 
         let gpsTerverifikasi = false;
         let sedangMemeriksa = false;
+        let sedangMengambil = false;
 
         function kunciTombol() {
             gpsTerverifikasi = false;
@@ -1267,6 +1409,7 @@
             akurasi.value = '';
             kunciTombol();
             status.textContent = pesan;
+            if (ulangi) ulangi.disabled = false;
         }
 
         async function periksaKeServer(latitude, longitude) {
@@ -1275,24 +1418,41 @@
                 lng: longitude
             });
 
-            const response = await fetch(urlValidasi + '?' + params.toString(), {
-                method: 'GET',
-                credentials: 'same-origin',
-                headers: {
-                    'Accept': 'application/json'
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 25000);
+            try {
+                const response = await fetch(urlValidasi + '?' + params.toString(), {
+                    method: 'GET',
+                    credentials: 'same-origin',
+                    headers: { 'Accept': 'application/json' },
+                    cache: 'no-store',
+                    signal: controller.signal
+                });
+                if (!response.ok) {
+                    if (response.status === 401 || response.status === 419) {
+                        throw new Error('Sesi login berakhir. Masuk kembali, lalu coba ulang.');
+                    }
+                    if (response.status === 429) {
+                        throw new Error('Terlalu banyak pemeriksaan lokasi. Tunggu sebentar lalu coba ulang.');
+                    }
+                    throw new Error('Server gagal memeriksa lokasi (HTTP ' + response.status + ').');
                 }
-            });
-
-            if (!response.ok) {
-                throw new Error('Server gagal memeriksa lokasi perangkat.');
+                const raw = (await response.text()).trim().replace(/^\uFEFF/, '').trim();
+                let hasil;
+                try { hasil = JSON.parse(raw); } catch (_) {
+                    throw new Error('Respons validasi lokasi tidak valid. Coba ulang GPS atau hubungi admin.');
+                }
+                if (typeof hasil?.valid !== 'boolean') {
+                    throw new Error('Respons validasi lokasi tidak lengkap.');
+                }
+                return hasil;
+            } finally {
+                clearTimeout(timer);
             }
-
-            const raw = await response.text();
-const bersih = raw.replace(/^\uFEFF/, '').trim();
-return JSON.parse(bersih);
         }
 
         function ambilGps() {
+            if (sedangMengambil || sedangMemeriksa) return;
             kunciTombol();
             status.textContent = 'Sedang mengambil dan memeriksa lokasi perangkat...';
 
@@ -1306,7 +1466,10 @@ return JSON.parse(bersih);
                 return;
             }
 
+            sedangMengambil = true;
+            if (ulangi) ulangi.disabled = true;
             navigator.geolocation.getCurrentPosition(async function (pos) {
+                sedangMengambil = false;
                 if (sedangMemeriksa) {
                     return;
                 }
@@ -1336,11 +1499,15 @@ return JSON.parse(bersih);
 
                     bukaTombol();
                 } catch (error) {
-                    gagalGps('Validasi lokasi gagal. Periksa koneksi internet, lalu muat ulang halaman.');
+                    gagalGps(error.name === 'AbortError'
+                        ? 'Pemeriksaan lokasi melewati batas waktu. Tekan Coba ulang GPS.'
+                        : (error.message || 'Validasi lokasi gagal. Periksa koneksi internet.') + ' Tekan Coba ulang GPS.');
                 } finally {
                     sedangMemeriksa = false;
+                    if (ulangi) ulangi.disabled = false;
                 }
             }, function (error) {
+                sedangMengambil = false;
                 let pesan = 'GPS gagal diperoleh.';
 
                 if (error.code === 1) {
@@ -1364,8 +1531,13 @@ return JSON.parse(bersih);
                 event.preventDefault();
                 kunciTombol();
                 status.textContent = 'Lokasi perangkat belum berhasil diverifikasi. Laporan tidak dapat dikirim.';
+                return;
+            }
+            if (!event.defaultPrevented) {
+                try { sessionStorage.setItem(@json('sipantau-tps:laporan-draft:v1:'.auth()->id()) + ':pending', '1'); } catch (_) {}
             }
         });
+        if (ulangi) ulangi.addEventListener('click', ambilGps);
 
         // Selalu mulai dalam kondisi terkunci.
         kunciTombol();
