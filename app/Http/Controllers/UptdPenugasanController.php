@@ -17,15 +17,15 @@ class UptdPenugasanController extends Controller
             'Akun UPTD belum memiliki wilayah.'
         );
 
-        $daftarWilayah = [1, 2, 3, 4, 5, 6, 7];
+        $wilayahId = (int) $user->id_wilayah;
 
         return Laporan::query()
-            ->where(function ($query) use ($daftarWilayah) {
-                $query->whereIn('id_wilayah', $daftarWilayah)
-                    ->orWhere(function ($legacy) use ($daftarWilayah) {
+            ->where(function ($query) use ($wilayahId) {
+                $query->where('id_wilayah', $wilayahId)
+                    ->orWhere(function ($legacy) use ($wilayahId) {
                         $legacy->whereNull('id_wilayah')
-                            ->whereHas('tps', function ($tps) use ($daftarWilayah) {
-                                $tps->whereIn('id_wilayah', $daftarWilayah);
+                            ->whereHas('tps', function ($tps) use ($wilayahId) {
+                                $tps->where('id_wilayah', $wilayahId);
                             });
                     });
             });
@@ -43,7 +43,7 @@ class UptdPenugasanController extends Controller
         ]);
 
         if ($request->filled('cari')) {
-            $cari = $request->cari;
+            $cari = trim($request->cari);
 
             $query->where(function ($q) use ($cari) {
                 $q->where('lokasi', 'like', "%{$cari}%")

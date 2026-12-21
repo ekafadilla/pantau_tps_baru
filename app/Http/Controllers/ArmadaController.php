@@ -27,7 +27,7 @@ class ArmadaController extends Controller
         if ($user->role === 'uptd') {
             abort_unless($user->id_wilayah, 403);
 
-            $query->whereIn('id_wilayah', [1, 2, 3, 4, 5, 6, 7]);
+            $query->where('id_wilayah', (int) $user->id_wilayah);
         }
 
         return $query;
@@ -45,7 +45,7 @@ class ArmadaController extends Controller
         $query = Wilayah::orderBy('nama_wilayah');
 
         if ($user->role === 'uptd') {
-            $query->whereIn('id', [1, 2, 3, 4, 5, 6, 7]);
+            $query->where('id', (int) $user->id_wilayah);
         }
 
         return $query->get();
@@ -174,7 +174,7 @@ class ArmadaController extends Controller
 
         if ($user->role === 'uptd') {
             abort_unless(
-                in_array((int) $data['id_wilayah'], [1, 2, 3, 4, 5, 6, 7], true),
+                (int) $data['id_wilayah'] === (int) $user->id_wilayah,
                 403
             );
         }
@@ -223,7 +223,7 @@ class ArmadaController extends Controller
 
         if ($user->role === 'uptd') {
             abort_unless(
-                in_array((int) $data['id_wilayah'], [1, 2, 3, 4, 5, 6, 7], true),
+                (int) $data['id_wilayah'] === (int) $user->id_wilayah,
                 403
             );
         }
