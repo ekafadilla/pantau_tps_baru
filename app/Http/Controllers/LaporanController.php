@@ -217,7 +217,6 @@ class LaporanController extends Controller
             'lokasi' => ['required', 'string', 'max:255'],
             'sisi_jalan' => [
                 'nullable',
-                'required_if:jenis_laporan,luar_tps',
                 Rule::in(['kanan', 'kiri', 'tengah', 'tidak_diketahui']),
             ],
             'patokan_lokasi' => ['nullable', 'string', 'max:255'],

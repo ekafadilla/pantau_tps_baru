@@ -165,29 +165,9 @@
                         <small class="field-error">{{ $message }}</small>
                     @enderror
 
-                    <div class="form-group masyarakat-buat-laporan-page" id="sisi-jalan-field" style="display: none;">
-                        <label for="sisi_jalan">
-                            Posisi Sisi Jalan <span class="required-mark">*</span>
-                        </label>
-
-                        <small class="field-hint">
-                            Pilih berdasarkan posisi Anda saat menghadap ke lokasi sampah.
-                        </small>
-
-                        <select name="sisi_jalan" id="sisi_jalan" disabled>
-                            <option value="">-- Pilih Sisi Jalan --</option>
-                            <option value="kanan" @selected(old('sisi_jalan') === 'kanan')>Kanan</option>
-                            <option value="kiri" @selected(old('sisi_jalan') === 'kiri')>Kiri</option>
-                            <option value="tengah" @selected(old('sisi_jalan') === 'tengah')>Tengah</option>
-                            <option value="tidak_diketahui" @selected(old('sisi_jalan') === 'tidak_diketahui')>Tidak Diketahui</option>
-                        </select>
-
-                        @error('sisi_jalan')
-                            <small class="field-error">{{ $message }}</small>
-                        @enderror
-
-                        <label for="patokan_lokasi" style="margin-top: 12px;">
-                            Patokan Lokasi
+                    <div class="form-group masyarakat-buat-laporan-page" id="patokan-lokasi-field" style="display: none; margin-top: 12px;">
+                        <label for="patokan_lokasi">
+                            Patokan Lokasi <span class="text-muted">(Opsional)</span>
                         </label>
 
                         <input
@@ -496,19 +476,55 @@
 
                         const jenisHint = document.getElementById('jenis-laporan-hint');
                         const lokasiHint = document.getElementById('lokasi-hint');
-                        const sisiJalanField = document.getElementById('sisi-jalan-field');
-                        const sisiJalan = document.getElementById('sisi_jalan');
+                        const patokanLokasiField = document.getElementById('patokan-lokasi-field');
                         const patokanLokasi = document.getElementById('patokan_lokasi');
                         const kecamatanField = document.getElementById('kecamatan-field');
                         const kecamatan = document.getElementById('kecamatan');
+                        const urlReverseGeocode = @json(route('masyarakat.reverse-geocode', [], false));
+
+                        async function deteksiAlamatOtomatisLuarTps(latVal, lngVal) {
+                            if (jenisLaporan.value !== 'luar_tps') return;
+                            if (!latVal || !lngVal) return;
+
+                            latitude.value = latVal;
+                            longitude.value = lngVal;
+                            [latitude, longitude].forEach(input => {
+                                input.dispatchEvent(new Event('change', { bubbles: true }));
+                            });
+
+                            if (!lokasi.value.trim()) {
+                                lokasi.placeholder = 'Mendeteksi alamat otomatis dari lokasi Anda...';
+                            }
+
+                            try {
+                                const params = new URLSearchParams({ lat: latVal, lon: lngVal });
+                                const res = await fetch(urlReverseGeocode + '?' + params.toString(), {
+                                    headers: { 'Accept': 'application/json' },
+                                    credentials: 'same-origin'
+                                });
+                                const hasil = await res.json();
+                                if (jenisLaporan.value !== 'luar_tps') return;
+
+                                if (hasil.alamat) {
+                                    lokasi.value = hasil.alamat;
+                                    lokasi.dispatchEvent(new Event('input', { bubbles: true }));
+                                }
+                                if (hasil.kecamatan && Array.from(kecamatan.options).some(o => o.value === hasil.kecamatan)) {
+                                    kecamatan.value = hasil.kecamatan;
+                                    kecamatan.dispatchEvent(new Event('change', { bubbles: true }));
+                                }
+                            } catch (_) {
+                                lokasi.placeholder = 'Alamat gagal dideteksi otomatis. Anda dapat mengisi manual atau pilih titik di peta.';
+                            }
+                        }
+
+                        window.deteksiAlamatOtomatisLuarTps = deteksiAlamatOtomatisLuarTps;
 
                         function updateJenisLaporan() {
                             const isLuarTps = jenisLaporan.value === 'luar_tps';
 
-                            sisiJalanField.style.display = isLuarTps ? '' : 'none';
-                            sisiJalan.disabled = !isLuarTps;
-                            sisiJalan.required = isLuarTps;
-                            patokanLokasi.disabled = !isLuarTps;
+                            if (patokanLokasiField) patokanLokasiField.style.display = isLuarTps ? '' : 'none';
+                            if (patokanLokasi) patokanLokasi.disabled = !isLuarTps;
 
                             kecamatanField.style.display = isLuarTps ? '' : 'none';
                             kecamatan.disabled = !isLuarTps;
@@ -526,15 +542,19 @@
                                 lokasi.value = '';
                                 latitude.value = '';
                                 longitude.value = '';
-
-                                sisiJalan.value = '';
-                                patokanLokasi.value = '';
+                                if (patokanLokasi) patokanLokasi.value = '';
 
                                 jenisHint.textContent =
                                     'Pilih ini jika masalah sampah terjadi di lokasi yang bukan TPS terdaftar.';
 
                                 lokasiHint.textContent =
-                                    'Pilih titik pada peta atau isi alamat dan kecamatan secara manual jika tidak menggunakan GPS.';
+                                    'Alamat dan kecamatan akan dideteksi otomatis dari lokasi Anda. Anda tetap dapat menyesuaikan titik pada peta.';
+
+                                const gpsLatVal = document.getElementById('gps_latitude')?.value;
+                                const gpsLngVal = document.getElementById('gps_longitude')?.value;
+                                if (gpsLatVal && gpsLngVal) {
+                                    deteksiAlamatOtomatisLuarTps(gpsLatVal, gpsLngVal);
+                                }
                             } else {
                                 tpsField.style.display = '';
                                 idTps.required = true;
@@ -562,7 +582,7 @@
                         const serverPunyaIsian = @json(session()->hasOldInput());
                         const idDraf = [
                             'jenis_laporan', 'kecamatan-tps', 'id_tps', 'lokasi',
-                            'latitude', 'longitude', 'sisi_jalan', 'patokan_lokasi',
+                            'latitude', 'longitude', 'patokan_lokasi',
                             'kecamatan', 'keterangan', 'kepenuhan_tps', 'sampah_meluber',
                             'dampak_lingkungan', 'bau_hama', 'gangguan_masyarakat'
                         ];
@@ -1498,6 +1518,13 @@
                         Math.round(pos.coords.accuracy) + ' meter.';
 
                     bukaTombol();
+
+                    // Jika pengguna memilih laporan di luar TPS dan alamat belum terisi, deteksi otomatis
+                    const jenisEl = document.getElementById('jenis_laporan');
+                    const lokasiEl = document.getElementById('lokasi');
+                    if (jenisEl && jenisEl.value === 'luar_tps' && lokasiEl && !lokasiEl.value.trim() && typeof window.deteksiAlamatOtomatisLuarTps === 'function') {
+                        window.deteksiAlamatOtomatisLuarTps(latitude, longitude);
+                    }
                 } catch (error) {
                     gagalGps(error.name === 'AbortError'
                         ? 'Pemeriksaan lokasi melewati batas waktu. Tekan Coba ulang GPS.'

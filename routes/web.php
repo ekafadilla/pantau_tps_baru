@@ -14,8 +14,6 @@ use App\Http\Controllers\UptdPenugasanController;
 use App\Http\Controllers\UptdPengaturanController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/admin/dashboard', [AdminController::class, 'index']);
-
 // Halaman utama
 Route::get('/', [LandingController::class, 'index'])->name('landing');
 
