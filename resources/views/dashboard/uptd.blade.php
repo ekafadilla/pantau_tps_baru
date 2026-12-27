@@ -349,8 +349,9 @@ document.addEventListener('DOMContentLoaded', function () {
         const ctx = trenCanvas.getContext('2d');
 
         const gradient = ctx.createLinearGradient(0, 0, 0, 260);
-        gradient.addColorStop(0, '#23875a');
-        gradient.addColorStop(1, '#a8d8bc');
+        gradient.addColorStop(0, '#16a34a');
+        gradient.addColorStop(0.6, '#22c55e');
+        gradient.addColorStop(1, '#bef264');
 
         new Chart(trenCanvas, {
             type: 'bar',
@@ -437,9 +438,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 datasets: [{
                     data: @json($grafikStatus),
                     backgroundColor: [
-                        '#b7d9c3',
-                        '#2c8058',
-                        '#176b43'
+                        '#f59e0b',
+                        '#0ea5e9',
+                        '#16a34a'
                     ],
                     borderWidth: 0,
                     spacing: 3,

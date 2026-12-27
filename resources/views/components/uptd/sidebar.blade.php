@@ -1,4 +1,4 @@
-﻿<style>
+<style>
     /* SIDEBAR BERSAMA KHUSUS UPTD */
     #sidebar {
         position: fixed !important;

@@ -1,0 +1,431 @@
+/* ==========================================================================
+   SI PANTAU TPS — HARVEST-INSPIRED CLEAN SHELL (ALL ROLES)
+   Deep Pine-Forest Slim Sidebar + Airy Light Canvas & Soft Cards
+   Applies to: Admin, UPTD, Masyarakat, Supir
+   ========================================================================== */
+
+:root {
+    --harvest-sidebar: #143224;
+    --harvest-sidebar-dark: #0c1f16;
+    --harvest-canvas: #f4f7f5;
+    --harvest-canvas-dark: #0f1b15;
+    --harvest-card: #ffffff;
+    --harvest-lime: #d2f159;
+    --harvest-ink: #14261d;
+    --harvest-muted: #6e7f76;
+    --harvest-sidebar-w: 208px;
+}
+
+html,
+body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background-color: var(--harvest-canvas) !important;
+    color: var(--harvest-ink) !important;
+    font-family: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif !important;
+}
+
+html[data-theme="dark"],
+html[data-theme="dark"] body {
+    background-color: var(--harvest-canvas-dark) !important;
+    color: #eaf2ed !important;
+}
+
+@media (min-width: 992px) {
+    /* ---------- SLIM HARVEST SIDEBAR (ADMIN, UPTD, SUPIR) ---------- */
+    html body .layout > .sidebar {
+        position: sticky !important;
+        top: 0 !important;
+        left: auto !important;
+        width: var(--harvest-sidebar-w) !important;
+        min-width: var(--harvest-sidebar-w) !important;
+        flex: 0 0 var(--harvest-sidebar-w) !important;
+        height: 100vh !important;
+        max-height: 100vh !important;
+        background: var(--harvest-sidebar) !important;
+        color: #ffffff !important;
+        padding: 20px 14px !important;
+        border-right: 0 !important;
+        box-shadow: none !important;
+    }
+
+    /* Standalone sidebar (Masyarakat) stays fixed on left so it never pushes content down */
+    html body > .sidebar,
+    html body .app-sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        bottom: 0 !important;
+        width: var(--harvest-sidebar-w) !important;
+        min-width: var(--harvest-sidebar-w) !important;
+        height: 100vh !important;
+        background: var(--harvest-sidebar) !important;
+        color: #ffffff !important;
+        padding: 20px 14px !important;
+        border-right: 0 !important;
+        box-shadow: none !important;
+    }
+
+    html[data-theme="dark"] body .sidebar {
+        background: var(--harvest-sidebar-dark) !important;
+    }
+
+    html body .sidebar .brand {
+        padding: 2px 4px 18px !important;
+        margin: 0 0 14px !important;
+        gap: 10px !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+        color: #ffffff !important;
+    }
+
+    html body .sidebar .brand-icon {
+        width: 34px !important;
+        height: 34px !important;
+        flex: 0 0 34px !important;
+        border-radius: 10px !important;
+        background: rgba(210, 241, 89, 0.14) !important;
+        color: var(--harvest-lime) !important;
+        font-size: 17px !important;
+    }
+
+    html body .sidebar .brand-text {
+        font-size: 13.5px !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.02em !important;
+        color: #ffffff !important;
+    }
+
+    html body .sidebar .brand-text span {
+        font-size: 9.5px !important;
+        color: rgba(210, 241, 89, 0.8) !important;
+        font-weight: 600 !important;
+    }
+
+    html body .sidebar .menu-title {
+        font-size: 9.5px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.9px !important;
+        margin: 10px 8px 6px !important;
+        color: rgba(255, 255, 255, 0.38) !important;
+    }
+
+    html body .sidebar a.menu,
+    html body .sidebar .menu {
+        position: relative !important;
+        padding: 9px 12px !important;
+        margin: 0 0 4px !important;
+        border-radius: 10px !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        gap: 11px !important;
+        color: rgba(255, 255, 255, 0.68) !important;
+        background: transparent !important;
+        transition: all 0.2s ease !important;
+    }
+
+    html body .sidebar a.menu i,
+    html body .sidebar .menu i {
+        font-size: 15.5px !important;
+        width: 18px !important;
+        text-align: center !important;
+        color: rgba(255, 255, 255, 0.55) !important;
+        transition: color 0.2s ease !important;
+    }
+
+    html body .sidebar a.menu:hover,
+    html body .sidebar .menu:hover {
+        background: rgba(255, 255, 255, 0.07) !important;
+        color: #ffffff !important;
+    }
+
+    html body .sidebar a.menu:hover i,
+    html body .sidebar .menu:hover i {
+        color: var(--harvest-lime) !important;
+    }
+
+    /* Harvest active item: crisp white text + lime icon + subtle soft glow */
+    html body .sidebar a.menu.active,
+    html body .sidebar .menu.active {
+        background: rgba(210, 241, 89, 0.13) !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        border-radius: 10px !important;
+        box-shadow: none !important;
+    }
+
+    html body .sidebar a.menu.active::before,
+    html body .sidebar .menu.active::before {
+        content: "" !important;
+        display: block !important;
+        position: absolute !important;
+        left: 0 !important;
+        top: 8px !important;
+        bottom: 8px !important;
+        width: 3px !important;
+        height: auto !important;
+        border-radius: 0 4px 4px 0 !important;
+        background: var(--harvest-lime) !important;
+    }
+
+    html body .sidebar a.menu.active i,
+    html body .sidebar .menu.active i {
+        color: var(--harvest-lime) !important;
+    }
+
+    html body .sidebar .sidebar-bottom {
+        margin-right: 0 !important;
+        padding-top: 12px !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+
+    html body .sidebar .logout,
+    html body .sidebar .sidebar-bottom button {
+        background: transparent !important;
+        color: rgba(255, 255, 255, 0.78) !important;
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        border-radius: 10px !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        transition: all 0.2s ease !important;
+    }
+
+    html body .sidebar .logout:hover,
+    html body .sidebar .sidebar-bottom button:hover {
+        background: rgba(239, 68, 68, 0.18) !important;
+        border-color: rgba(239, 68, 68, 0.4) !important;
+        color: #fecaca !important;
+    }
+
+    /* ---------- AIRY MAIN CANVAS (ADMIN, UPTD, SUPIR) ---------- */
+    html body .main,
+    html body .main-content {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding-top: 0 !important;
+        border-radius: 0 !important;
+        background: var(--harvest-canvas) !important;
+        min-height: 100vh !important;
+        max-height: 100vh !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        box-shadow: none !important;
+    }
+
+    html[data-theme="dark"] body .main,
+    html[data-theme="dark"] body .main-content {
+        background: var(--harvest-canvas-dark) !important;
+    }
+
+    /* ---------- SLIM HARVEST SIDEBAR (MASYARAKAT) ---------- */
+    html body .app-sidebar {
+        width: var(--harvest-sidebar-w) !important;
+        background: var(--harvest-sidebar) !important;
+        color: #ffffff !important;
+        padding: 20px 14px !important;
+        border-right: 0 !important;
+        box-shadow: none !important;
+    }
+
+    html[data-theme="dark"] body .app-sidebar {
+        background: var(--harvest-sidebar-dark) !important;
+    }
+
+    html body .app-brand {
+        padding: 2px 4px 18px !important;
+        margin: 0 0 14px !important;
+        font-size: 14px !important;
+        color: #ffffff !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+
+    html body .app-menu-label {
+        margin: 10px 8px 6px !important;
+        font-size: 9.5px !important;
+        color: rgba(255, 255, 255, 0.38) !important;
+    }
+
+    html body a.app-menu,
+    html body .app-menu {
+        position: relative !important;
+        min-height: 38px !important;
+        padding: 9px 12px !important;
+        margin: 0 0 4px !important;
+        border-radius: 10px !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        color: rgba(255, 255, 255, 0.68) !important;
+        background: transparent !important;
+    }
+
+    html body a.app-menu i,
+    html body .app-menu i {
+        font-size: 15.5px !important;
+        color: rgba(255, 255, 255, 0.55) !important;
+    }
+
+    html body a.app-menu:hover,
+    html body .app-menu:hover {
+        background: rgba(255, 255, 255, 0.07) !important;
+        color: #ffffff !important;
+    }
+
+    html body a.app-menu.active,
+    html body .app-menu.active {
+        background: rgba(210, 241, 89, 0.13) !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        border-radius: 10px !important;
+    }
+
+    html body a.app-menu.active::before,
+    html body .app-menu.active::before {
+        content: "" !important;
+        position: absolute !important;
+        left: 0 !important;
+        top: 8px !important;
+        bottom: 8px !important;
+        width: 3px !important;
+        border-radius: 0 4px 4px 0 !important;
+        background: var(--harvest-lime) !important;
+    }
+
+    html body a.app-menu.active i,
+    html body .app-menu.active i {
+        color: var(--harvest-lime) !important;
+    }
+
+    html body .app-logout {
+        border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+
+    html body .app-logout button {
+        background: transparent !important;
+        color: rgba(255, 255, 255, 0.78) !important;
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        border-radius: 10px !important;
+    }
+
+    html body .app-main {
+        margin: 0 0 0 var(--harvest-sidebar-w) !important;
+        border-radius: 0 !important;
+        min-height: 100vh !important;
+        background: var(--harvest-canvas) !important;
+        box-shadow: none !important;
+    }
+
+    html[data-theme="dark"] body .app-main {
+        background: var(--harvest-canvas-dark) !important;
+    }
+}
+
+/* ---------- CLEAN HARVEST TOPBAR & FLOATING CARDS ---------- */
+.topbar,
+.app-header {
+    background: var(--harvest-canvas) !important;
+    border-bottom: 1px solid rgba(20, 50, 36, 0.06) !important;
+    box-shadow: none !important;
+}
+
+html[data-theme="dark"] .topbar,
+html[data-theme="dark"] .app-header {
+    background: var(--harvest-canvas-dark) !important;
+    border-bottom-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+.app-panel,
+.card,
+.stat-card {
+    border-radius: 18px !important;
+    border: 1px solid rgba(20, 50, 36, 0.07) !important;
+    box-shadow: 0 4px 20px rgba(20, 50, 36, 0.04) !important;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.25s ease,
+                border-color 0.25s ease !important;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px) !important;
+    box-shadow: 0 14px 28px rgba(20, 50, 36, 0.09) !important;
+}
+
+/* Colorful, non-monotonous KPI stat cards (all roles: .stat-card & .summary-card) */
+.stats-grid > .stat-card:nth-child(1),
+.summary-grid > .stat-card:nth-child(1),
+.uptd-dashboard .row > div:nth-child(1) .summary-card {
+    background: linear-gradient(135deg, #164a31 0%, #0f3322 100%) !important;
+    border-color: transparent !important;
+    color: #ffffff !important;
+}
+.stats-grid > .stat-card:nth-child(1) *,
+.summary-grid > .stat-card:nth-child(1) *,
+.uptd-dashboard .row > div:nth-child(1) .summary-card * {
+    color: #ffffff !important;
+}
+.stats-grid > .stat-card:nth-child(1) .stat-icon,
+.summary-grid > .stat-card:nth-child(1) .stat-icon,
+.uptd-dashboard .row > div:nth-child(1) .summary-icon {
+    background: rgba(210, 241, 89, 0.2) !important;
+    color: #d2f159 !important;
+}
+
+.stats-grid > .stat-card:nth-child(2),
+.summary-grid > .stat-card:nth-child(2),
+.uptd-dashboard .row > div:nth-child(2) .summary-card {
+    border-top: 3px solid #f59e0b !important;
+}
+.stats-grid > .stat-card:nth-child(2) .stat-value,
+.summary-grid > .stat-card:nth-child(2) .stat-value,
+.uptd-dashboard .row > div:nth-child(2) .summary-number {
+    color: #d97706 !important;
+    font-weight: 800 !important;
+}
+
+.stats-grid > .stat-card:nth-child(3),
+.summary-grid > .stat-card:nth-child(3),
+.uptd-dashboard .row > div:nth-child(3) .summary-card {
+    border-top: 3px solid #0ea5e9 !important;
+}
+.stats-grid > .stat-card:nth-child(3) .stat-value,
+.summary-grid > .stat-card:nth-child(3) .stat-value,
+.uptd-dashboard .row > div:nth-child(3) .summary-number {
+    color: #0284c7 !important;
+    font-weight: 800 !important;
+}
+
+.stats-grid > .stat-card:nth-child(4),
+.summary-grid > .stat-card:nth-child(4),
+.uptd-dashboard .row > div:nth-child(4) .summary-card {
+    border-top: 3px solid #16a34a !important;
+}
+.stats-grid > .stat-card:nth-child(4) .stat-value,
+.summary-grid > .stat-card:nth-child(4) .stat-value,
+.uptd-dashboard .row > div:nth-child(4) .summary-number {
+    color: #15803d !important;
+    font-weight: 800 !important;
+}
+
+/* Highlight important numbers & headings */
+.summary-number,
+.stat-value {
+    font-size: 30px !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.03em !important;
+}
+
+.page-heading h4,
+.panel-heading h5,
+.app-panel-title {
+    font-weight: 800 !important;
+    letter-spacing: -0.02em !important;
+}
+
+/* Interactive table rows */
+.table tbody tr,
+.app-table tbody tr {
+    transition: background-color 0.18s ease !important;
+}
+.table tbody tr:hover,
+.app-table tbody tr:hover {
+    background-color: rgba(27, 107, 68, 0.045) !important;
+}

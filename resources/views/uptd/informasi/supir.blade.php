@@ -1,4 +1,4 @@
-﻿@extends('layouts.uptd')
+@extends('layouts.uptd')
 
 @section('title', 'Informasi Supir')
 @section('page-title', 'Informasi Supir')
