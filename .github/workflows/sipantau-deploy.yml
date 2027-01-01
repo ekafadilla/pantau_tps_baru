@@ -1,0 +1,62 @@
+name: SiPantau TPS - InfinityFree
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check = koneksi; plan = simulasi; deploy = upload"
+        required: true
+        default: check
+        type: choice
+        options:
+          - check
+          - plan
+          - deploy
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'bootstrap/**'
+      - 'config/**'
+      - 'resources/**'
+      - 'routes/**'
+      - 'public/**'
+      - 'composer.*'
+      - 'database/migrations/**'
+      - 'package*.json'
+      - 'vite.config.*'
+      - '.github/scripts/deploy_ftps.py'
+      - '.github/workflows/sipantau-deploy.yml'
+permissions:
+  contents: read
+concurrency:
+  group: sipantau-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.AUTO_DEPLOY_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VERIFY_ALL: ${{ github.event_name == 'workflow_dispatch' }}
+      MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'deploy' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: env.MODE != 'check'
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Build Vite
+        if: env.MODE != 'check'
+        run: |
+          npm ci
+          npm run build
+      - name: FTPS
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_DIRECTORY: ${{ secrets.FTP_DIRECTORY }}
+        run: python3 .github/scripts/deploy_ftps.py "$MODE"

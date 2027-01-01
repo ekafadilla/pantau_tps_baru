@@ -32,6 +32,11 @@ class GoogleAuthController extends Controller
                 ->redirect();
         }
 
+        if (!app()->environment('local')) {
+            return redirect()->route('login')
+                ->withErrors(['email' => 'Login Google belum tersedia.']);
+        }
+
         // Ambil akun masyarakat yang sudah ada di database + akun demo siap klik (tanpa ketik username)
         $akunTersedia = User::where('role', 'masyarakat')
             ->select('name', 'email')
@@ -58,9 +63,23 @@ class GoogleAuthController extends Controller
 
     public function callback(Request $request): RedirectResponse
     {
-        if ($this->menggunakanGoogleAsli() && class_exists(Socialite::class) && $request->has('code')) {
+        if (!app()->environment('local') &&
+            (!$this->menggunakanGoogleAsli() ||
+             !class_exists(Socialite::class) ||
+             !$request->filled('code'))) {
+            return redirect()->route('login')
+                ->withErrors(['email' => 'Autentikasi Google tidak valid.']);
+        }
+
+        if ($this->menggunakanGoogleAsli() && class_exists(Socialite::class) && $request->filled('code')) {
             try {
                 $googleUser = Socialite::driver('google')->user();
+                if (!filter_var($googleUser->getRaw()['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN)
+                    || !filter_var($googleUser->getEmail(), FILTER_VALIDATE_EMAIL)
+                    || !filled($googleUser->getId())) {
+                    return redirect()->route('login')
+                        ->withErrors(['email' => 'Identitas Google tidak dapat diverifikasi.']);
+                }
                 $email = $googleUser->getEmail();
                 $name = $googleUser->getName() ?: explode('@', $email)[0];
                 $googleId = $googleUser->getId();
@@ -87,6 +106,12 @@ class GoogleAuthController extends Controller
                     ->withErrors(['email' => 'Akun petugas/admin tidak dapat masuk menggunakan Google.']);
             }
 
+            if (!app()->environment('local') &&
+                filled($user->google_id) &&
+                (string) $user->google_id !== (string) $googleId) {
+                return redirect()->route('login')
+                    ->withErrors(['email' => 'Akun Google tidak cocok. Hubungi administrator.']);
+            }
             if (empty($user->google_id)) {
                 $user->google_id = $googleId;
             }
