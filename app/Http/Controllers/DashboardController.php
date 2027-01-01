@@ -61,15 +61,15 @@ class DashboardController extends Controller
                 'Akun UPTD belum memiliki wilayah kerja.'
             );
 
-            // UPTD dapat melihat laporan dari seluruh Kabupaten Indramayu.
-            $daftarWilayah = [1, 2, 3, 4, 5, 6, 7];
+            // UPTD hanya melihat laporan pada wilayah kerjanya.
+            $wilayahId = (int) $user->id_wilayah;
 
-            $query->where(function ($q) use ($daftarWilayah) {
-                $q->whereIn('id_wilayah', $daftarWilayah)
-                    ->orWhere(function ($legacy) use ($daftarWilayah) {
+            $query->where(function ($q) use ($wilayahId) {
+                $q->where('id_wilayah', $wilayahId)
+                    ->orWhere(function ($legacy) use ($wilayahId) {
                         $legacy->whereNull('id_wilayah')
-                            ->whereHas('tps', function ($tps) use ($daftarWilayah) {
-                                $tps->whereIn('id_wilayah', $daftarWilayah);
+                            ->whereHas('tps', function ($tps) use ($wilayahId) {
+                                $tps->where('id_wilayah', $wilayahId);
                             });
                     });
             });

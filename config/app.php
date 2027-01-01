@@ -65,7 +65,7 @@ return [
     |
     */
 
-    'timezone' => 'Asia/Jakarta',
+    'timezone' => env('APP_TIMEZONE', env('APP_ENV') === 'production' ? 'UTC' : 'Asia/Jakarta'),
 
     /*
     |--------------------------------------------------------------------------
